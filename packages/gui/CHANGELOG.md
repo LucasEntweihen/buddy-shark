@@ -1,6 +1,12 @@
 # Changelog
 
 ## [Unreleased]
+### Fixed
+
+- Hardened `MindWebGraph` canvas lifecycle and `Input` search handler types.
+- Typed `sessionRuntimeStore` access in `ConcurrentChatView`.
+- Wired `GenerativeWorkspace` into the workspace page map.
+- Replaced unsafe `Record` cast in `activeWorkspacePage` with `keyof UiStore`.
 
 ## [0.2.0] - 2026-11-24
 
