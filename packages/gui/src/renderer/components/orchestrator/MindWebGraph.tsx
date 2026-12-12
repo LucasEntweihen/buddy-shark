@@ -10,7 +10,7 @@ import { AlertCircle, ChevronDown, Maximize2, Minimize2, RotateCcw, ZoomIn, Zoom
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RpcTeiaEdgeInfo, RpcTeiaNodeInfo } from "../../../shared/rpc-types";
 import { computeCommunities, TEIA_KIND_COLORS } from "../shark/TeiaGraphCanvas";
-import { Badge, Button } from "../common";
+import { Badge, Button, Input } from "../common";
 import { useT } from "../../lib/i18n";
 import { cx } from "../../lib/format";
 
@@ -203,13 +203,15 @@ export function MindWebGraph({ nodes, edges }: { nodes: RpcTeiaNodeInfo[]; edges
 	// Continuous animation loop
 	useEffect(() => {
 		if (!simulationRunning) return;
-		const ctx = ctxRef.current;
 		const canvas = canvasRef.current;
-		if (!ctx || !canvas) return;
+		if (!canvas) return;
+		const ctx = canvas.getContext("2d");
+		if (!ctx) return;
+		ctxRef.current = ctx;
 
-		animRef.current = requestAnimationFrame(loop);
+		animRef.current = requestAnimationFrame(() => loop(ctx, canvas));
 
-		function loop() {
+		function loop(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
 			const nodes = simNodesRef.current;
 			const edges = simEdgesRef.current;
 
@@ -254,7 +256,7 @@ export function MindWebGraph({ nodes, edges }: { nodes: RpcTeiaNodeInfo[]; edges
 			}
 
 			draw(ctx, nodes, edges, selectedNode ? selectedNode.id : null, colorMode);
-			animRef.current = requestAnimationFrame(loop);
+			animRef.current = requestAnimationFrame(() => loop(ctx, canvas));
 		};
 
 		return () => {
@@ -295,7 +297,7 @@ export function MindWebGraph({ nodes, edges }: { nodes: RpcTeiaNodeInfo[]; edges
 					<Input
 						placeholder="Search mind web…"
 						value={query}
-						onChange={(e) => setQuery(e.target.value)}
+						onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
 						className="w-48 text-omsk-xs"
 					/>
 				</div>
@@ -320,7 +322,7 @@ export function MindWebGraph({ nodes, edges }: { nodes: RpcTeiaNodeInfo[]; edges
 								<div className="font-semibold text-[var(--omsk-text)]">{selectedNode.name}</div>
 								<div className="text-[var(--omsk-text-muted)] text-[var(--omsk-xs)]">{selectedNode.id}</div>
 								<div className="mt-1 flex gap-1">
-									<Badge variant="muted" size="xs">{selectedNode.kind}</Badge>
+									<Badge variant="muted">{selectedNode.kind}</Badge>
 								</div>
 							</div>
 						</div>
@@ -367,6 +369,6 @@ function nodeKindIcon(kind: string): string {
 	}
 }
 
-function nodeColor(node: { kind: string; community: number }): string {
+function nodeColor(node: { kind: string }): string {
 	return TEIA_KIND_COLORS[node.kind] ?? "#94A3B8";
 }
