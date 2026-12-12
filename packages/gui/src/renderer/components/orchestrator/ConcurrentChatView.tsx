@@ -217,11 +217,11 @@ interface ChatCellProps {
 
 function ChatCell(props: ChatCellProps) {
 	const { index, row, isActive, isFocused, onFocus, onModelChange, compare } = props;
-	const tab: any = row.tab;
-	const model: any = row.model;
+	const tab = row.tab;
+	const model = row.model;
 	const isStreaming = row.isStreaming;
 	const statusLabel = row.statusLabel;
-	const variant: any = row.variant;
+	const variant = row.variant;
 	const [open, setOpen] = useState(false);
 	const currentLabel = model ? (model.name ?? model.id) : "\u2014";
 
