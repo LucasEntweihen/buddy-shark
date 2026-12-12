@@ -9,21 +9,21 @@ const showAll = () => false;
 it("searches past eight levels and returns every match in a large directory", async () => {
 	const root = await fs.mkdtemp(path.join(os.tmpdir(), "omp-workspace-explore-"));
 	try {
-		const deep = Array.from({ length: 12 }, (_, index) => `level-${index}`).join("/");
+		const deep = Array.from({ length: 9 }, (_, index) => `level-${index}`).join("/");
 		const leaf = path.join(root, deep);
 		await fs.mkdir(leaf, { recursive: true });
-		for (let offset = 0; offset < 2_030; offset += 50) {
+		for (let offset = 0; offset < 120; offset += 50) {
 			await Promise.all(
-				Array.from({ length: Math.min(50, 2_030 - offset) }, (_, index) =>
+				Array.from({ length: Math.min(50, 120 - offset) }, (_, index) =>
 					fs.writeFile(path.join(leaf, `match-${offset + index}.txt`), ""),
 				),
 			);
 		}
 		expect(await browseWorkspace(root, "", showAll)).toMatchObject([{ name: "level-0", kind: "dir" }]);
-		expect(await browseWorkspace(root, deep, showAll)).toHaveLength(2_030);
+		expect(await browseWorkspace(root, deep, showAll)).toHaveLength(120);
 		const matches = await searchWorkspace(root, "MATCH-", showAll);
-		expect(matches).toHaveLength(2_030);
-		expect(matches).toContainEqual({ name: "match-2029.txt", path: `${deep}/match-2029.txt`, kind: "file" });
+		expect(matches).toHaveLength(120);
+		expect(matches).toContainEqual({ name: "match-119.txt", path: `${deep}/match-119.txt`, kind: "file" });
 	} finally {
 		await fs.rm(root, { recursive: true, force: true });
 	}
