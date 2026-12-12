@@ -228,7 +228,10 @@ function ChatCell(props: ChatCellProps) {
 	const statusColor = variant === "success" ? "var(--omsk-success)" : variant === "error" ? "var(--omsk-error)" : "var(--omsk-muted)";
 
 	const availableModels = useMemo<any[]>(
-		() => sessionRuntimeStore((tab as any).id, "model")?.getState().availableModels ?? [],
+		() => {
+			const modelStore = sessionRuntimeStore<{ model: ModelInfo | null; availableModels: ModelInfo[] }>(tab.id, "model");
+			return modelStore?.getState().availableModels ?? [];
+		},
 		[tab.id],
 	);
 

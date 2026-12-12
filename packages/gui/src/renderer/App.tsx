@@ -154,6 +154,9 @@ const OrchestratorStudio = lazy(() =>
 const MultiChatStudio = lazy(() =>
 	import("./components/orchestrator/MultiChatSessionManager").then(m => ({ default: m.MultiChatSessionManager })),
 );
+const GenerativeWorkspace = lazy(() =>
+	import("./components/orchestrator/GenerativeWorkspace").then(m => ({ default: m.GenerativeWorkspace })),
+);
 const SharkCommandCenter = lazy(() =>
 	import("./components/shark/SharkCommandCenter").then(m => ({ default: m.SharkCommandCenter })),
 );
@@ -942,6 +945,7 @@ export function App() {
 				sessionInfoOpen: <SessionInfoDialog />,
 				sessionTreeOpen: <SessionTreeDialog />,
 				sharkOpen: <SharkCommandCenter open={sharkOpen} onClose={closeShark} initialTab={sharkTab} />,
+				generativeWorkspaceOpen: <GenerativeWorkspace onClose={closeGenerativeWorkspace} />,
 				statsDashboardOpen: <StatsDashboard open={statsDashboardOpen} onClose={closeStatsDashboard} />,
 				tasks: <TasksWindow />,
 				usageOpen: <UsageWindow />,
