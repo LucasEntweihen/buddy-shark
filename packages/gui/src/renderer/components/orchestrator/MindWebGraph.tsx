@@ -11,8 +11,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RpcTeiaEdgeInfo, RpcTeiaNodeInfo } from "../../../shared/rpc-types";
 import { computeCommunities, TEIA_KIND_COLORS } from "../shark/TeiaGraphCanvas";
 import { Badge, Button, Input } from "../common";
-import { useT } from "../../lib/i18n";
-import { cx } from "../../lib/format";
 
 interface SimNode {
 	id: string;
