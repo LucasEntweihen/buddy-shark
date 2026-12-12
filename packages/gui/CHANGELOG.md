@@ -3,11 +3,11 @@
 ## [Unreleased]
 ### Fixed
 
-- Hardened `MindWebGraph` canvas lifecycle and `Input` search handler types.
-- Typed `sessionRuntimeStore` access in `ConcurrentChatView`.
+- Hardened `MindWebGraph` canvas lifecycle and `Input` search handler types; removed unused imports.
+- Typed `sessionRuntimeStore` access in `ConcurrentChatView`; removed `any` casts from cell props.
 - Wired `GenerativeWorkspace` into the workspace page map.
 - Replaced unsafe `Record` cast in `activeWorkspacePage` with `keyof UiStore`.
-
+- Fixed intermittent `workspace-explorer.test.ts` timeout (reduced fixture size, preserved deep-level search intent).
 ## [0.2.0] - 2026-11-24
 
 ### Added
