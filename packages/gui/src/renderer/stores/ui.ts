@@ -39,7 +39,7 @@ const CLOSED_WORKSPACE_PAGES = {
 	generativeWorkspaceOpen: false,
 	workspaceDirsOpen: false,
 };
-export type WorkspacePageId = keyof typeof CLOSED_WORKSPACE_PAGES | "tasks" | "generativeWorkspace";
+export type WorkspacePageId = keyof typeof CLOSED_WORKSPACE_PAGES | "tasks" | "generativeWorkspaceOpen";
 
 function workspacePagePatch(page: WorkspacePageId | null): Partial<UiStore> {
 	return {
@@ -54,8 +54,8 @@ export function activeWorkspacePage(state: UiStore): WorkspacePageId | null {
 	const page = state.workspacePage;
 	if (!page) return null;
 	if (page === "tasks") return page;
-	const stateAsAny = state as Record<string, unknown>;
-	return stateAsAny[page] === true ? page : null;
+	const pageKey = page as keyof UiStore;
+	return state[pageKey] === true ? page : null;
 }
 
 /** Edit → Find, Find Next and Find Previous, as the window routes them. */
@@ -399,7 +399,7 @@ export const useUiStore = create<UiStore>()((set, get) => ({
 	closeTasksPage: () => {
 		if (get().workspacePage === "tasks") set({ workspacePage: null });
 	},
-	openGenerativeWorkspace: () => set({ workspacePage: "generativeWorkspace", ...CLOSED_WORKSPACE_PAGES, generativeWorkspaceOpen: true }),
+	openGenerativeWorkspace: () => set({ workspacePage: "generativeWorkspaceOpen", ...CLOSED_WORKSPACE_PAGES, generativeWorkspaceOpen: true }),
 	closeGenerativeWorkspace: () => set({ workspacePage: null, generativeWorkspaceOpen: false }),
 	returnToConversation: () => set(workspacePagePatch(null)),
 	diffScope: "repository",
