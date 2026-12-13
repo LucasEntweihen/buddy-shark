@@ -94,7 +94,7 @@ import { useSidebarPrefs } from "../../stores/sidebar-prefs";
 import { usePendingSkillReviews } from "../../stores/skill-review";
 import { type SplitAxis, useTabsStore } from "../../stores/tabs";
 import { toast } from "../../stores/toast";
-import { activeWorkspacePage, useEffectiveKeymapOverrides, useUiStore, type WorkspacePageId } from "../../stores/ui";
+import { activeWorkspacePage, useEffectiveKeymapOverrides, type WorkspacePageId } from "../../stores/ui";
 import {
 	SessionAgentsScope,
 	type SidebarAgentsInfo,
@@ -1268,11 +1268,11 @@ export function Sidebar() {
 			onClick: () => useUiStore.getState().openOrchestrator(),
 		},
 		{
-			id: "shark",
-			page: "sharkOpen",
+			id: "buddy",
+			page: "buddyOpen",
 			icon: Radar,
-			label: "Shark Command",
-			title: "Shark Command Center (Cockpit, Impact, Capabilities, Rollback, Teia)",
+			label: "Buddy Command",
+			title: "Buddy Command Center (Cockpit, Impact, Capabilities, Rollback, Teia)",
 			onClick: () => useUiStore.getState().openBuddy(),
 		},
 		{
@@ -1505,18 +1505,18 @@ export function Sidebar() {
 						<button
 							type="button"
 							onClick={() => useUiStore.getState().openBuddy()}
-							aria-current={workspacePage === "sharkOpen" ? "page" : undefined}
-							title="Open Shark Command Center"
+							aria-current={workspacePage === "buddyOpen" ? "page" : undefined}
+							title="Open Buddy Command Center"
 							className={cx(
 								"omsk-pressable flex h-7 min-w-0 items-center justify-between gap-1.5 rounded-lg border px-2 text-left text-omsk-xs font-medium transition-colors",
-								workspacePage === "sharkOpen"
+								workspacePage === "buddyOpen"
 									? "border-[var(--omsk-accent)]/50 bg-[var(--omsk-accent-dim)]/30 text-[var(--omsk-text)]"
 									: "border-[var(--omsk-border-muted)] bg-transparent text-[var(--omsk-text-secondary)] hover:bg-[var(--omsk-sidebar-item-hover)] hover:text-[var(--omsk-text)]",
 							)}
 						>
 							<span className="flex min-w-0 items-center gap-1.5">
 								<Radar aria-hidden="true" size={13} className="shrink-0 text-[var(--omsk-accent)]" />
-								<span className="truncate">Shark</span>
+								<span className="truncate">Buddy</span>
 							</span>
 							{sharkFsmState && (
 								<span className="shrink-0 truncate rounded bg-[var(--omsk-accent-dim)]/20 px-1 py-0.5 font-mono text-omsk-xxs text-[var(--omsk-muted)]">

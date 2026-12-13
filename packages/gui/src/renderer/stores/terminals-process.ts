@@ -9,7 +9,6 @@
 import { create } from "zustand";
 import type { RpcCommand, RpcResponse } from "../../shared/rpc-types";
 import {
-	TerminalProcessSchema,
 	type TerminalProcess,
 	validateTerminalProcess,
 } from "../../shared/buddy-contracts";
@@ -67,7 +66,7 @@ function toTerminalProcess(
 	return validateTerminalProcess(process);
 }
 
-export const useTerminalsProcessStore = create<TerminalProcessStore>()(() => ({
+export const useTerminalsProcessStore = create<TerminalProcessStore>()((set, get) => ({
 	byId: {},
 	byRoom: {},
 	byTab: {},
@@ -85,9 +84,12 @@ export const useTerminalsProcessStore = create<TerminalProcessStore>()(() => ({
 			| undefined;
 		const terminalId = rpcInfo?.terminalId ?? id;
 		const entry = toTerminalProcess(terminalId, roomId, process, rpcInfo);
-		useTerminalsProcessStore.setState(state => {
+		set(state => {
 			const byId = { ...state.byId, [terminalId]: entry };
-			const byRoom = { ...state.byRoom, [roomId]: [...(state.byRoom[roomId] ?? []), terminalId] };
+			const byRoom = {
+				...state.byRoom,
+				[roomId]: [...(state.byRoom[roomId] ?? []), terminalId],
+			};
 			const byTab = { ...state.byTab };
 			byTab[tabId] = new Set([...(byTab[tabId] ?? []), terminalId]);
 			return { byId, byRoom, byTab };
@@ -95,39 +97,44 @@ export const useTerminalsProcessStore = create<TerminalProcessStore>()(() => ({
 		return terminalId;
 	},
 	kill: async (tabId, processId) => {
-		const entry = useTerminalsProcessStore.getState().byId[processId];
+		const entry = get().byId[processId];
 		if (!entry) return;
 		const response = await command(tabId, { type: "terminal_close", terminalId: processId }).catch(
 			() => null,
 		);
 		if (!response?.success) {
-			// Já foi fechado do lado do sidecar: descarta o registro local.
-			useTerminalsProcessStore.setState(state => {
+			set(state => {
 				const byId = { ...state.byId };
 				delete byId[processId];
 				const byRoom = { ...state.byRoom };
-				byRoom[entry.roomId] = (byRoom[entry.roomId] ?? []).filter(id => id !== processId);
+				const roomIds = entry.roomId ? [entry.roomId] : [];
+				for (const rid of roomIds) {
+					byRoom[rid] = (byRoom[rid] ?? []).filter(id => id !== processId);
+				}
 				const byTab = { ...state.byTab };
 				byTab[tabId] = new Set([...(byTab[tabId] ?? [])].filter(id => id !== processId));
 				return { byId, byRoom, byTab };
 			});
 			return;
 		}
-		useTerminalsProcessStore.setState(state => {
+		set(state => {
 			const byId = { ...state.byId };
 			const previous = byId[processId];
 			byId[processId] = previous
 				? { ...previous, status: "stopped", finishedAt: new Date().toISOString() }
 				: previous;
 			const byRoom = { ...state.byRoom };
-			byRoom[entry.roomId] = (byRoom[entry.roomId] ?? []).filter(id => id !== processId);
+			const roomIds = entry.roomId ? [entry.roomId] : [];
+			for (const rid of roomIds) {
+				byRoom[rid] = (byRoom[rid] ?? []).filter(id => id !== processId);
+			}
 			const byTab = { ...state.byTab };
 			byTab[tabId] = new Set([...(byTab[tabId] ?? [])].filter(id => id !== processId));
 			return { byId, byRoom, byTab };
 		});
 	},
 	listByRoom: roomId => {
-		const { byId, byRoom } = useTerminalsProcessStore.getState();
+		const { byId, byRoom } = get();
 		return (byRoom[roomId] ?? []).map(id => byId[id]).filter(Boolean);
 	},
 	sendInput: async (tabId, processId, data) => {
@@ -139,25 +146,27 @@ export const useTerminalsProcessStore = create<TerminalProcessStore>()(() => ({
 		);
 	},
 	getExitCode: processId => {
-		const entry = useTerminalsProcessStore.getState().byId[processId];
+		const entry = get().byId[processId];
 		return entry ? entry.exitCode : null;
 	},
 	killAll: async tabId => {
-		const { byTab } = useTerminalsProcessStore.getState();
+		const { byTab } = get();
 		const processIds = [...(byTab[tabId] ?? [])];
 		await Promise.all(
 			processIds.map(processId =>
 				command(tabId, { type: "terminal_close", terminalId: processId }),
 			),
 		);
-		useTerminalsProcessStore.setState(state => {
+		set(state => {
 			const byId = { ...state.byId };
 			const byRoom = { ...state.byRoom };
 			for (const processId of processIds) {
 				const previous = byId[processId];
 				delete byId[processId];
-				if (previous) {
-					byRoom[previous.roomId] = (byRoom[previous.roomId] ?? []).filter(id => id !== processId);
+				if (previous?.roomId) {
+					byRoom[previous.roomId] = (byRoom[previous.roomId] ?? []).filter(
+						id => id !== processId,
+					);
 				}
 			}
 			const byTab = { ...state.byTab };
@@ -166,7 +175,7 @@ export const useTerminalsProcessStore = create<TerminalProcessStore>()(() => ({
 		});
 	},
 	forgetTab: tabId => {
-		useTerminalsProcessStore.setState(state => {
+		set(state => {
 			const byTab = { ...state.byTab };
 			delete byTab[tabId];
 			return { byTab };

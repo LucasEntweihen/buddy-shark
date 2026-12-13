@@ -239,9 +239,9 @@ export function App() {
 	const closeModes = useUiStore(s => s.closeModes);
 	const orchestratorOpen = useUiStore(s => s.orchestratorOpen);
 	const closeOrchestrator = useUiStore(s => s.closeOrchestrator);
-	const sharkOpen = useUiStore(s => s.sharkOpen);
-	const sharkTab = useUiStore(s => s.sharkTab);
-	const closeShark = useUiStore(s => s.closeShark);
+	const buddyOpen = useUiStore(s => s.buddyOpen);
+	const buddyTab = useUiStore(s => s.buddyTab);
+	const closeBuddy = useUiStore(s => s.closeBuddy);
 	const agentHubOpen = useUiStore(s => s.agentHubOpen);
 	const agentHubTab = useUiStore(s => s.agentHubTab);
 	const closeAgentHub = useUiStore(s => s.closeAgentHub);
@@ -964,7 +964,7 @@ export function App() {
 				providersOpen: <ProvidersWindow />,
 				sessionInfoOpen: <SessionInfoDialog />,
 				sessionTreeOpen: <SessionTreeDialog />,
-				sharkOpen: <SharkCommandCenter open={sharkOpen} onClose={closeShark} initialTab={sharkTab} />,
+				buddyOpen: <SharkCommandCenter open={buddyOpen} onClose={closeBuddy} initialTab={buddyTab} />,
 				generativeWorkspaceOpen: <GenerativeWorkspace onClose={closeGenerativeWorkspace} />,
 				statsDashboardOpen: <StatsDashboard open={statsDashboardOpen} onClose={closeStatsDashboard} />,
 				tasks: <TasksWindow />,

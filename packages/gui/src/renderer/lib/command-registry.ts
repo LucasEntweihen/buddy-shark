@@ -42,7 +42,7 @@ import { useSidebarPrefs } from "../stores/sidebar-prefs";
 import { activeTabKind, useTabsStore } from "../stores/tabs";
 import { toast } from "../stores/toast";
 import { useTodoStore } from "../stores/todo";
-import { type DockCardId, type MemoryTabId, type SharkTabId, useUiStore } from "../stores/ui";
+import { type DockCardId, type MemoryTabId, type BuddyTabId, useUiStore } from "../stores/ui";
 import { isCommandAvailable } from "./command-availability";
 import { exportSessionHtml } from "./export-session";
 import { copyText } from "./format";
