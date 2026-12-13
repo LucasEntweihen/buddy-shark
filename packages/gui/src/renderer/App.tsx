@@ -63,6 +63,7 @@ import {
 	setDisplayPreference,
 	useDisplayPreference,
 } from "./lib/display-preferences";
+import { applyDensity, DENSITY_PREFS_KEY, loadDensityPreset, type DensityPreset } from "./lib/density";
 import { exportSessionHtml } from "./lib/export-session";
 import { useLang, useT } from "./lib/i18n";
 import { isImeKeyEvent } from "./lib/ime";
@@ -268,6 +269,7 @@ export function App() {
 				"compactDensity",
 				"colorBlindMode",
 				"followAgentTheme",
+				"densityPreset",
 				"fontSize",
 				"notifications",
 				"notificationsWhenFocused",
@@ -304,6 +306,14 @@ export function App() {
 					if (typeof prefs[key] === "boolean" && !changedPreferences.has(key))
 						useUiStore.setState({ [key]: prefs[key] });
 				}
+				if (
+					typeof prefs.densityPreset === "string" &&
+					!changedPreferences.has("densityPreset")
+				) {
+					const preset = prefs.densityPreset as DensityPreset;
+					useUiStore.setState({ densityPreset: preset });
+					applyDensity(preset);
+				}
 				if (typeof prefs.fontSize === "number" && !changedPreferences.has("fontSize")) {
 					useUiStore.setState({ fontSize: prefs.fontSize });
 				}
@@ -339,6 +349,16 @@ export function App() {
 				}
 				if ((prefs.tabRows === "single" || prefs.tabRows === "multi") && !changedPreferences.has("tabRows")) {
 					useUiStore.setState({ tabRows: prefs.tabRows });
+				}
+				if (
+					(prefs.densityPreset === "compact" ||
+						prefs.densityPreset === "comfortable" ||
+						prefs.densityPreset === "accessible") &&
+					!changedPreferences.has("densityPreset")
+				) {
+					const preset = prefs.densityPreset as DensityPreset;
+					useUiStore.setState({ densityPreset: preset });
+					applyDensity(preset);
 				}
 				if (
 					(prefs.linkOpenMode === "panel" || prefs.linkOpenMode === "external") &&

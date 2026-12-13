@@ -6,6 +6,7 @@ import type { SidecarRestartProgress } from "../../shared/rpc-types";
 import { effectiveOverrides, type KeymapOverrides, sanitizeDisabled, sanitizeOverrides } from "../lib/keymap";
 import { readSoundEffectsPref, setSoundEffectsPref } from "../lib/sound-effects";
 import { readPrepaintThemeMode, type ThemeMode } from "../lib/theme";
+import { applyDensity } from "../lib/density";
 import type { CustomThemeSelection } from "../lib/themes";
 import { useTabsStore } from "./tabs";
 
@@ -726,7 +727,11 @@ export const useUiStore = create<UiStore>()((set, get) => ({
 	setTranscriptDetail: detail => set({ transcriptDetail: detail }),
 	setTabWidth: width => set({ tabWidth: width }),
 	setTabRows: rows => set({ tabRows: rows }),
-	setDensityPreset: (preset: "compact" | "comfortable" | "accessible") => set({ densityPreset: preset }),
+	setDensityPreset: async (preset: "compact" | "comfortable" | "accessible") => {
+		set({ densityPreset: preset });
+		await window.omsk.prefs.set("densityPreset", preset).catch(() => {});
+		applyDensity(preset);
+	},
 	setLinkOpenMode: mode => set({ linkOpenMode: mode }),
 	setCollapseLargePastes: enabled => set({ collapseLargePastes: enabled }),
 	keymapOverrides: {} as KeymapOverrides,

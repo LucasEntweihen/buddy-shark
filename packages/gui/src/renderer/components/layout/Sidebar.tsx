@@ -83,6 +83,8 @@ import { useTabRpc } from "../../lib/tab-rpc";
 import { tabSignalPresentation } from "../../lib/tab-signal";
 import { pickWorkspaceDirectory } from "../../lib/workspace-dirs";
 import { useAgentPagesStore } from "../../stores/agent-pages";
+import { useUiStore } from "../../stores/ui";
+import { DENSITY_PRESETS } from "../../lib/density";
 import { useOrchestratorStore } from "../../stores/orchestrator";
 import { useSchedulerStore } from "../../stores/scheduler";
 import { useSessionStore } from "../../stores/session";
@@ -207,9 +209,11 @@ export function Sidebar() {
 	const switchPendingTo = useSessionStore(s => s.switchPending?.toId ?? null);
 	// Resizable left rail (mirrors PanelContainer's right-rail drag, but the
 	// handle sits on the right edge and dragging right grows the sidebar).
-	const SIDEBAR_MIN = 180;
+	const SIDEBAR_MIN = 160;
 	const SIDEBAR_MAX = 420;
-	const [sidebarWidth, setSidebarWidth] = useState(236);
+	const densityPreset = useUiStore(s => s.densityPreset);
+	const defaultRailWidth = DENSITY_PRESETS[densityPreset].railWidth;
+	const [sidebarWidth, setSidebarWidth] = useState(defaultRailWidth);
 	const viewportWidth = useViewportWidth();
 	const sidebarLimit = Math.round(Math.max(152, Math.min(SIDEBAR_MAX, viewportWidth * 0.22)));
 	const visibleSidebarWidth = Math.min(sidebarWidth, sidebarLimit);
@@ -222,7 +226,7 @@ export function Sidebar() {
 				if (typeof value !== "number" || !Number.isFinite(value)) return;
 				const clamped = Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, value));
 				sidebarWidthRef.current = clamped;
-				setSidebarWidth(clamped);
+				setSidebarWidth(Math.max(clamped, defaultRailWidth));
 			})
 			.catch(() => {});
 	}, []);
@@ -239,7 +243,7 @@ export function Sidebar() {
 			const hostRect = host.getBoundingClientRect();
 			const clamped = Math.min(sidebarLimit, Math.max(SIDEBAR_MIN, e.clientX - hostRect.left));
 			sidebarWidthRef.current = clamped;
-			setSidebarWidth(clamped);
+			setSidebarWidth(Math.max(clamped, defaultRailWidth));
 		},
 		[sidebarLimit],
 	);
@@ -1380,7 +1384,7 @@ export function Sidebar() {
 		finishNavDrag();
 	};
 	const navigationRow =
-		"omsk-pressable group/nav flex h-8 w-full min-w-0 items-center gap-2.5 rounded-lg px-2 text-left text-omsk-md text-[var(--omsk-text-secondary)] hover:bg-[var(--omsk-sidebar-item-hover)] hover:text-[var(--omsk-text)]";
+		"omsk-pressable group/nav flex w-full min-w-0 items-center gap-2.5 rounded-lg px-2 text-left text-omsk-md text-[var(--omsk-text-secondary)] hover:bg-[var(--omsk-sidebar-item-hover)] hover:text-[var(--omsk-text)] h-[var(--omsk-density-row-height)]";
 	const renderNavigationItem = (item: NavigationItem) => {
 		const Icon = item.icon;
 		const selected = item.page !== undefined && item.page === workspacePage;
@@ -1447,6 +1451,7 @@ export function Sidebar() {
 		<>
 			<aside
 				className="omsk-session-sidebar relative flex h-full shrink-0 flex-col border-r border-[var(--omsk-border-muted)] bg-[var(--omsk-sidebar-bg)]"
+				data-density-preset={densityPreset}
 				style={{ width: visibleSidebarWidth }}
 			>
 				<div aria-hidden className="omsk-window-caption drag-region" />
