@@ -5,10 +5,10 @@
  * entregues e o status de cada runtime. Cada participante mantém seu
  * histórico interno isolado; a sala só mostra o contexto compartilhado.
  */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { cx } from "../../lib/format";
 import { useT } from "../../lib/i18n";
-import { type WorkspaceRoom, type Participant } from "../../shared/buddy-contracts";
+import { type WorkspaceRoom, type Participant } from "../../../shared/buddy-contracts";
 import { Badge } from "../common";
 
 interface WorkspaceRoomProps {
@@ -42,7 +42,7 @@ export function WorkspaceRoom({
 					<div className="w-2 h-2 rounded-full bg-[var(--omsk-accent)] animate-pulse" />
 					<h3 className="font-semibold text-[var(--omsk-text)] truncate">{room.title}</h3>
 				</div>
-				<Badge variant="ghost" size="sm">
+				<Badge variant="info" size="sm">
 					{statusLabel[room.status] ?? room.status}
 				</Badge>
 			</div>
@@ -88,7 +88,7 @@ export function WorkspaceRoom({
 								<span className="font-mono text-xs text-[var(--omsk-dim)]">
 									{p.adapterId}
 								</span>
-								<Badge variant="ghost" size="xs">
+								<Badge variant="info" size="xs">
 									{statusLabel[p.status] ?? p.status}
 								</Badge>
 							</div>

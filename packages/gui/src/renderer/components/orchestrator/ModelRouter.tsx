@@ -6,10 +6,10 @@
  * Nunca inventa preços, limites ou contexto máximo — apenas mostra o que o
  * runtime reporta.
  */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { cx } from "../../lib/format";
 import { useT } from "../../lib/i18n";
-import type { RouterOutput } from "../../shared/buddy-contracts";
+import type { RouterOutput } from "../../../shared/buddy-contracts";
 
 interface ModelRouterProps {
 	output: RouterOutput | null;
@@ -73,7 +73,7 @@ export function ModelRouter({ output, onModelSelect }: ModelRouterProps) {
 								</tr>
 							</thead>
 							<tbody>
-								{output.ranked.map((r) => (
+								{output.ranked.map((r: { model: { id: string }; provider: string | null; score: number; selected: boolean }) => (
 									<tr
 										key={r.model.id}
 										className={cx(
