@@ -5,7 +5,6 @@
  * Nunca executa ação sem aprovação explícita do usuário.
  */
 import { useState } from "react";
-import { cx } from "../../lib/format";
 import { useT } from "../../lib/i18n";
 import { type PermissionRequest } from "../../../shared/buddy-contracts";
 
@@ -39,9 +38,9 @@ export function PermissionRequest({
 					<p className="text-sm text-[var(--omsk-text-secondary)] mt-2">
 						{t("permission.reason", { reason: request.reason })}
 					</p>
-					{request.requestedBy && (
+					{request.decidedBy && (
 						<p className="text-xs text-[var(--omsk-dim)] mt-1">
-							{t("permission.requestedBy", { by: request.requestedBy })}
+							{t("permission.decidedBy", { by: request.decidedBy })}
 						</p>
 					)}
 				</div>

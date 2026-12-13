@@ -37,7 +37,7 @@ export function TeiaVault({
 	const filtered = notes.filter(
 		(n) =>
 			n.title.toLowerCase().includes(search.toLowerCase()) ||
-			n.content?.toLowerCase().includes(search.toLowerCase()),
+			n.body?.toLowerCase().includes(search.toLowerCase()),
 	);
 
 	const edgesBySource = edges.reduce<Record<string, KnowledgeEdge[]>>((acc, e) => {
@@ -90,7 +90,7 @@ export function TeiaVault({
 									</span>
 								</div>
 								<p className="text-xs text-[var(--omsk-text-secondary)] line-clamp-2">
-									{note.content?.slice(0, 120) ?? ""}
+									{note.body?.slice(0, 120) ?? ""}
 								</p>
 								{related.length > 0 && (
 									<div className="mt-2 flex flex-wrap gap-1">
@@ -99,7 +99,7 @@ export function TeiaVault({
 												key={e.id}
 												className="inline-flex items-center gap-1 rounded border border-[var(--omsk-border-muted)] px-1.5 py-0.5 text-[10px] text-[var(--omsk-text-secondary)]"
 											>
-												{e.type}
+												{e.relation}
 											</span>
 										))}
 									</div>
