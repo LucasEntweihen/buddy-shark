@@ -7,9 +7,9 @@ import {
 	type ExecutionState,
 	IndependentVerifier,
 	SharkSelfRepair,
-} from "@ohms/execution-engine";
-import { SharkEventBus } from "@ohms/kernel";
-import { type ContractRisk, ImpactAnalyzer, ProjectGraph } from "@ohms/project-intelligence";
+|} from "@buddyshark/execution-engine";
+import { SharkEventBus } from "@buddyshark/kernel";
+import { type ContractRisk, ImpactAnalyzer, ProjectGraph } from "@buddyshark/project-intelligence";
 import { type PlannedTask, planWaves } from "@oh-my-pi/pi-vibe-toolkit";
 import { TransactionalEditEngine } from "../edit/transactional-engine";
 import { getMenteEmTeiaStore, MenteEmTeiaStore } from "../memories/mente-em-teia-sqlite";

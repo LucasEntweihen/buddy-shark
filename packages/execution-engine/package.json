@@ -1,7 +1,7 @@
 {
-  "name": "@ohms/execution-engine",
+  "name": "@buddyshark/execution-engine",
   "version": "0.1.4",
-  "description": "OhMyShark Transactional Execution Engine - Finite State Machine, Operation Checkpoints, Rollback, and Independent Validation",
+  "description": "Buddy Shark Transactional Execution Engine - Finite State Machine, Operation Checkpoints, Rollback, and Independent Validation",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",

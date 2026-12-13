@@ -1,7 +1,7 @@
 {
-  "name": "@ohms/kernel",
+  "name": "@buddyshark/kernel",
   "version": "0.1.4",
-  "description": "OhMyShark Core Kernel - Typed Event Bus, Session Lifecycle, and Capability-Based Security",
+  "description": "Buddy Shark Core Kernel - Typed Event Bus, Session Lifecycle, and Capability-Based Security",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
