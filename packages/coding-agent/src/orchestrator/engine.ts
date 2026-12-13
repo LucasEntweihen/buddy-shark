@@ -7,7 +7,7 @@ import {
 	type ExecutionState,
 	IndependentVerifier,
 	SharkSelfRepair,
-|} from "@buddyshark/execution-engine";
+} from "@buddyshark/execution-engine";
 import { SharkEventBus } from "@buddyshark/kernel";
 import { type ContractRisk, ImpactAnalyzer, ProjectGraph } from "@buddyshark/project-intelligence";
 import { type PlannedTask, planWaves } from "@oh-my-pi/pi-vibe-toolkit";
