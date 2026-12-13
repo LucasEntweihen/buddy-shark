@@ -227,7 +227,7 @@ export function missingSidecarMessage(packaged: boolean, resourcesPath?: string)
 		return "Built-in omsk sidecar not found. Build it with `bun --cwd=packages/gui run build:omsk`, then relaunch.";
 	}
 	const target = resourcesPath ? join(resourcesPath, "omsk") : "the bundled omsk binary";
-	return `omsk is missing from this installation (${target}). Reinstall OhMyShark GUI, then relaunch.`;
+	return `Buddy Shark is missing from this installation (${target}). Reinstall Buddy Shark GUI, then relaunch.`;
 }
 
 export interface SidecarEvents {

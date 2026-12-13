@@ -30,7 +30,7 @@ afterEach(async () => {
 	useTabsStore.getState().reset();
 });
 
-describe("OhMyShark aquarium, liquid glass, brand mark, and enhanced tabs", () => {
+describe("Buddy Shark aquarium, liquid glass, brand mark, and enhanced tabs", () => {
 	it("renders OceanAquariumBackdrop behind LiquidGlassLayer, OmskLogo, and tactile Button", async () => {
 		container = document.createElement("div");
 		document.body.appendChild(container);

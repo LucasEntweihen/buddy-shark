@@ -47,7 +47,7 @@ export const PT_MAIN_TEXT: Record<MainTextKey, string> = {
 	"crash.body":
 		"O renderizador desta janela encerrou repetidamente e não pôde se recuperar automaticamente. O erro foi registrado no log de runtime ({logPath}). Tentar novamente pode resolver; envie o log em Ajuda → Reportar Problema para nos ajudar a investigar.",
 	"crash.close": "Fechar",
-	"crash.title": "Falha na janela do OhMyShark",
+	"crash.title": "Falha na janela do Buddy Shark",
 	"menu.newChatTab": "Nova Aba de Chat",
 	"menu.newSession": "Nova Sessão",
 	"menu.newTab": "Nova Aba",
@@ -76,7 +76,7 @@ export const PT_MAIN_TEXT: Record<MainTextKey, string> = {
 	"tasks.notify.blocked": "{title}: não pôde ser iniciado",
 	"tasks.notify.missed": "{title}: execução perdida",
 	"tasks.notify.errorBody": "Abra a tarefa para ver o que aconteceu.",
-	"tasks.notify.missedBody": "O OhMyShark estava fechado ou o computador estava suspenso no horário agendado.",
+	"tasks.notify.missedBody": "O Buddy Shark estava fechado ou o computador estava suspenso no horário agendado.",
 	"tasks.notify.disabled": "{title}: tarefa pausada",
 	"tasks.notify.disabledFailures": "Falhou 3 vezes seguidas. Corrija e reative quando estiver pronto.",
 	"tasks.notify.disabledConfig": "Não pôde iniciar 3 vezes seguidas. Verifique a pasta e o modelo.",
@@ -93,7 +93,7 @@ export const PT_MAIN_TEXT: Record<MainTextKey, string> = {
 		"{working} de {total} sessões em execução em {windows} janela(s). Sair encerrará todas as sessões e seus agentes.",
 	"quit.workingTitle": "Sessões em Execução",
 	"restart.body":
-		"Os arquivos do OhMyShark foram substituídos enquanto ele estava aberto, portanto esta janela não consegue mais carregá-los com segurança. {working} de {total} sessões ainda estão em execução.",
+		"Os arquivos do Buddy Shark foram substituídos enquanto ele estava aberto, portanto esta janela não consegue mais carregá-los com segurança. {working} de {total} sessões ainda estão em execução.",
 	"restart.later": "Mais tarde",
 	"restart.now": "Reiniciar Agora",
 	"restart.title": "Reinicie para aplicar a atualização",

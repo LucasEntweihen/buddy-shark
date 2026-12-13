@@ -821,7 +821,7 @@ export const ZH_SCHEMA_OPTION_TEXT: Readonly<Record<string, string>> = {
 	View: "只读视图",
 	"Share only when /collab is run": "仅在执行 /collab 时共享",
 	"Auto-host; the registry hands out view-only links (omsk collab link --view)":
-		"自动托管；注册表分发只读链接（OhMyShark collab link --view）",
+		"自动托管；注册表分发只读链接（Buddy Shark collab link --view）",
 	"Any error": "任意错误",
 	"Every provider error may switch models": "任何提供商错误都可以切换模型",
 	"Usage limits only": "仅用量限制",

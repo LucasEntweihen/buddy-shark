@@ -197,7 +197,7 @@ export function decomposeGoal(
 			forbiddenFiles: [],
 			completionCriteria: [`${title} concluído e validado`],
 			selectionReason: "", // preenchido na atribuição
-			estimatedMinutes: complexityRank(complexity) * 15 + 10,
+			estimatedMinutes: COMPLEXITY_ORDER[complexity] * 15 + 10,
 		});
 	};
 
@@ -268,7 +268,7 @@ export function selectWorker(subTask: SubTask, workers: WorkerProfile[]): { work
 	const eligible = workers.filter(w => {
 		if (w.currentLoad >= w.maxConcurrency) return false;
 		if (!(COMPLEXITY_ORDER[subTask.complexity] >= COMPLEXITY_ORDER[w.complexityRange[0]] && COMPLEXITY_ORDER[subTask.complexity] <= COMPLEXITY_ORDER[w.complexityRange[1]])) return false;
-		if (!(RISK_ORDER[subTask.risk] <= RISK_ORDER[w.riskCap])) return false;
+		if (!(RISK_ORDER[subTask.risk as keyof typeof RISK_ORDER] <= RISK_ORDER[w.riskTolerance as keyof typeof RISK_ORDER])) return false;
 		return true;
 	});
 
@@ -456,7 +456,7 @@ export class MissionDirector {
 	review(plan: MissionPlan, deliveries: WorkerDelivery[]): MissionReview {
 		const total = plan.waves.reduce((acc, w) => acc + w.assignments.length, 0);
 		const completed = deliveries.filter(d => d.status === "completed").length;
-		const failed = deliveries.filter(d => d.status === "error" || d.status === "failed").length;
+		const failed = deliveries.filter(d => d.status === "error" || d.status === "blocked").length;
 		const byRole: Record<OrchestratorWorkerRole, { done: number; total: number }> = {
 			"shark-lead": { done: 0, total: 0 },
 			"code-architect": { done: 0, total: 0 },

@@ -1308,6 +1308,43 @@ html[data-density-preset="accessible"] .omsk-sidebar-workspace-row {
 	height: var(--omsk-density-row-height) !important;
 	padding-inline: var(--omsk-density-padding-x) !important;
 }
+html[data-density-preset="compact"] .omsk-sidebar-session-row:is(:focus-visible, :has(:focus-visible)),
+html[data-density-preset="comfortable"] .omsk-sidebar-session-row:is(:focus-visible, :has(:focus-visible)),
+html[data-density-preset="accessible"] .omsk-sidebar-session-row:is(:focus-visible, :has(:focus-visible)),
+html[data-density-preset="compact"] .omsk-sidebar-session-row:hover,
+html[data-density-preset="comfortable"] .omsk-sidebar-session-row:hover,
+html[data-density-preset="accessible"] .omsk-sidebar-session-row:hover {
+	outline: 2px solid var(--omsk-accent);
+	outline-offset: -2px;
+}
+/* Itens de navegação primária também encolhem no preset compacto (~30% de
+   espaço na rail), mantendo foco/hover visíveis e não apenas por cor. */
+html[data-density-preset="compact"] [data-sidebar-navigation] .omsk-pressable.group/nav {
+	height: 24px !important;
+	padding-inline: 10px !important;
+	gap: 5px !important;
+	font-size: var(--text-omsk-xs) !important;
+}
+html[data-density-preset="accessible"] [data-sidebar-navigation] .omsk-pressable.group/nav {
+	height: 40px !important;
+	padding-inline: 14px !important;
+	gap: 10px !important;
+	font-size: var(--text-omsk-sm) !important;
+}
+html[data-density-preset="compact"] [data-sidebar-navigation] .omsk-pressable.group/nav:is(:focus-visible, :hover),
+html[data-density-preset="comfortable"] [data-sidebar-navigation] .omsk-pressable.group/nav:is(:focus-visible, :hover),
+html[data-density-preset="accessible"] [data-sidebar-navigation] .omsk-pressable.group/nav:is(:focus-visible, :hover) {
+	outline: 2px solid var(--omsk-accent);
+	outline-offset: -2px;
+}
+/* Telas menores: a rail nunca encolhe abaixo do mínimo do preset, preservando
+   alvos de toque e legibilidade sem reduzir a fonte principal. */
+@media (max-width: 900px) {
+	html[data-density-preset="compact"] .omsk-session-sidebar {
+		width: var(--omsk-density-rail-width) !important;
+		min-width: var(--omsk-density-rail-width) !important;
+	}
+}
 
 /* GUI color-blind mode — Okabe-Ito color-blind-safe palette for the
    semantic tokens. !important is required: named themes also set these vars

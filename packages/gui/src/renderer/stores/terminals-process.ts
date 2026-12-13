@@ -48,7 +48,7 @@ function toTerminalProcess(
 	const process: TerminalProcess = {
 		id,
 		roomId,
-		participantId: input.participantId ?? null,
+		participantId: input.participantId,
 		pid: rpcInfo?.pid ?? null,
 		ppid: input.ppid ?? null,
 		command: input.command,

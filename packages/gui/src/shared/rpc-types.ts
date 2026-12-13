@@ -2840,7 +2840,7 @@ export interface SidecarStatusPayload {
 }
 
 // ============================================================================
-// OhMyShark Orchestrator Studio & Deep Sea Kernel Contract
+// Buddy Shark Orchestrator Studio & Deep Sea Kernel Contract
 // ============================================================================
 
 export type OrchestratorPhase =

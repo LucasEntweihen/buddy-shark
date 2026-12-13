@@ -63,7 +63,7 @@ import {
 	setDisplayPreference,
 	useDisplayPreference,
 } from "./lib/display-preferences";
-import { applyDensity, DENSITY_PREFS_KEY, loadDensityPreset, type DensityPreset } from "./lib/density";
+import { applyDensity, type DensityPreset } from "./lib/density";
 import { exportSessionHtml } from "./lib/export-session";
 import { useLang, useT } from "./lib/i18n";
 import { isImeKeyEvent } from "./lib/ime";

@@ -78,8 +78,8 @@ describe("mac bundle configs", () => {
 			for (const key of PRIVACY_KEYS) {
 				const value = info[key];
 				// Electron's own default reads "This app needs access to the camera":
-				// a prompt that names no product and claims a capability OhMyShark never uses.
-				const namesApp = typeof value === "string" && /\bOhMyShark\b/.test(value);
+				// a prompt that names no product and claims a capability Buddy Shark never uses.
+				const namesApp = typeof value === "string" && /\bBuddy Shark\b/.test(value);
 				expect(namesApp, `${file} → ${key}`).toBe(true);
 			}
 		}
@@ -113,7 +113,7 @@ describe("mac bundle configs", () => {
 
 	it("restores ATS in the completed bundle after electron-builder enables arbitrary loads", async () => {
 		const directory = await fs.promises.mkdtemp(path.join(os.tmpdir(), "omp-bundle-policy-"));
-		const plistPath = path.join(directory, "OhMyShark.app", "Contents", "Info.plist");
+		const plistPath = path.join(directory, "Buddy Shark.app", "Contents", "Info.plist");
 		const loopback = { NSExceptionAllowsInsecureHTTPLoads: true };
 		const original: PlistObject = {
 			CFBundleIdentifier: "sh.omsk.gui",

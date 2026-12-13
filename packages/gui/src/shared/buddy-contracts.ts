@@ -279,6 +279,40 @@ export const PermissionRequestSchema = z.object({
 export type PermissionRequest = z.infer<typeof PermissionRequestSchema>;
 
 // ============================================================================
+// Rich content — LaTeX / Mermaid render targets
+// ============================================================================
+
+export const LatexBlockSchema = z.object({
+	id: z.string().min(1),
+	latex: z.string().min(1).max(10_000),
+	mode: z.enum(["inline", "display"]).default("inline"),
+	fontSize: z.number().min(8).max(72).default(16),
+	zoom: z.number().min(0.5).max(2).default(1),
+	raw: z.boolean().default(false),
+	streaming: z.boolean().default(false),
+	error: z.string().optional(),
+	renderedHtml: z.string().optional(),
+});
+
+export type LatexBlock = z.infer<typeof LatexBlockSchema>;
+
+export const MermaidBlockSchema = z.object({
+	id: z.string().min(1),
+	code: z.string().min(1).max(50_000),
+	svg: z.string().optional(),
+	error: z.string().optional(),
+	theme: z.string().optional(),
+	zoom: z.number().min(0.25).max(4).default(1),
+});
+
+export type MermaidBlock = z.infer<typeof MermaidBlockSchema>;
+
+// Densidade de renderização do conteúdo rico (GUI, independente de tarefa).
+export const DensityPresetSchema = z.enum(["compact", "comfortable", "accessible"]);
+
+export type DensityPreset = z.infer<typeof DensityPresetSchema>;
+
+// ============================================================================
 // Envelope de tarefa (multi-agente)
 // ============================================================================
 
@@ -331,4 +365,16 @@ export function validatePermissionRequest(data: unknown): PermissionRequest {
 
 export function validateTaskEnvelope(data: unknown): TaskEnvelope {
 	return TaskEnvelopeSchema.parse(data);
+}
+
+export function validateLatexBlock(data: unknown): LatexBlock {
+	return LatexBlockSchema.parse(data);
+}
+
+export function validateMermaidBlock(data: unknown): MermaidBlock {
+	return MermaidBlockSchema.parse(data);
+}
+
+export function validateDensityPreset(data: unknown): DensityPreset {
+	return DensityPresetSchema.parse(data);
 }

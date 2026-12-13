@@ -25,8 +25,8 @@ export function selectMacInstaller(
 ): MacInstallerAsset | undefined {
 	const expectedNames =
 		architecture === "arm64"
-			? [`OhMyShark-${version}-arm64.dmg`, `omp-${version}-arm64.dmg`]
-			: [`OhMyShark-${version}.dmg`, `omp-${version}.dmg`];
+			? [`Buddy Shark-${version}-arm64.dmg`, `omp-${version}-arm64.dmg`]
+			: [`Buddy Shark-${version}.dmg`, `omp-${version}.dmg`];
 	for (const expectedName of expectedNames) {
 		for (const file of files) {
 			let name = file.url;
@@ -72,7 +72,7 @@ const PARTIAL_SUFFIX = ".partial";
  * plus a partial suffix. Downloads is the user's directory, so anything else —
  * including a lookalike like `holiday.dmg.partial` — must survive the sweep.
  */
-const INSTALLER_DEBRIS = /^(?:OhMyShark|omsk)-[\d.]+(?:-arm64)?(?: \(\d+\))?\.dmg(?:\.partial|\.download-\d+)$/;
+const INSTALLER_DEBRIS = /^(?:Buddy Shark|omsk)-[\d.]+(?:-arm64)?(?: \(\d+\))?\.dmg(?:\.partial|\.download-\d+)$/;
 const HASH_CHUNK_BYTES = 1024 * 1024;
 
 /**

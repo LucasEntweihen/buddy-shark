@@ -65,7 +65,7 @@ describe("UpdateBanner", () => {
 		});
 		await mount(<UpdateBanner />);
 
-		expect(container.textContent).toContain("drag OhMyShark into Applications");
+		expect(container.textContent).toContain("drag Buddy Shark into Applications");
 		expect(container.textContent).toContain("Privacy & Security");
 		const openButton = container
 			.querySelectorAll("button")

@@ -10,7 +10,7 @@ const plist = require("plist");
 async function afterPack(context) {
 	if (context.electronPlatformName !== "darwin") return;
 
-	const infoPath = path.join(context.appOutDir, "OhMyShark.app", "Contents", "Info.plist");
+	const infoPath = path.join(context.appOutDir, "Buddy Shark.app", "Contents", "Info.plist");
 	const info = plist.parse(await fs.readFile(infoPath, "utf8"));
 	const transport = info.NSAppTransportSecurity;
 	info.NSAppTransportSecurity = {

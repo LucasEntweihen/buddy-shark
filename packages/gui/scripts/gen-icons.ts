@@ -1,5 +1,5 @@
 /**
- * Generate the OhMyShark (OMSK) app icons from resources/omsk-logo.png:
+ * Generate the Buddy Shark (OMSK) app icons from resources/omsk-logo.png:
  * - 1024px master PNG (`resources/icon.png`)
  * - 256px renderer favicon/logo (`src/renderer/public/omsk-logo.png`)
  * - Cross-platform macOS `.icns` (`resources/icon.icns`) using PNG-compressed icon chunks

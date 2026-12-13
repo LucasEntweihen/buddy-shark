@@ -213,7 +213,7 @@ interface UiStore {
 	followAgentTheme: boolean;
 	/** Master switch for desktop notifications (Settings → GUI, default on). */
 	notifications: boolean;
-	/** Also notify while the OhMyShark window has focus (Settings → GUI, default off). */
+	/** Also notify while the Buddy Shark window has focus (Settings → GUI, default off). */
 	notificationsWhenFocused: boolean;
 	/** Synthesized UI and ocean sound cues (Settings → GUI / TitleBar toggle). */
 	soundEffects: boolean;

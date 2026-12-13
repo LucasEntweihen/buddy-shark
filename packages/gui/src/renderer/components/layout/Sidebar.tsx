@@ -209,10 +209,12 @@ export function Sidebar() {
 	const switchPendingTo = useSessionStore(s => s.switchPending?.toId ?? null);
 	// Resizable left rail (mirrors PanelContainer's right-rail drag, but the
 	// handle sits on the right edge and dragging right grows the sidebar).
-	const SIDEBAR_MIN = 160;
 	const SIDEBAR_MAX = 420;
 	const densityPreset = useUiStore(s => s.densityPreset);
 	const defaultRailWidth = DENSITY_PRESETS[densityPreset].railWidth;
+	/* A rail nunca fica mais estreita que o preset atual: em compacto o
+	   mínimo cai ~30% (165px) mas nunca abaixo do railWidth do preset. */
+	const SIDEBAR_MIN = defaultRailWidth;
 	const [sidebarWidth, setSidebarWidth] = useState(defaultRailWidth);
 	const viewportWidth = useViewportWidth();
 	const sidebarLimit = Math.round(Math.max(152, Math.min(SIDEBAR_MAX, viewportWidth * 0.22)));

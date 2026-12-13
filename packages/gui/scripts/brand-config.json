@@ -5,8 +5,8 @@
     "shortName": "Buddy"
   },
   "forbiddenTerms": [
-    "ohmyshark",
-    "OhMyShark",
+    "buddyshark",
+    "Buddy Shark",
     "ohms",
     "Ohms",
     "omsk",
@@ -37,7 +37,7 @@
       ]
     },
     {
-      "term": "OhMyShark",
+      "term": "Buddy Shark",
       "justification": "Copyright, licença, NOTICE, SBOM e atribuição de terceiros no repositório upstream",
       "files": [
         "LICENSE",
