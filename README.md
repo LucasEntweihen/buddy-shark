@@ -1,4 +1,4 @@
-# OhMyShark
+# Buddy Shark
 
 <p align="center">
   <strong>Install in minutes. Build with focus.</strong><br/>
@@ -6,26 +6,26 @@
 </p>
 
 <p align="center">
-  <a href="https://ohmyshark.vercel.app"><img src="https://img.shields.io/badge/website-ohmyshark.vercel.app-39A7FF?style=flat&colorA=222222" alt="Website"></a>
-  <a href="https://github.com/LucasEntweihen/oh-my-shark/releases"><img src="https://img.shields.io/github/v/release/LucasEntweihen/oh-my-shark?label=ohms&color=8FE6FF&style=flat&colorA=222222" alt="OhMyShark release"></a>
-  <a href="https://github.com/LucasEntweihen/oh-my-shark/actions"><img src="https://img.shields.io/github/actions/workflow/status/LucasEntweihen/oh-my-shark/ohms-ci.yml?label=OhMyShark%20CI&color=3FB950&style=flat&colorA=222222" alt="OhMyShark CI"></a>
-  <a href="https://github.com/LucasEntweihen/oh-my-shark/blob/main/LICENSE"><img src="https://img.shields.io/github/license/LucasEntweihen/oh-my-shark?style=flat&colorA=222222&colorB=58A6FF" alt="License"></a>
+  <a href="https://buddyshark.dev"><img src="https://img.shields.io/badge/website-buddyshark.dev-39A7FF?style=flat&colorA=222222" alt="Website"></a>
+  <a href="https://github.com/LucasEntweihen/buddy-shark/releases"><img src="https://img.shields.io/github/v/release/LucasEntweihen/buddy-shark?label=buddy-shark&color=8FE6FF&style=flat&colorA=222222" alt="Buddy Shark release"></a>
+  <a href="https://github.com/LucasEntweihen/buddy-shark/actions"><img src="https://img.shields.io/github/actions/workflow/status/LucasEntweihen/buddy-shark/ci.yml?label=Buddy%20Shark%20CI&color=3FB950&style=flat&colorA=222222" alt="Buddy Shark CI"></a>
+  <a href="https://github.com/LucasEntweihen/buddy-shark/blob/main/LICENSE"><img src="https://img.shields.io/github/license/LucasEntweihen/buddy-shark?style=flat&colorA=222222&colorB=58A6FF" alt="License"></a>
 </p>
 
-OhMyShark (`ohms`) é um agente de programação para terminal e **desktop GUI nativa** com modelos, sessões,
-ferramentas de código, **Shark Orchestrator** (estilo Antigravity / Claude Code), subagentes e modos especializados já integrados (v0.1.0 sobre OMSK 19.0.1 + GUI-RPC). Ele
+Buddy Shark (`buddyshark`) é um agente de programação para terminal e **desktop GUI nativa** com modelos, sessões,
+ferramentas de código, **Shark Orchestrator** (estilo Antigravity / Claude Code), subagentes e modos especializados já integrados (v1.0.0). Ele
 prioriza execução prática: ler o repositório, editar com segurança, validar o
 resultado e manter o contexto útil em sessões longas.
 
 O projeto é um fork público independente construído sobre a base do
 [Oh My Shark](https://github.com/can1357/oh-my-pi), que por sua vez descende do
-[Pi](https://github.com/badlogic/pi-mono). OMSK fornece a fundação de agente,
-ferramentas e runtime; o OMSK mantém identidade, comandos, branding, releases,
+[Pi](https://github.com/badlogic/pi-mono). Oh My Shark fornece a fundação de agente,
+ferramentas e runtime; o Buddy Shark mantém identidade, comandos, branding, releases,
 configuração e fluxos próprios.
 
-> **Proporção de escopo:** este README documenta o OMSK como produto principal.
-> Conceitos herdados do OMSK aparecem apenas onde ajudam a explicar a base
-> arquitetural compartilhada; comandos e URLs abaixo são do OMSK.
+> **Proporção de escopo:** este README documenta o Buddy Shark como produto principal.
+> Conceitos herdados do Oh My Shark aparecem apenas onde ajudam a explicar a base
+> arquitetural compartilhada; comandos e URLs abaixo são do Buddy Shark.
 
 ## Instalação
 
@@ -38,7 +38,7 @@ binário existente.
 **macOS / Linux**
 
 ```sh
-curl -fSLO https://github.com/LucasEntweihen/oh-my-shark/releases/latest/download/install.sh
+curl -fSLO https://github.com/LucasEntweihen/buddy-shark/releases/latest/download/install.sh
 sh install.sh
 ```
 
@@ -46,15 +46,15 @@ Para validar explicitamente a proveniência do script com GitHub CLI:
 
 ```sh
 gh attestation verify install.sh \
-  --repo LucasEntweihen/oh-my-shark \
-  --signer-workflow LucasEntweihen/oh-my-shark/.github/workflows/release-ohms.yml \
+  --repo LucasEntweihen/buddy-shark \
+  --signer-workflow LucasEntweihen/buddy-shark/.github/workflows/release-ohms.yml \
   --deny-self-hosted-runners
 ```
 
 **Windows PowerShell**
 
 ```powershell
-irm https://github.com/LucasEntweihen/oh-my-shark/releases/latest/download/install.ps1 -OutFile install.ps1
+irm https://github.com/LucasEntweihen/buddy-shark/releases/latest/download/install.ps1 -OutFile install.ps1
 & ([scriptblock]::Create((Get-Content .\install.ps1 -Raw)))
 ```
 
@@ -63,31 +63,30 @@ irm https://github.com/LucasEntweihen/oh-my-shark/releases/latest/download/insta
 **macOS / Linux**
 
 ```sh
-curl -fsSL https://ohmyshark.vercel.app/install | sh
+curl -fsSL https://buddyshark.dev/install | sh
 ```
 
 **Windows PowerShell**
 
 ```powershell
-irm https://ohmyshark.vercel.app/install.ps1 | iex
+irm https://buddyshark.dev/install.ps1 | iex
 ```
 
-Os instaladores são direcionados aos releases do OMSK, verificam `SHA256SUMS.txt`
+Os instaladores são direcionados aos releases do Buddy Shark, verificam `SHA256SUMS.txt`
 e executam um smoke test antes de concluir. Builds macOS são ad-hoc signed e
 builds Windows são unsigned; Gatekeeper ou SmartScreen pode exibir um aviso.
 
 ## Primeiros passos
 
 ```sh
-ohms --version
-ohms --help
-ohms
+buddyshark --version
+buddyshark --help
 ```
 
-Na primeira execução, o OMSK cria sua configuração isolada em:
+Na primeira execução, o Buddy Shark cria sua configuração isolada em:
 
-- `~/.ohms/agent` no macOS/Linux;
-- `%USERPROFILE%\\.ohms\\agent` no Windows.
+- `~/.buddyshark/agent` no macOS/Linux;
+- `%USERPROFILE%\.buddyshark\agent` no Windows.
 
 A configuração usa arquivos simples, preserva escolhas do usuário e não é
 sobrescrita por reinstalações. O catálogo de modelos é inicializado apenas
@@ -96,18 +95,18 @@ quando ainda não existe.
 Para iniciar uma sessão em um diretório específico:
 
 ```sh
-ohms --cwd ./meu-projeto
+buddyshark --cwd ./meu-projeto
 ```
 
 Durante a sessão, use `/help` para descobrir comandos disponíveis e `/model`
 para trocar o modelo ativo. Os papéis `default`, `smol`, `slow` e `plan`
 separam tarefas normais, trabalho leve, raciocínio aprofundado e planejamento.
 
-## O que torna o OMSK diferente
+## O que torna o Buddy Shark diferente
 
 ### Identidade e modos próprios
 
-O OMSK combina um agente terminal-first com modos que alteram o contrato de
+O Buddy Shark combina um agente terminal-first com modos que alteram o contrato de
 execução, a profundidade de raciocínio e a coordenação do trabalho:
 
 | Comando / palavra-chave | Função |
@@ -136,8 +135,8 @@ ambiguidade entre arquivos, código e execução:
 - `browser` para páginas e sessões Chromium, quando habilitado;
 - `task`, `hub` e `todo` para subagentes, jobs e execução por fases.
 
-A ideia vem da arquitetura do OMSK: ferramentas de leitura, edição, busca e
-coordenação compartilham contratos previsíveis. No OMSK, elas permanecem
+A ideia vem da arquitetura do Buddy Shark: ferramentas de leitura, edição, busca e
+coordenação compartilham contratos previsíveis. No Buddy Shark, elas permanecem
 subordinadas aos modos, à identidade visual e às regras de execução do produto.
 
 ### Sessões longas sem perder o fio
@@ -156,7 +155,7 @@ realmente tiver partes independentes; tarefas pequenas devem permanecer simples.
 
 ## Modelos e autenticação
 
-O OMSK oferece catálogo de modelos e papéis configuráveis. Use suas próprias
+O Buddy Shark oferece catálogo de modelos e papéis configuráveis. Use suas próprias
 credenciais quando necessário; nenhuma chave é exigida para instalar o CLI.
 
 Exemplo de login e seleção durante uma sessão:
@@ -167,20 +166,20 @@ Exemplo de login e seleção durante uma sessão:
 ```
 
 Para provedores adicionais, consulte os arquivos de configuração criados em
-`~/.ohms/agent` ou `%USERPROFILE%\\.ohms\\agent`. Não copie configurações do
-OMSK diretamente: nomes de provedores, versões, endpoints e capacidades podem
+`~/.buddyshark/agent` ou `%USERPROFILE%\.buddyshark\agent`. Não copie configurações do
+Oh My Shark diretamente: nomes de provedores, versões, endpoints e capacidades podem
 divergir entre os projetos.
 
 ## Atualização segura
 
 ```sh
-ohms update
+buddyshark update
 ```
 
-O updater do OMSK trabalha com releases standalone, checksums e smoke tests.
+O updater do Buddy Shark trabalha com releases standalone, checksums e smoke tests.
 Ele não substitui um binário funcional quando a nova versão não passa pelas
-verificações. Use `ohms update --check` para consultar disponibilidade sem
-instalar e `ohms update --force` apenas quando a substituição for intencional.
+verificações. Use `buddyshark update --check` para consultar disponibilidade sem
+instalar e `buddyshark update --force` apenas quando a substituição for intencional.
 
 ## Desenvolvimento local
 
@@ -237,25 +236,25 @@ Crates Rust relevantes:
 ## Relação com o Oh My Shark
 
 O [Oh My Shark](https://github.com/can1357/oh-my-pi) é uma referência upstream e
-parte importante da linhagem técnica do OMSK. O OMSK não é um espelho automático:
+parte importante da linhagem técnica do Buddy Shark. O Buddy Shark não é um espelho automático:
 
 - melhorias upstream são avaliadas antes de serem portadas;
-- branding, comandos especiais e releases pertencem ao OMSK;
+- branding, comandos especiais e releases pertencem ao Buddy Shark;
 - versões de catálogo e APIs podem ser diferentes;
-- alterações de arquitetura que removam recursos do OMSK não são incorporadas
+- alterações de arquitetura que removam recursos do Buddy Shark não são incorporadas
   automaticamente.
 
-A referência do OMSK é usada principalmente para ideias de superfície de agente:
+A referência do Oh My Shark é usada principalmente para ideias de superfície de agente:
 ferramentas nativas, LSP, sessões, subagentes, memória e extensibilidade. A
 experiência final, a distribuição e os contratos de compatibilidade são os do
-OhMyShark.
+Buddy Shark.
 
 ## Contribuindo
 
 Issues e pull requests são bem-vindos. Antes de alterar código:
 
 1. leia [`AGENTS.md`](AGENTS.md);
-2. preserve os comandos e modos especializados do OMSK;
+2. preserve os comandos e modos especializados do Buddy Shark;
 3. mantenha compatibilidade com Windows, macOS e Linux quando aplicável;
 4. execute os testes e o smoke check relevantes;
 5. use Conventional Commits em minúsculas, sem pontuação final.
@@ -264,11 +263,11 @@ Consulte [`CONTRIBUTING.md`](CONTRIBUTING.md) para o fluxo de contribuição.
 
 ## Licença
 
-OhMyShark é distribuído sob a [licença MIT](LICENSE). Componentes de terceiros
+Buddy Shark é distribuído sob a [licença MIT](LICENSE). Componentes de terceiros
 mantêm suas respectivas licenças e avisos. O projeto reconhece a linhagem
-Pi → Oh My Shark → OhMyShark e os respectivos mantenedores upstream.
+Pi → Oh My Shark → Buddy Shark e os respectivos mantenedores upstream.
 
-- [Site](https://ohmyshark.vercel.app)
-- [Repositório](https://github.com/LucasEntweihen/oh-my-shark)
+- [Site](https://buddyshark.dev)
+- [Repositório](https://github.com/LucasEntweihen/buddy-shark)
 - [Oh My Shark](https://github.com/can1357/oh-my-pi)
-- [Issues](https://github.com/LucasEntweihen/oh-my-shark/issues)
+- [Issues](https://github.com/LucasEntweihen/buddy-shark/issues)

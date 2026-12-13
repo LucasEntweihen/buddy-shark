@@ -2,82 +2,82 @@
   "product": {
     "displayName": "Buddy Shark",
     "slug": "buddy-shark",
-    "shortName": "Buddy"
+    "shortName": "Buddy",
+    "displayNamePt": "Buddy Shark"
   },
-  "forbiddenTerms": [
-    "buddyshark",
+  "canonicalTerms": [
     "Buddy Shark",
+    "buddy-shark",
+    "Buddy",
+    "buddyshark",
+    "@buddyshark",
+    "buddy-shark.dev",
+    "github.com/LucasEntweihen/buddy-shark"
+  ],
+  "forbiddenLegacyTerms": [
+    "OhMyShark",
+    "ohmyshark",
+    "oh-my-shark",
+    "oh_my_shark",
+    "Oh My Shark",
     "ohms",
     "Ohms",
-    "omsk",
+    "OHMS",
     "OMSK",
-    "Omsk"
+    "omsk",
+    "Omsk",
+    "OMP",
+    "omp",
+    "Oh My Pi",
+    "oh my pi",
+    "ohmypi",
+    "OhMyPi",
+    "Omp",
+    "Cosmo Sky",
+    "cosmo sky",
+    "cosmosky"
   ],
-  "forbiddenVisibleContexts": [
-    "UI",
-    "prompts",
-    "rotas",
-    "comandos",
-    "documentacao",
-    "telas",
-    "menus",
-    "notificacoes",
-    "dialogos",
-    "tray"
+  "externalProductTerms": [
+    "OpenCode",
+    "Claude Code",
+    "Antigravity",
+    "Pi",
+    "oh-my-pi"
   ],
-  "allowedExceptions": [
-    {
-      "term": "omsk",
-      "justification": "Identificador interno de protocolo/preload (window.omsk, omsk://, ~/.omsk, OMSK_* env) — não aparece na interface normal",
-      "files": [
-        "packages/gui/src/preload/index.ts",
-        "packages/gui/src/shared/ipc-types.ts",
-        "packages/gui/src/shared/rpc-types.ts",
-        "packages/utils/src/dirs.ts"
-      ]
-    },
-    {
-      "term": "Buddy Shark",
-      "justification": "Copyright, licença, NOTICE, SBOM e atribuição de terceiros no repositório upstream",
-      "files": [
-        "LICENSE",
-        "NOTICE",
-        "packages/gui/LICENSE*",
-        "packages/gui/NOTICE*"
-      ]
-    },
-    {
-      "term": "omsk",
-      "justification": "Proveniência do repositório upstream usado como fundação (registro de origem)",
-      "files": [
-        "packages/gui/src/main/sidecar.ts",
-        "packages/gui/src/main/bundled-omp-path.ts"
-      ]
-    },
-    {
-      "term": "omsk",
-      "justification": "Rotina temporária de migração para importar dados antigos (.omsk → .buddy-shark)",
-      "files": [
-        "packages/gui/src/renderer/lib/migration.ts"
-      ]
-    },
-    {
-      "term": "OpenCode",
-      "justification": "Nome de ferramenta externa escolhida/configurada pelo usuário (adaptador genérico)",
-      "files": []
-    },
-    {
-      "term": "Claude Code",
-      "justification": "Nome de ferramenta externa escolhida/configurada pelo usuário (adaptador genérico)",
-      "files": []
-    },
-    {
-      "term": "Antigravity",
-      "justification": "Nome de ferramenta externa escolhida/configurada pelo usuário (adaptador genérico)",
-      "files": []
-    }
+  "legalProvenancePaths": [
+    "LICENSE",
+    "NOTICE",
+    "packages/gui/LICENSE*",
+    "packages/gui/NOTICE*",
+    "docs/audit/*",
+    "docs/brand-migration/*",
+    "docs/historical/*",
+    "docs/migration/*",
+    "docs/upstream*",
+    "docs/parity*"
   ],
+  "compatibilityPaths": [
+    "packages/gui/src/main/sidecar.ts",
+    "packages/gui/src/main/bundled-omp-path.ts",
+    "packages/gui/src/preload/index.ts",
+    "packages/gui/src/shared/ipc-types.ts",
+    "packages/gui/src/shared/rpc-types.ts",
+    "packages/gui/src/main/sidecar-pool.ts",
+    "packages/gui/src/main/rpc-client.ts",
+    "packages/gui/src/main/rpc-bridge.ts",
+    "packages/utils/src/dirs.ts",
+    "packages/gui/src/renderer/lib/migration.ts",
+    "**/.omsk/**",
+    "**/.ohms/**",
+    "**/.omp/**"
+  ],
+  "temporaryMigrations": [
+    "packages/gui/src/renderer/lib/migration.ts"
+  ],
+  "exceptions": [],
   "checkInPackagedBuilds": true,
   "failOnLeak": true,
-  "generateExceptionReport": true
+  "generateExceptionReport": true,
+  "requireExpiration": true,
+  "rejectGenericCommentExceptions": true
 }

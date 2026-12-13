@@ -12,17 +12,17 @@ type Method = "quick" | "verified";
 const COMMANDS: Record<OS, Record<Method, string[]>> = {
   win: {
     quick: [
-      "irm https://github.com/LucasEntweihen/oh-my-shark/releases/download/omsk-v0.6.0/install.ps1 | iex",
+      "irm https://github.com/LucasEntweihen/buddy-shark/releases/download/buddy-shark-v1.0.0/install.ps1 | iex",
     ],
     verified: [
-      "irm https://github.com/LucasEntweihen/oh-my-shark/releases/download/omsk-v0.6.0/install.ps1 -OutFile install.ps1",
+      "irm https://github.com/LucasEntweihen/buddy-shark/releases/download/buddy-shark-v1.0.0/install.ps1 -OutFile install.ps1",
       "powershell -ExecutionPolicy Bypass -File .\\install.ps1",
     ],
   },
   mac: {
-    quick: ["curl -fsSL https://github.com/LucasEntweihen/oh-my-shark/releases/download/omsk-v0.6.0/install.sh | sh"],
+    quick: ["curl -fsSL https://github.com/LucasEntweihen/buddy-shark/releases/download/buddy-shark-v1.0.0/install.sh | sh"],
     verified: [
-      "curl -fSLO https://github.com/LucasEntweihen/oh-my-shark/releases/download/omsk-v0.6.0/install.sh",
+      "curl -fSLO https://github.com/LucasEntweihen/buddy-shark/releases/download/buddy-shark-v1.0.0/install.sh",
       "sh install.sh",
     ],
   },
@@ -356,8 +356,8 @@ export default function App() {
                 <div className="hero-cta-group">
                   <a
                     className="btn-primary"
-                    href="https://github.com/LucasEntweihen/oh-my-shark/releases/latest/download/omsk-windows-x64.exe"
-                    download="omsk-windows-x64.exe"
+                    href="https://github.com/LucasEntweihen/buddy-shark/releases/latest/download/buddy-shark-windows-x64.exe"
+                    download="buddy-shark-windows-x64.exe"
                     style={{ background: "linear-gradient(135deg, #00E5FF, #2678FF)", color: "#020A16", fontWeight: 700 }}
                   >
                     <span>⚡</span>
@@ -420,7 +420,7 @@ export default function App() {
                   {tuiTab === "live" && (
                     <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontFamily: "var(--font-mono)" }}>
                       <span className="tui-line-item" style={{ color: "var(--shark-cyan)" }}>
-                        [OMSK::KERNEL] Initializing sub-millisecond harness...
+                        [BUDDY::KERNEL] Initializing sub-millisecond harness...
                       </span>
                       <span className="tui-line-item" style={{ color: "var(--text-muted)" }}>
                         Reading ~/.omsk/tarefas.json [OK] • FileReadCache mounted
@@ -606,11 +606,11 @@ export default function App() {
                     <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>{t.compressAfterStats}</span>
                   </div>
                   <pre className="pane-code-box">
-                    <code>{`// Oh My Shark Dense Semantic Representation
-[OMSK::CACHE] FileReadCache: 0 disk reads • Hash hit: mtime:ok
-[OMSK::COMPACT] ToolResultCompactor: 42 lines summarized -> artifact://74
-[OMSK::DAG] Kahn topological validation: 4 tasks ready
-[OMSK::EVIDENCE] 100% verified test coverage
+                    <code>{`// Buddy Shark Dense Semantic Representation
+[BUDDY::CACHE] FileReadCache: 0 disk reads • Hash hit: mtime:ok
+[BUDDY::COMPACT] ToolResultCompactor: 42 lines summarized -> artifact://74
+[BUDDY::DAG] Kahn topological validation: 4 tasks ready
+[BUDDY::EVIDENCE] 100% verified test coverage
 [STATUS] Context Window Pressure: 24.1%`}</code>
                   </pre>
                 </div>
@@ -775,8 +775,8 @@ export default function App() {
                 <div style={{ display: "flex", justifyContent: "center", gap: "12px", marginTop: "16px", flexWrap: "wrap" }}>
                   <a
                     className="btn-primary"
-                    href="https://github.com/LucasEntweihen/oh-my-shark/releases/latest/download/omsk-windows-x64.exe"
-                    download="omsk-windows-x64.exe"
+                    href="https://github.com/LucasEntweihen/buddy-shark/releases/latest/download/buddy-shark-windows-x64.exe"
+                    download="buddy-shark-windows-x64.exe"
                     style={{ background: "linear-gradient(135deg, #00E5FF, #2678FF)", color: "#020A16", fontWeight: 700 }}
                   >
                     <span>⬇</span>

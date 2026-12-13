@@ -1,7 +1,7 @@
 {
   "name": "@buddyshark/gui",
   "version": "0.8.0",
-  "homepage": "https://ohmyshark.vercel.app",
+	"homepage": "https://buddyshark.dev",
   "author": "Buddy Shark Contributors <maintainers@buddyshark.dev>",
   "private": true,
   "type": "module",

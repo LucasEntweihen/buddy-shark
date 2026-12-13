@@ -1,7 +1,7 @@
 {
 	"name": "buddyshark",
 	"private": true,
-	"homepage": "https://ohmyshark.vercel.app",
+	"homepage": "https://buddyshark.dev",
 	"license": "MIT",
 	"author": "LucasEntweihen",
 	"main": "./index.ts",
