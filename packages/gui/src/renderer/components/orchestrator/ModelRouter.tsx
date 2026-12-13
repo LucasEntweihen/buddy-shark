@@ -9,18 +9,22 @@
 import { useState } from "react";
 import { cx } from "../../lib/format";
 import { useT } from "../../lib/i18n";
+
+interface ModelRank {
+	model: { id: string };
+	provider: string | null;
+	score: number;
+	reasons: string[];
+	skipReasons: string[];
+	selected: boolean;
+	justification: string;
+}
+
 interface RouterOutput {
 	profile: string;
 	criteriaOrder: string[];
-	ranked: Array<{
-		model: { id: string };
-		provider: string | null;
-		score: number;
-		reasons: string[];
-		skipReasons: string[];
-		selected: boolean;
-	}>;
-	selected: { id: string } | null;
+	ranked: ModelRank[];
+	selected: ModelRank | null;
 }
 
 interface ModelRouterProps {
@@ -42,6 +46,8 @@ export function ModelRouter({ output, onModelSelect }: ModelRouterProps) {
 		);
 	}
 
+	const selected = output.selected;
+
 	return (
 		<section className="omsk-model-router border border-[var(--omsk-border)] rounded-lg bg-[var(--omsk-bg)] overflow-hidden flex flex-col h-full">
 			<div className="flex items-center justify-between px-3 py-2 border-b border-[var(--omsk-border-muted)] bg-[var(--omsk-muted)]/30">
@@ -56,19 +62,25 @@ export function ModelRouter({ output, onModelSelect }: ModelRouterProps) {
 			<div className="px-3 py-2">
 				<div className="flex items-center gap-3 mb-3">
 					<div className="w-8 h-8 rounded-lg bg-[var(--omsk-accent)]/20 flex items-center justify-center">
-						<span className="text-[var(--omsk-accent)] font-bold">{output.selected?.slice(0, 1) ?? "?"}</span>
+						<span className="text-[var(--omsk-accent)] font-bold">
+							{selected?.model.id.slice(0, 1) ?? "?"}
+						</span>
 					</div>
 					<div>
-						<p className="font-medium text-[var(--omsk-text)]">{output.selected ?? "—"}</p>
+						<p className="font-medium text-[var(--omsk-text)]">
+							{selected?.model.id ?? "—"}
+						</p>
 						<p className="text-xs text-[var(--omsk-text-secondary)]">
 							{t("router.selectedBy", { profile: output.profile })}
 						</p>
 					</div>
 				</div>
-				<p className="text-sm text-[var(--omsk-text-secondary)] mb-3">
-					{t("router.justification", { justification: output.selected ?? "sem seleção" })}
-				</p>
-				{expanded && (
+				{selected?.justification && (
+					<p className="text-sm text-[var(--omsk-text-secondary)] mb-3">
+						{t("router.justification", { justification: selected.justification })}
+					</p>
+				)}
+				{expanded && output.ranked.length > 1 && (
 					<div className="overflow-y-auto max-h-48">
 						<table className="w-full text-sm">
 							<thead>
@@ -85,7 +97,7 @@ export function ModelRouter({ output, onModelSelect }: ModelRouterProps) {
 								</tr>
 							</thead>
 							<tbody>
-								{output.ranked.map((r: { model: { id: string }; provider: string | null; score: number; selected: boolean }) => (
+								{output.ranked.map((r) => (
 									<tr
 										key={r.model.id}
 										className={cx(
@@ -98,7 +110,7 @@ export function ModelRouter({ output, onModelSelect }: ModelRouterProps) {
 									>
 										<td className="py-1 text-[var(--omsk-text)]">
 											{r.model.id}
-											{r.selected && (
+											{r.selected && r.model.id === selected?.model.id && (
 												<span className="ml-1 text-xs text-[var(--omsk-accent)]">
 													{t("router.selected")}
 												</span>
