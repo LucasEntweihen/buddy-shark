@@ -466,7 +466,7 @@ export class MissionDirector {
 		};
 
 		let totalMinutes = 0;
-		let workersUsed = new Set<string>();
+		const workersUsed = new Set<string>();
 		let specialistDelegations = 0;
 
 		for (const wave of plan.waves) {
