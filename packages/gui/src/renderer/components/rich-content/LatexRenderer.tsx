@@ -5,13 +5,13 @@
  * - Inline: `$...$`  |  Display: `$$...$$`
  * - KaTeX é importado dinamicamente (~330 KB gzipped) só quando um bloco
  *   de montar; falha de sintaxe nunca quebra a mensagem — o fonte bruto
- *   aparece com um badge de erro e opção de copiar.
- * - Tema: cores seguem `--omsk-*` via classes utilitárias + `katex.min.css`
- *   injetada pelo lib/markdown (o component não duplica o CSS).
- * - Zoom: ctrl/cmd + roda dentro do bloco, ou botões +/-. Persistido em
- *   localStorage por fórmula (chave `omsk.latex.zoom.<hash>`).
+ *   aparece com um badge de erro e opção de copiar/retry.
+ * - Tema: cores seguem `--omsk-*` via classes utilitárias; `katex.min.css`
+ *   é injetada globalmente por lib/markdown (o componente não duplica CSS).
+ * - Zoom: ctrl/cmd + roda dentro do bloco, persistido em localStorage por
+ *   fórmula (chave `omsk.latex.zoom.<hash>`).
  * - Acessibilidade: role="math", aria-label com o fonte LaTeX,
- *   focus visível, reduzido de movimento respeitado.
+ *   reduzido de movimento respeitado.
  */
 
 import type Katex from "katex";
@@ -19,6 +19,7 @@ import type { KatexOptions } from "katex";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { cx } from "../../lib/format";
 import { useT } from "../../lib/i18n";
+import { Spinner } from "../common/Spinner";
 import { useUiStore } from "../../stores/ui";
 
 /** KaTeX só no cliente: o módulo é pesado e só existe no bundle do renderer. */
@@ -98,13 +99,15 @@ function LatexRenderer({
 	const [rendered, setRendered] = useState<string | null>(null);
 	const [mounted, setMounted] = useState(false);
 	const containerRef = useRef<HTMLDivElement>(null);
+	const isDisplay = mode === "display";
+	const label = ariaLabel ?? t("rich.latex.ariaLabel", { latex });
 
 	// Primeira montagem: carrega KaTeX + tenta render.
 	useEffect(() => {
 		setMounted(true);
 		if (streaming || raw || !latex) return;
 		void loadKatex()
-			.then(() => renderLatexToHtml(latex, { displayMode: mode === "display", fontSize }))
+			.then(() => renderLatexToHtml(latex, { displayMode: isDisplay, fontSize }))
 			.then(html => {
 				setError(null);
 				setRendered(html);
@@ -113,7 +116,7 @@ function LatexRenderer({
 				setRendered(null);
 				setError(err instanceof Error ? err.message : String(err));
 			});
-	}, [latex, mode, fontSize, streaming, raw]);
+	}, [latex, isDisplay, fontSize, streaming, raw]);
 
 	// Zoom persistido por fórmula.
 	useEffect(() => {
@@ -153,7 +156,6 @@ function LatexRenderer({
 		[zoom, handleZoom],
 	);
 
-	const isDisplay = mode === "display";
 	const baseClasses = cx(
 		"omsk-latex",
 		`omsk-latex--${isDisplay ? "display" : "inline"}`,
@@ -166,19 +168,21 @@ function LatexRenderer({
 		fontSize: `${fontSize * zoom}px`,
 	};
 
+	const retry = () => {
+		setError(null);
+		void renderLatexToHtml(latex, { displayMode: isDisplay, fontSize, throwOnError: true })
+			.then(html => {
+				setRendered(html);
+			})
+			.catch(() => {
+				// erro confirmado: mantém o fallback
+			});
+	};
+
 	const errorBadge = error && (
 		<button
 			type="button"
-			onClick={() => {
-				setError(null);
-				void renderLatexToHtml(latex, { displayMode: isDisplay, fontSize, throwOnError: true })
-					.then(html => {
-						setRendered(html);
-					})
-					.catch(() => {
-						// erro confirmado: mantém o fallback
-					});
-			}}
+			onClick={retry}
 			title={t("rich.latex.retry")}
 			className="omsk-pressable inline-flex h-5 w-5 items-center justify-center rounded border border-[var(--omsk-error)] bg-[var(--omsk-error-dim)] text-[var(--omsk-error)] text-[0.65em] font-bold hover:bg-[var(--omsk-error)] hover:text-[var(--omsk-bg-primary)] transition-colors"
 			aria-label={t("rich.latex.retry")}
@@ -191,7 +195,7 @@ function LatexRenderer({
 		<code
 			className="omsk-latex-source rounded border border-[var(--omsk-border-muted)] bg-[var(--omsk-code-bg)] px-2 py-1 text-[var(--omsk-text-secondary)] font-mono text-[0.9em] break-all whitespace-pre-wrap"
 			tabIndex={0}
-			aria-label={ariaLabel ?? latex}
+			aria-label={label}
 			spellCheck={false}
 		>
 			{latex}
@@ -200,21 +204,26 @@ function LatexRenderer({
 
 	if (streaming || raw) {
 		return (
-			<div ref={containerRef} className={baseClasses} style={wrapperStyle} id={id} aria-hidden={true}>
+			<div
+				ref={containerRef}
+				className={baseClasses}
+				style={wrapperStyle}
+				id={id}
+				role="math"
+				aria-label={label}
+				aria-roledescription={isDisplay ? t("rich.latex.displayRole") : t("rich.latex.inlineRole")}
+				aria-hidden={true}
+			>
 				{latex}
 			</div>
 		);
 	}
 
 	const mathContent = rendered ? (
-		<span
-			dangerouslySetInnerHTML={{ __html: rendered }}
-			className="omsk-math-mathml"
-			aria-hidden={true}
-		/>
+		<span dangerouslySetInnerHTML={{ __html: rendered }} className="omsk-math-mathml" aria-hidden={true} />
 	) : null;
 
-	const label = ariaLabel ?? t("rich.latex.ariaLabel", { latex });
+	const loading = isDisplay && !mounted && !streaming && !raw;
 
 	return (
 		<div
@@ -226,16 +235,15 @@ function LatexRenderer({
 			aria-label={label}
 			aria-roledescription={isDisplay ? t("rich.latex.displayRole") : t("rich.latex.inlineRole")}
 			onWheel={handleWheel}
-			onWheelCapture={handleWheel}
 		>
 			{error && errorBadge}
 			{mathContent ?? fallback}
-			{isDisplay && !streaming && !raw && !mounted ? (
+			{loading && (
 				<span className="inline-flex items-center gap-1 text-omsk-xs text-[var(--omsk-dim)]">
-					<span className="Spinner size-3" />
+					<Spinner size="sm" />
 					{t("rich.latex.rendering")}
 				</span>
-			) : null}
+			)}
 		</div>
 	);
 }

@@ -399,6 +399,7 @@ export function routeModels(input: RouterInput): RouterOutput {
 	ineligible.sort((a, b) => b.score - a.score || a.model.id.localeCompare(b.model.id));
 
 	const sorted = [...eligible, ...ineligible];
+	const order = ["contextWindow", "capabilities", "availability", "historicalQuality", "latency", "costQuota", "localPrivacy", "userBudget"];
 	sorted.forEach((r, i) => {
 		r.selected = i === 0 && r.skipReasons.length === 0;
 	});

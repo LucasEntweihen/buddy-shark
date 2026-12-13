@@ -203,7 +203,7 @@ export function OrchestratorStudio({ open = true, onClose }: OrchestratorStudioP
 						size="sm"
 						variant="ghost"
 						icon={<Radar size={13} />}
-						onClick={() => useUiStore.getState().openShark()}
+						onClick={() => useUiStore.getState().openBuddy()}
 					>
 						Shark Command Center
 					</Button>

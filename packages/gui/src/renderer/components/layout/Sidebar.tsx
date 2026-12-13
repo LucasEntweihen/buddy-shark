@@ -1273,7 +1273,7 @@ export function Sidebar() {
 			icon: Radar,
 			label: "Shark Command",
 			title: "Shark Command Center (Cockpit, Impact, Capabilities, Rollback, Teia)",
-			onClick: () => useUiStore.getState().openShark(),
+			onClick: () => useUiStore.getState().openBuddy(),
 		},
 		{
 			id: "memory",
@@ -1504,7 +1504,7 @@ export function Sidebar() {
 						</button>
 						<button
 							type="button"
-							onClick={() => useUiStore.getState().openShark()}
+							onClick={() => useUiStore.getState().openBuddy()}
 							aria-current={workspacePage === "sharkOpen" ? "page" : undefined}
 							title="Open Shark Command Center"
 							className={cx(
