@@ -9,7 +9,7 @@
 
 import type { RuntimeErrorReport } from "./ipc-types";
 
-export const FEEDBACK_REPO = "https://github.com/LucasEntweihen/oh-my-shark";
+export const FEEDBACK_REPO = "https://github.com/LucasEntweihen/buddy-shark";
 
 export type FeedbackKind = "bug" | "feature" | "question";
 
