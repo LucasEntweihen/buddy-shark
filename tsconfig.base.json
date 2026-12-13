@@ -28,7 +28,7 @@
 			"./node_modules/@types"
 		],
 		"paths": {
-			"@ohms/*": [
+			"@buddyshark/*": [
 				"./packages/*/src/index.ts"
 			]
 		}

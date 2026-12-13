@@ -347,7 +347,7 @@ export function createMenu(windowManager: WindowManager, spawnWindow: SpawnWindo
 				},
 				{
 					label: mainT("menu.documentation", language),
-					click: () => void shell.openExternal("https://github.com/LucasEntweihen/oh-my-shark"),
+					click: () => void shell.openExternal("https://github.com/LucasEntweihen/buddy-shark"),
 				},
 			],
 		},
