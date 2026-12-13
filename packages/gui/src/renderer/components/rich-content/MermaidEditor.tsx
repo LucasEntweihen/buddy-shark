@@ -29,7 +29,6 @@ import {
 	useState,
 } from "react";
 import { cx } from "../../lib/format";
-import { describeError } from "../../lib/errors";
 import { useT } from "../../lib/i18n";
 
 /** Acima dessa contagem de nós/arestas o preview entra no modo de segurança. */
@@ -350,7 +349,7 @@ export function MermaidEditor({
 					<div className="font-medium">{error.message}</div>
 					{error.position && (
 						<div className="text-omsk-xs mt-1 truncate">
-							{t("mermaidEditor.errorPosition", { line: error.position.line, column: error.position.column ?? "-" })}
+							{t("mermaidEditor.errorPosition", { line: error.position.line, column: error.position.column ? ` col ${error.position.column}` : "" })}
 						</div>
 					)}
 				</div>
