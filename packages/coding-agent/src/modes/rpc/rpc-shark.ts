@@ -1,4 +1,4 @@
-import type { SharkEvent } from "@ohms/kernel";
+import type { SharkEvent } from "@buddyshark/kernel";
 import { PRODUCT_VERSION } from "@oh-my-pi/pi-utils";
 import { lookup as lookupSetting } from "../../config/registry";
 import { getTransactionalEditEngine, writeAtomic } from "../../edit/transactional-engine";

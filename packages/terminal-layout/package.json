@@ -1,7 +1,7 @@
 {
-  "name": "@ohms/terminal-layout",
+  "name": "@buddyshark/terminal-layout",
   "version": "0.1.4",
-  "description": "OhMyShark Modular TUI Layout Engine - Dynamic Responsive Panels, Themes, and Extensible Custom Views",
+  "description": "Buddy Shark Modular TUI Layout Engine - Dynamic Responsive Panels, Themes, and Extensible Custom Views",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",

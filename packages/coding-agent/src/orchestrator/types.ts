@@ -1,6 +1,6 @@
-import type { CheckpointEngine } from "@ohms/execution-engine";
-import type { SharkEventBus } from "@ohms/kernel";
-import type { ImpactAnalyzer } from "@ohms/project-intelligence";
+import type { CheckpointEngine } from "@buddyshark/execution-engine";
+import type { SharkEventBus } from "@buddyshark/kernel";
+import type { ImpactAnalyzer } from "@buddyshark/project-intelligence";
 import type { TransactionalEditEngine } from "../edit/transactional-engine";
 import type { MenteEmTeiaStore } from "../memories/mente-em-teia-sqlite";
 import type { TddEnforcer } from "./tdd-enforcer";

@@ -1,7 +1,7 @@
 {
-  "name": "@ohms/project-intelligence",
+  "name": "@buddyshark/project-intelligence",
   "version": "0.1.4",
-  "description": "OhMyShark Project Intelligence Graph - Symbol & Dependency Mapping, Incremental Indexing, and Shark Impact Analysis",
+  "description": "Buddy Shark Project Intelligence Graph - Symbol & Dependency Mapping, Incremental Indexing, and Shark Impact Analysis",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",

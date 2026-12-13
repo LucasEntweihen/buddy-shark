@@ -1,7 +1,7 @@
 {
-  "name": "@ohms/capability-registry",
+  "name": "@buddyshark/capability-registry",
   "version": "0.1.4",
-  "description": "OhMyShark Universal Capability Ecosystem - Skills, MCP, Plugins, and Sandboxed Security Verification",
+  "description": "Buddy Shark Universal Capability Ecosystem - Skills, MCP, Plugins, and Sandboxed Security Verification",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",

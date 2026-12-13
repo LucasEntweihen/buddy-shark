@@ -1,8 +1,8 @@
-import { SharkEventBus, SharkSessionManager, SharkPermissionManager, type SharkEvent } from "@ohms/kernel";
-import { ProjectGraph, ImpactAnalyzer, IncrementalIndexer } from "@ohms/project-intelligence";
-import { CapabilityRegistry, CapabilityLifecycle, type SharkCapability } from "@ohms/capability-registry";
-import { ExecutionFSM, CheckpointEngine, PlanValidator } from "@ohms/execution-engine";
-import { TerminalLayoutEngine, ThemeEngine, PanelExtensionRegistry } from "@ohms/terminal-layout";
+import { SharkEventBus, SharkSessionManager, SharkPermissionManager, type SharkEvent } from "@buddyshark/kernel";
+import { ProjectGraph, ImpactAnalyzer, IncrementalIndexer } from "@buddyshark/project-intelligence";
+import { CapabilityRegistry, CapabilityLifecycle, type SharkCapability } from "@buddyshark/capability-registry";
+import { ExecutionFSM, CheckpointEngine, PlanValidator } from "@buddyshark/execution-engine";
+import { TerminalLayoutEngine, ThemeEngine, PanelExtensionRegistry } from "@buddyshark/terminal-layout";
 import { commandConsumed } from "./helpers/parse";
 import type {
 	ParsedSlashCommand,
