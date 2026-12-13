@@ -42,7 +42,7 @@ export function WorkspaceRoom({
 					<div className="w-2 h-2 rounded-full bg-[var(--omsk-accent)] animate-pulse" />
 					<h3 className="font-semibold text-[var(--omsk-text)] truncate">{room.title}</h3>
 				</div>
-				<Badge variant="info" size="sm">
+				<Badge variant="info">
 					{statusLabel[room.status] ?? room.status}
 				</Badge>
 			</div>
@@ -88,7 +88,7 @@ export function WorkspaceRoom({
 								<span className="font-mono text-xs text-[var(--omsk-dim)]">
 									{p.adapterId}
 								</span>
-								<Badge variant="info" size="xs">
+								<Badge variant="info">
 									{statusLabel[p.status] ?? p.status}
 								</Badge>
 							</div>

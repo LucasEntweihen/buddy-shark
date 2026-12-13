@@ -13,7 +13,6 @@ interface ModelBadgeProps {
 	provider?: string;
 	contextWindow?: number;
 	capabilities?: string[];
-	size?: "sm" | "md";
 }
 
 export function ModelBadge({
@@ -21,7 +20,6 @@ export function ModelBadge({
 	provider,
 	contextWindow,
 	capabilities,
-	size = "md",
 }: ModelBadgeProps) {
 	const t = useT();
 

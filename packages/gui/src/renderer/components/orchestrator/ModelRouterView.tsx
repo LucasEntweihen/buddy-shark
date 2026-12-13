@@ -9,7 +9,14 @@
 import { useState } from "react";
 import { cx } from "../../lib/format";
 import { useT } from "../../lib/i18n";
-import type { ModelRoute } from "../../../shared/buddy-contracts";
+interface ModelRoute {
+	modelId: string;
+	provider: string | null;
+	status: "available" | "unavailable" | "rate_limited";
+	selected: boolean;
+	profile: string;
+	justification: string;
+}
 
 interface ModelRouterViewProps {
 	routes: ModelRoute[];

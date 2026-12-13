@@ -9,7 +9,19 @@
 import { useState } from "react";
 import { cx } from "../../lib/format";
 import { useT } from "../../lib/i18n";
-import type { RouterOutput } from "../../../shared/buddy-contracts";
+interface RouterOutput {
+	profile: string;
+	criteriaOrder: string[];
+	ranked: Array<{
+		model: { id: string };
+		provider: string | null;
+		score: number;
+		reasons: string[];
+		skipReasons: string[];
+		selected: boolean;
+	}>;
+	selected: { id: string } | null;
+}
 
 interface ModelRouterProps {
 	output: RouterOutput | null;

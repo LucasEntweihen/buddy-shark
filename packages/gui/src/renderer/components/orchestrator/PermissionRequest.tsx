@@ -1,10 +1,11 @@
 /**
- * PermissionRequest — solicitação de permissão para ação destrutiva ou sensível.
+ * PermissionRequest — componente para solicitação de permissão do usuário.
  *
- * Exibe o que será alterado, quem solicitou e permite aprovar ou negar.
- * Nunca executa ação sem aprovação explícita do usuário.
+ * Exibe ações que requerem aprovação explícita antes de execução.
+ * Nunca executa ação destrutiva sem consentimento do usuário.
  */
 import { useState } from "react";
+import { cx } from "../../lib/format";
 import { useT } from "../../lib/i18n";
 import { type PermissionRequest } from "../../../shared/buddy-contracts";
 
@@ -23,15 +24,18 @@ export function PermissionRequest({
 	const [decided, setDecided] = useState(false);
 
 	return (
-		<div className="omsk-permission border border-[var(--omsk-warning)] rounded-lg bg-[var(--omsk-warning)]/5 p-4">
+		<div className={cx(
+			"rounded-lg border p-4 mb-3",
+			"border-[var(--omsk-warning)] bg-[var(--omsk-warning)]/10 text-[var(--omsk-text)]",
+		)}>
 			<div className="flex items-start gap-3">
-				<div className="w-8 h-8 rounded-full bg-[var(--omsk-warning)]/20 flex items-center justify-center shrink-0">
-					<span className="text-[var(--omsk-warning)] text-xs font-bold">!</span>
+				<div className="shrink-0">
+					<span className="text-[var(--omsk-warning)]">⚠</span>
 				</div>
 				<div className="flex-1">
-					<h3 className="font-semibold text-[var(--omsk-text)]">
+					<h4 className="font-semibold text-[var(--omsk-text)]">
 						{t("permission.title")}
-					</h3>
+					</h4>
 					<p className="text-sm text-[var(--omsk-text-secondary)] mt-1">
 						{request.action}: {request.target}
 					</p>
