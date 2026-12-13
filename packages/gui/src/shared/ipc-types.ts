@@ -333,6 +333,21 @@ export const IPC_COMMANDS = {
 	BROWSER_CAPTURE: "browser:capture",
 	/** The app keymap's chords, so a focused page hands them to the app instead of keeping them. */
 	BROWSER_SET_SHORTCUTS: "browser:set-shortcuts",
+	/** Teia Vault (SQLite knowledge graph) */
+	TEIA_LIST_NODES: "teia:list-nodes",
+	TEIA_GET_NODE: "teia:get-node",
+	TEIA_SAVE_NODE: "teia:save-node",
+	TEIA_UPDATE_NODE: "teia:update-node",
+	TEIA_DELETE_NODE: "teia:delete-node",
+	TEIA_LIST_EDGES: "teia:list-edges",
+	TEIA_GET_EDGE: "teia:get-edge",
+	TEIA_SAVE_EDGE: "teia:save-edge",
+	TEIA_DELETE_EDGE: "teia:delete-edge",
+	TEIA_OUTGOING_EDGES: "teia:outgoing-edges",
+	TEIA_INCOMING_EDGES: "teia:incoming-edges",
+	TEIA_NEIGHBORS: "teia:neighbors",
+	TEIA_SEARCH_NODES: "teia:search-nodes",
+	TEIA_NODES_BY_TAG: "teia:nodes-by-tag",
 } as const;
 
 export type RuntimeErrorSource =
