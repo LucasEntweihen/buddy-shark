@@ -1,4 +1,4 @@
-// Brazilian Portuguese (pt-BR) UI translations for OhMyShark.
+// Brazilian Portuguese (pt-BR) UI translations for Buddy Shark.
 export const pt: Record<string, string> = {
 	"settings.savedUnverified":
 		"Salvo globalmente; não foi possível confirmar o valor efetivo. Atualize antes de editar novamente.",
@@ -65,7 +65,7 @@ export const pt: Record<string, string> = {
 	"record.badge": "REC",
 	"record.stopHint": "Parar e salvar a gravação",
 	"record.denied":
-		"Permissão de gravação de tela negada — ative-a para o OhMyShark em Ajustes do Sistema → Privacidade e Segurança → Gravação de Tela.",
+		"Permissão de gravação de tela negada — ative-a para o Buddy Shark em Ajustes do Sistema → Privacidade e Segurança → Gravação de Tela.",
 	"titlebar.planMode": "Modo Plano ativo — o agente planeja antes de executar",
 	"titlebar.usage": "Uso e cotas",
 	"titlebar.providers": "Provedores e login",
@@ -709,7 +709,7 @@ export const pt: Record<string, string> = {
 	"cmd.drop.desc": "Excluir sessão e iniciar uma nova",
 	"cmd.close": "Fechar Janela",
 	"cmd.close.desc": "Fecha esta janela da GUI; outras janelas continuam abertas",
-	"cmd.quit": "Sair do OhMyShark",
+	"cmd.quit": "Sair do Buddy Shark",
 	"cmd.quit.desc": "Encerra o aplicativo, confirmando primeiro se houver sessões ativas",
 	"cmd.retry": "Repetir Último Turno",
 	"cmd.retry.desc": "Repetir o último turno que falhou",
@@ -1011,7 +1011,7 @@ export const pt: Record<string, string> = {
 	"usage.resetCounts": "{redeemable} resgatáveis de {available} acumulados",
 	"usage.resetExpires": "expira em {time}",
 	"usage.resetActive": "atual",
-	"onboarding.title": "Bem-vindo ao OhMyShark",
+	"onboarding.title": "Bem-vindo ao Buddy Shark",
 	"onboarding.heading": "Conecte um modelo antes da sua primeira sessão",
 	"onboarding.setupRequired": "Configuração necessária",
 	"onboarding.description":
@@ -1975,7 +1975,7 @@ export const pt: Record<string, string> = {
 		"Exibir notificação do sistema quando um turno concluir, falhar ou aguardar entrada.",
 	"settings.gui.notificationsWhenFocused": "Notificar com a janela em foco",
 	"settings.gui.notificationsWhenFocusedDesc":
-		"Também notificar enquanto você olha a janela do OhMyShark. Desligado mantém a janela focada silenciosa.",
+		"Também notificar enquanto você olha a janela do Buddy Shark. Desligado mantém a janela focada silenciosa.",
 	"settings.gui.thinkingExpanded": "Expandir raciocínio por padrão",
 	"settings.gui.thinkingExpandedDesc":
 		"Mostrar o traço de raciocínio do modelo sem clicar em cada bloco; ainda é possível recolher individualmente.",
@@ -2021,7 +2021,7 @@ export const pt: Record<string, string> = {
 	"updater.installerReady": "Instalador {version} verificado e aberto no Finder",
 	"updater.openInstaller": "Abrir instalador",
 	"updater.manualInstructions":
-		"Feche o OhMyShark, arraste-o para Aplicativos, escolha Substituir e abra novamente. Se o macOS bloquear, use Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim.",
+		"Feche o Buddy Shark, arraste-o para Aplicativos, escolha Substituir e abra novamente. Se o macOS bloquear, use Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim.",
 	"updater.retry": "Verificar novamente",
 	"updater.dismiss": "Ignorar esta versão",
 	"updater.dismissFailure": "Dispensar este aviso de atualização",
@@ -2574,7 +2574,7 @@ export const pt: Record<string, string> = {
 	"feedback.description": "O que aconteceu?",
 	"feedback.descriptionPlaceholder": "Passos para reproduzir, o que você esperava e o que realmente aconteceu…",
 	"feedback.includeEnv": "Incluir informações do ambiente",
-	"feedback.envLine": "OhMyShark GUI v{version} · {platform} {arch} · Electron {electron}",
+	"feedback.envLine": "Buddy Shark GUI v{version} · {platform} {arch} · Electron {electron}",
 	"feedback.includeErrors": "Incluir log de erros recentes (somente erros do aplicativo — nunca conteúdo da conversa)",
 	"feedback.errorsPreview": "Visualizar as {count} linhas que serão anexadas",
 	"feedback.errorsEmpty": "(nenhum erro registrado)",
@@ -2776,7 +2776,7 @@ export const pt: Record<string, string> = {
 	"hotkeys.row.composerEditor": "Editar rascunho no editor em tela cheia",
 	"hotkeys.row.abort": "Abortar turno em execução",
 	"hotkeys.group.sidebar": "Barra lateral",
-	"hotkeys.row.windowToggle": "Mostrar ou ocultar a janela do OhMyShark",
+	"hotkeys.row.windowToggle": "Mostrar ou ocultar a janela do Buddy Shark",
 	"hotkeys.row.newSession": "Nova sessão",
 	"hotkeys.row.exportHtml": "Exportar a sessão como HTML",
 	"hotkeys.row.newWindow": "Nova janela",
@@ -2824,11 +2824,11 @@ export const pt: Record<string, string> = {
 	"hotkeys.customize": "Personalizar",
 	"hotkeys.off": "Desativado",
 	"shortcuts.intro":
-		"Clique em um atalho para gravar novas teclas ou desligue-o no botão. As alterações aplicam em todas as janelas do OhMyShark imediatamente.",
+		"Clique em um atalho para gravar novas teclas ou desligue-o no botão. As alterações aplicam em todas as janelas do Buddy Shark imediatamente.",
 	"shortcuts.change": "Alterar o atalho para “{action}”",
 	"shortcuts.builtIn": "Integrado",
 	"shortcuts.composerHint": "Enquanto a caixa de mensagem está focada",
-	"shortcuts.globalHint": "Funciona de qualquer aplicativo, mesmo com o OhMyShark oculto",
+	"shortcuts.globalHint": "Funciona de qualquer aplicativo, mesmo com o Buddy Shark oculto",
 	"shortcuts.globalTaken":
 		"Outro aplicativo já usa essas teclas, então este atalho não tem efeito agora. Grave outra combinação ou desligue-o.",
 	"shortcuts.conflict.taken": "Já usado por “{action}”. Pressione outras teclas.",
@@ -3890,7 +3890,7 @@ export const pt: Record<string, string> = {
 	"search.tryAll": "Buscar em todos os projetos",
 	"search.failed": "Busca falhou. Tente novamente em instantes.",
 	"search.unavailable": "Busca indisponível",
-	"search.unavailableDetail": "Não foi possível abrir o índice de busca. Reinicie o OhMyShark para tentar novamente.",
+	"search.unavailableDetail": "Não foi possível abrir o índice de busca. Reinicie o Buddy Shark para tentar novamente.",
 	"search.footer.open": "abrir na mensagem",
 	"search.footer.newTab": "nova aba",
 	"search.indexing": "Lendo sessões {done}/{total}",
@@ -4175,12 +4175,12 @@ export const pt: Record<string, string> = {
 	"tasks.error.title": "Ação de tarefa agendada falhou",
 	"tasks.toast.started": "Execução iniciada. Acompanhe em Execuções.",
 	"tasks.health.healthy": "Agendador em execução",
-	"tasks.health.healthy.title": "Tarefas disparam no horário enquanto o OhMyShark estiver aberto.",
+	"tasks.health.healthy.title": "Tarefas disparam no horário enquanto o Buddy Shark estiver aberto.",
 	"tasks.health.paused": "Agendamento pausado",
 	"tasks.health.paused.title":
 		"Nenhuma tarefa dispara até você reativar o agendamento. Horários perdidos não são compensados depois.",
 	"tasks.health.stalled": "Agendador não responde",
-	"tasks.health.stalled.title": "O relógio do agendador não avançou recentemente. Reinicie o OhMyShark se persistir.",
+	"tasks.health.stalled.title": "O relógio do agendador não avançou recentemente. Reinicie o Buddy Shark se persistir.",
 	"tasks.health.next": "Próxima execução {when}",
 	"tasks.health.scheduling": "Agendamento",
 	"tasks.when.soon": "em menos de um minuto",

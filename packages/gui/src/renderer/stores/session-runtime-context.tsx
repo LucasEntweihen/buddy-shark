@@ -9,6 +9,7 @@ export type RuntimeStoreKey =
 	| "extensionUi"
 	| "messages"
 	| "model"
+	| "room"
 	| "orchestrator"
 	| "planApproval"
 	| "queue"

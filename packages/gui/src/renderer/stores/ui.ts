@@ -33,7 +33,7 @@ const CLOSED_WORKSPACE_PAGES = {
 	providersOpen: false,
 	sessionInfoOpen: false,
 	sessionTreeOpen: false,
-	sharkOpen: false,
+	buddyOpen: false,
 	statsDashboardOpen: false,
 	usageOpen: false,
 	generativeWorkspaceOpen: false,
@@ -68,8 +68,8 @@ export interface FindRequest {
 /** Memory window tabs. */
 export type MemoryTabId = "knowledge" | "skills" | "sources";
 
-/** Shark Command Center tabs. */
-export type SharkTabId = "cockpit" | "impact" | "capabilities" | "checkpoints" | "teia";
+/** Buddy Command Center tabs. */
+export type BuddyTabId = "cockpit" | "impact" | "capabilities" | "checkpoints" | "teia";
 /** Drawer tabs that exist in a tool-free chat tab: no diffs, shells, or agent browsing without tools. */
 export const CHAT_PANEL_TABS: ReadonlySet<PanelTab> = new Set(["overview", "btw", "files"]);
 /** What the Changes view compares: the checkout, this session's edits, their timeline, or virtual artifacts. */
@@ -141,8 +141,8 @@ interface UiStore {
 	agentHubTab: "definitions" | "hub";
 	memoryOpen: boolean;
 	memoryTab: MemoryTabId;
-	sharkOpen: boolean;
-	sharkTab: SharkTabId;
+	buddyOpen: boolean;
+	buddyTab: BuddyTabId;
 	hotkeysOpen: boolean;
 	importDialogOpen: boolean;
 	copySelectorOpen: boolean;
@@ -207,6 +207,8 @@ interface UiStore {
 	/** Application-wide display preferences, independent of a task's terminal configuration. */
 	compactDensity: boolean;
 	colorBlindMode: boolean;
+	/** Density preset: compact, comfortable, or accessible (#62). */
+	densityPreset: "compact" | "comfortable" | "accessible";
 	followAgentTheme: boolean;
 	/** Master switch for desktop notifications (Settings → GUI, default on). */
 	notifications: boolean;
@@ -286,8 +288,8 @@ interface UiStore {
 	closeModes: () => void;
 	openOrchestrator: () => void;
 	closeOrchestrator: () => void;
-	openShark: (tab?: SharkTabId) => void;
-	closeShark: () => void;
+	openBuddy: (tab?: BuddyTabId) => void;
+	closeBuddy: () => void;
 	openAgentHub: (tab?: "definitions" | "hub") => void;
 	/** The Memory window; reopening without a tab keeps the last one. */
 	openMemory: (tab?: MemoryTabId) => void;
@@ -416,6 +418,7 @@ export const useUiStore = create<UiStore>()((set, get) => ({
 	fontSize: 15,
 	compactDensity: false,
 	colorBlindMode: false,
+	densityPreset: "comfortable",
 	followAgentTheme: false,
 	notifications: true,
 	notificationsWhenFocused: false,
@@ -550,10 +553,10 @@ export const useUiStore = create<UiStore>()((set, get) => ({
 	orchestratorOpen: false,
 	openOrchestrator: () => set({ ...workspacePagePatch("orchestratorOpen") }),
 	closeOrchestrator: () => set({ orchestratorOpen: false }),
-	sharkOpen: false,
-	sharkTab: "cockpit" as SharkTabId,
-	openShark: tab => set(state => ({ ...workspacePagePatch("sharkOpen"), sharkTab: tab ?? state.sharkTab })),
-	closeShark: () => set({ sharkOpen: false }),
+	buddyOpen: false,
+	buddyTab: "cockpit" as BuddyTabId,
+	openBuddy: tab => set(state => ({ ...workspacePagePatch("buddyOpen"), buddyTab: tab ?? state.buddyTab })),
+	closeBuddy: () => set({ buddyOpen: false }),
 	agentHubOpen: false,
 	agentHubTab: "definitions" as const,
 	openAgentHub: tab => set({ ...workspacePagePatch("agentHubOpen"), agentHubTab: tab ?? "definitions" }),
@@ -668,8 +671,8 @@ export const useUiStore = create<UiStore>()((set, get) => ({
 			inventoryOpen: false,
 			modesOpen: false,
 			orchestratorOpen: false,
-			sharkOpen: false,
-			agentHubOpen: false,
+	buddyOpen: false,
+	agentHubOpen: false,
 			memoryOpen: false,
 			importDialogOpen: false,
 			copySelectorOpen: false,
@@ -723,6 +726,7 @@ export const useUiStore = create<UiStore>()((set, get) => ({
 	setTranscriptDetail: detail => set({ transcriptDetail: detail }),
 	setTabWidth: width => set({ tabWidth: width }),
 	setTabRows: rows => set({ tabRows: rows }),
+	setDensityPreset: (preset: "compact" | "comfortable" | "accessible") => set({ densityPreset: preset }),
 	setLinkOpenMode: mode => set({ linkOpenMode: mode }),
 	setCollapseLargePastes: enabled => set({ collapseLargePastes: enabled }),
 	keymapOverrides: {} as KeymapOverrides,
