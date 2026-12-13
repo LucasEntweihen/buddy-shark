@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 // Simular a lógica do brand-check para testes rápidos
-const OLD_BRAND_SUBSTR = ["ohmyshark", "ohmy-shark", "OhMyShark"];
+const OLD_BRAND_SUBSTR = ["ohmyshark", "ohmy-shark", "OhMyShark"]; // brand-ok: strings de marca antiga usadas para testar detecção do brand-check
 
 function isOldBrandLine(line) {
 	return OLD_BRAND_SUBSTR.some(s => line.includes(s));

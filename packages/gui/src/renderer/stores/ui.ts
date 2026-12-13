@@ -371,6 +371,7 @@ interface UiStore {
 	setTranscriptDetail: (detail: TranscriptDetail) => void;
 	setTabWidth: (width: TabWidth) => void;
 	setTabRows: (rows: TabRows) => void;
+	setDensityPreset: (preset: "compact" | "comfortable" | "accessible") => Promise<void>;
 	setLinkOpenMode: (mode: LinkOpenMode) => void;
 	setCollapseLargePastes: (enabled: boolean) => void;
 	/**

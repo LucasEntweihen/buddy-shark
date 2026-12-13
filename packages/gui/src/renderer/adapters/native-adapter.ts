@@ -7,8 +7,8 @@
  * marca é alterada aqui.
  */
 
-import type { RpcCommand, RpcResponse } from "@/shared/rpc-types";
-import type { RuntimeAdapter, RuntimeCapabilities } from "@/shared/buddy-contracts";
+import type { RpcCommand, RpcResponse } from "../../shared/rpc-types";
+import type { RuntimeAdapter, RuntimeCapabilities } from "../../shared/buddy-contracts";
 
 /** Transporte RPC: envia um comando e aguarda a resposta correlacionada. */
 export type NativeRpcTransport = (command: RpcCommand, timeoutMs?: number) => Promise<RpcResponse>;
@@ -36,31 +36,32 @@ const NATIVE_CAPABILITIES: RuntimeCapabilities = {
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 
-interface RpcOkResponse extends RpcResponse {
+type RpcOkResponse = RpcResponse & {
 	type: "response";
 	success: true;
 	data?: unknown;
-}
+};
 
-interface RpcFailResponse extends RpcResponse {
+type RpcFailResponse = RpcResponse & {
 	type: "response";
 	success: false;
 	error?: string;
-}
+};
 
 function isOk(response: RpcResponse): response is RpcOkResponse {
 	return response.type === "response" && response.success === true;
 }
 
 function errorText(response: RpcResponse): string {
-	return response.type === "response" && typeof response.error === "string"
-		? response.error
-		: "erro desconhecido";
+	if (response.type === "response" && typeof (response as RpcFailResponse).error === "string") {
+		return (response as RpcFailResponse).error!;
+	}
+	return "erro desconhecido";
 }
 
 function sessionIdOf(response: RpcResponse): string | undefined {
 	if (response.type !== "response") return undefined;
-	const data = response.data;
+	const data = (response as RpcOkResponse).data;
 	if (data && typeof data === "object" && "sessionId" in data) {
 		const { sessionId } = data as { sessionId?: unknown };
 		return typeof sessionId === "string" ? sessionId : undefined;
@@ -70,9 +71,10 @@ function sessionIdOf(response: RpcResponse): string | undefined {
 
 /** Resolve o caminho do sidecar omsk do renderer quando exposto pelo preload. */
 function sidecarBinaryHint(): string | undefined {
-	const omsk = (typeof window !== "undefined" && (window as unknown as { omsk?: unknown }).omsk)
-		? (window as unknown as { omsk: { sidecarPath?: string } }).omsk
-		: undefined;
+	const omsk =
+		typeof window !== "undefined" && (window as unknown as { omsk?: unknown }).omsk
+			? (window as unknown as { omsk: { sidecarPath?: string } }).omsk
+			: undefined;
 	return omsk?.sidecarPath;
 }
 
@@ -150,15 +152,12 @@ export class NativeAdapter {
 	}
 
 	async start(): Promise<void> {
-		// O sidecar é gerenciado pelo pool do processo principal; aqui apenas
-		// confirmamos a conexão RPC e marcamos o adaptador como iniciado.
-		await this.detect();
+		if (this.#started) return;
 		this.#started = true;
 	}
 
 	async stop(): Promise<void> {
 		this.#started = false;
-		this.#detected = false;
 	}
 
 	async dispose(): Promise<void> {
@@ -195,33 +194,23 @@ export class NativeAdapter {
 	}
 
 	async getStatus(): Promise<{ status: string; sessionId?: string; details?: unknown }> {
-		const response = await this.#transport({ type: "get_state" }, DEFAULT_TIMEOUT_MS);
-		if (!isOk(response)) {
-			return { status: "error", details: errorText(response) };
+		try {
+			const response = await this.#transport({ type: "get_state" }, DEFAULT_TIMEOUT_MS);
+			if (!isOk(response)) {
+				return { status: "error", details: errorText(response) };
+			}
+			return {
+				status: "ready",
+				sessionId: sessionIdOf(response),
+				details: response.data,
+			};
+		} catch {
+			return { status: "starting", details: undefined };
 		}
-		return {
-			status: "ready",
-			sessionId: sessionIdOf(response),
-			details: response.data,
-		};
-	}
-
-	async binaryHint(): Promise<string | undefined> {
-		return sidecarBinaryHint();
 	}
 }
 
-/** Cria um adaptador nativo ligado ao transporte RPC do renderer (window.omsk.rpc). */
-export function createNativeAdapter(options: Omit<NativeAdapterOptions, "transport">): NativeAdapter {
-	const transport: NativeRpcTransport = (command, timeoutMs) => {
-		const omsk = (typeof window !== "undefined" && (window as unknown as { omsk?: unknown }).omsk)
-			? (window as unknown as { omsk: { rpc?: { command: NativeRpcTransport } } }).omsk
-			: undefined;
-		const rpcCommand = omsk?.rpc?.command;
-		if (typeof rpcCommand !== "function") {
-			throw new Error("Transporte RPC do omsk não disponível no renderer (window.omsk.rpc.command).");
-		}
-		return rpcCommand(command, timeoutMs);
-	};
-	return new NativeAdapter({ ...options, transport });
+/** Cria um adaptador nativo ligado a um transporte RPC injetado. */
+export function createNativeAdapter(options: NativeAdapterOptions): NativeAdapter {
+	return new NativeAdapter(options);
 }

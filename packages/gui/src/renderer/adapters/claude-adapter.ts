@@ -9,7 +9,7 @@
  * Nenhuma string de marca é alterada aqui.
  */
 
-import type { RuntimeAdapter, RuntimeCapabilities } from "@/shared/buddy-contracts";
+import type { RuntimeAdapter, RuntimeCapabilities } from "../../shared/buddy-contracts";
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 
@@ -232,12 +232,12 @@ export class ClaudeAdapter {
 
 	async binaryHint(): Promise<string | undefined> {
 		if (typeof window === "undefined") return undefined;
-		const raw = (window as unknown).claude;
-		if (raw && typeof raw === "object" && "binaryPath" in raw) {
-			const path = raw.binaryPath;
-			return typeof path === "string" ? path : undefined;
-		}
-		return undefined;
+	const raw = (window as unknown) as { binaryPath?: unknown } | undefined;
+	if (raw && typeof raw === "object" && "binaryPath" in raw) {
+		const path = raw.binaryPath;
+		return typeof path === "string" ? path : undefined;
+	}
+	return undefined;
 	}
 }
 

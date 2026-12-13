@@ -8,7 +8,7 @@
  * Contratos: `RuntimeCapabilities` / `RuntimeAdapter` de buddy-contracts.ts.
  */
 
-import type { RuntimeCapabilities, RuntimeAdapter } from "@/shared/buddy-contracts";
+import type { RuntimeCapabilities, RuntimeAdapter } from "../../shared/buddy-contracts";
 
 // ---------------------------------------------------------------------------
 // Detecção
@@ -28,9 +28,9 @@ export interface DetectionResult {
 // Instância de adaptador (contrato + detecção)
 // ---------------------------------------------------------------------------
 
-export interface RuntimeAdapterInstance extends RuntimeAdapter {
+export type RuntimeAdapterInstance = Omit<RuntimeAdapter, "detect"> & {
 	detect(): Promise<DetectionResult> | DetectionResult;
-}
+};
 
 // ---------------------------------------------------------------------------
 // Registro
@@ -77,7 +77,18 @@ export class AdapterRegistry {
 					displayName: adapter.displayName,
 					adapterType: adapter.adapterType,
 					available: false,
-					capabilities: {},
+					capabilities: {
+						acp: false,
+						apiHttp: false,
+						sdk: false,
+						cliStructured: false,
+						pty: false,
+						streaming: false,
+						auth: false,
+						cancellation: false,
+						files: false,
+						modelSelection: false,
+					},
 					version: adapter.version,
 					error: error instanceof Error ? error.message : String(error),
 				};

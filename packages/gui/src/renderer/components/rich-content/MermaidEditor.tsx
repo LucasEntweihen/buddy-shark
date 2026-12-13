@@ -19,9 +19,7 @@ import {
 	ZoomOut,
 } from "lucide-react";
 import {
-	type KeyboardEvent as ReactKeyboardEvent,
 	type MouseEvent as ReactMouseEvent,
-	type WheelEvent as ReactWheelEvent,
 	useCallback,
 	useEffect,
 	useMemo,
@@ -32,7 +30,7 @@ import { cx } from "../../lib/format";
 import { useT } from "../../lib/i18n";
 
 /** Acima dessa contagem de nós/arestas o preview entra no modo de segurança. */
-const SAFE_NODE_LIMIT = 200;
+const DEFAULT_MAX_NODES = 200;
 /** Interval (ms) entre re-renders automáticos do preview enquanto se digita. */
 const PREVIEW_DEBOUNCE_MS = 400;
 /** Limite de zoom. */
@@ -62,45 +60,22 @@ export interface MermaidEditorProps {
 	onChange: (value: string) => void;
 	/** Renderiza automaticamente a cada alteração (desligar para diagramas grandes). */
 	auto?: boolean;
-	/** Limite de nós/arestas que aciona o modo de segurança. */
+	/** Limite de nós/arestas antes do modo de segurança. */
 	maxNodes?: number;
-	/** Tamanho inicial do container de preview. */
+	/** Tamanho do container. */
 	size?: MermaidEditorSize;
-	/** Se verdadeiro, exibe a barra de controles do editor. */
+	/** Mostra controles de exportação/zoom. */
 	showControls?: boolean;
-	/** Legenda/rótulo acessível da área de edição. */
+	/** Label de acessibilidade. */
 	ariaLabel?: string;
-	/** ID acessível da área de edição. */
+	/** Descrição de acessibilidade. */
 	ariaDescribedby?: string;
 }
 
-const SIZE_CLASSES: Record<MermaidEditorSize, string> = {
-	sm: "h-64 min-h-[240px]",
-	md: "h-96 min-h-[360px]",
-	lg: "h-[600px] min-h-[480px]",
-	full: "h-[700px] min-h-[560px]",
-};
-
-/** Extrai linha/coluna de mensagens de erro do mermaid quando disponíveis. */
-function parseMermaidError(error: unknown): MermaidError {
-	const raw = error instanceof Error ? error.message : String(error ?? "");
-	let position: MermaidErrorPosition | undefined;
-	let message = raw;
-
-	// mermaid costuma reportar "Line 12: ..." ou "line 12 col 5: ...".
-	const lineMatch = raw.match(/(?:line|linha)\s*(\d+)(?:\s*[:\-]\s*(?:col|coluna)\s*(\d+))?/i);
-	if (lineMatch) {
-		position = { line: Number.parseInt(lineMatch[1], 10), column: lineMatch[2] ? Number.parseInt(lineMatch[2], 10) : undefined };
-		message = raw.replace(lineMatch[0], "").trim() || raw;
-	}
-
-	return { message, position, raw };
-}
-
-/** Conta nós e arestas aproximados a partir da fonte (heurística leve). */
+/** Estima o número de elementos (nós/arestas) no fonte Mermaid. */
 function estimateElements(source: string): number {
 	let count = 0;
-	for (const line of source.split(/\r?\n/)) {
+	for (const line of source.split("\n")) {
 		const trimmed = line.trim();
 		if (!trimmed || trimmed.startsWith("%%") || trimmed.startsWith("//")) continue;
 		// cada declaração com "->", "-->", "==", "--", ":" ou "{}" conta como elemento.
@@ -120,7 +95,13 @@ async function svgToPngBlob(svg: string): Promise<Blob> {
 		const ctx = canvas.getContext("2d");
 		if (!ctx) return reject(new Error("sem suporte a canvas"));
 		ctx.drawImage(img, 0, 0);
-		canvas.toBlob(blob => resolve(blob ?? new Error("falha ao codificar PNG")), "image/png");
+		canvas.toBlob(
+			(blob) => {
+				if (blob) resolve(blob);
+				else reject(new Error("falha ao codificar PNG"));
+			},
+			"image/png",
+		);
 	};
 	img.onerror = () => reject(new Error("falha ao decodificar SVG para exportação"));
 	img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
@@ -131,22 +112,17 @@ export function MermaidEditor({
 	value,
 	onChange,
 	auto = true,
-	maxNodes = SAFE_NODE_LIMIT,
+	maxNodes = DEFAULT_MAX_NODES,
 	size = "md",
 	showControls = true,
 	ariaLabel,
 	ariaDescribedby,
 }: MermaidEditorProps) {
 	const t = useT();
-	const sourceRef = useRef<HTMLTextAreaElement>(null);
-	const svgWrapperRef = useRef<HTMLDivElement>(null);
-	const viewportRef = useRef<HTMLDivElement>(null);
-
 	const [source, setSource] = useState(value);
 	const [previewSvg, setPreviewSvg] = useState<string | null>(null);
 	const [error, setError] = useState<MermaidError | null>(null);
 	const [rendering, setRendering] = useState(false);
-	const [safeMode, setSafeMode] = useState(false);
 	const [safeConfirmed, setSafeConfirmed] = useState(false);
 	const [zoom, setZoom] = useState(1);
 	const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -155,7 +131,7 @@ export function MermaidEditor({
 	const [exporting, setExporting] = useState(false);
 
 	const dragStart = useRef({ clientX: 0, clientY: 0, panX: 0, panY: 0 });
-	const renderTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const renderTimer = useRef<number | null>(null);
 	const scale = useMemo(() => Math.min(Math.max(zoom, MIN_ZOOM), MAX_ZOOM), [zoom]);
 
 	// Sincroniza o valor controlado externamente.
@@ -169,12 +145,13 @@ export function MermaidEditor({
 		if (renderTimer.current) clearTimeout(renderTimer.current);
 		setError(null);
 		setPreviewSvg(null);
-		renderTimer.current = setTimeout(() => {
+		const id = setTimeout(() => {
 			renderTimer.current = null;
 			void requestPreview();
 		}, PREVIEW_DEBOUNCE_MS);
+		renderTimer.current = id as unknown as number;
 		return () => {
-			clearTimeout(renderTimer.current);
+			if (renderTimer.current) clearTimeout(renderTimer.current);
 			renderTimer.current = null;
 		};
 	}, [source, auto]);
@@ -184,7 +161,7 @@ export function MermaidEditor({
 		if (!src) {
 			setPreviewSvg(null);
 			setError(null);
-			setSafeMode(false);
+			setSafeConfirmed(false);
 			return;
 		}
 
@@ -192,18 +169,16 @@ export function MermaidEditor({
 		setError(null);
 
 		try {
-			// eslint-disable-next-line @typescript-eslint/no-var-requires
 			const mermaid = (await import("mermaid")).default;
 
 			const elements = estimateElements(src);
 			if (elements > maxNodes && !safeConfirmed) {
-				setSafeMode(true);
+				setSafeConfirmed(true);
 				setPreviewSvg(null);
 				setRendering(false);
 				return;
 			}
 
-			setSafeMode(false);
 			const { svg } = await mermaid.render(`mermaid-${Date.now()}`, src);
 			setPreviewSvg(svg);
 			setPan({ x: 0, y: 0 });
@@ -221,264 +196,251 @@ export function MermaidEditor({
 
 	const safeNodeCount = useMemo(() => estimateElements(source), [source]);
 
+	const downloadBlob = (blob: Blob, filename: string) => {
+		const url = URL.createObjectURL(blob);
+		const anchor = document.createElement("a");
+		anchor.href = url;
+		anchor.download = filename;
+		document.body.appendChild(anchor);
+		(anchor as HTMLAnchorElement).click();
+		document.body.removeChild(anchor);
+		URL.revokeObjectURL(url);
+	};
+
 	const onExport = async () => {
 		if (!previewSvg) return;
 		setExporting(true);
 		try {
 			const blob = await svgToPngBlob(previewSvg);
-			const url = URL.createObjectURL(blob);
-			const a = document.createElement("a");
-			a.href = url;
-			a.download = "diagrama-mermaid.png";
-			document.body.append(a);
-			a.click();
-			document.body.remove(a);
-			URL.revokeObjectURL(url);
+			downloadBlob(blob, "diagrama-mermaid.png");
 		} catch {
 			// fallback: exporta o próprio SVG
 			const blob = new Blob([previewSvg], { type: "image/svg+xml;charset=utf-8" });
-			const url = URL.createObjectURL(blob);
-			const a = document.createElement("a");
-			a.href = url;
-			a.download = "diagrama-mermaid.svg";
-			document.body.append(a);
-			a.click();
-			document.body.remove(a);
-			URL.revokeObjectURL(url);
+			downloadBlob(blob, "diagrama-mermaid.svg");
 		} finally {
 			setExporting(false);
 		}
 	};
 
 	// Pan por arrasto (clique arrastar no preview).
+	const svgWrapperRef = useRef<HTMLDivElement>(null);
+
 	const onPointerDown = (event: ReactMouseEvent) => {
 		if (event.button !== 0) return;
 		const wrapper = svgWrapperRef.current;
 		if (!wrapper) return;
 		setIsDragging(true);
-		dragStart.current = { clientX: event.clientX, clientY: event.clientY, panX: pan.x, panY: pan.y };
+		dragStart.current = {
+			clientX: event.clientX,
+			clientY: event.clientY,
+			panX: pan.x,
+			panY: pan.y,
+		};
 		wrapper.style.cursor = "grabbing";
 	};
 
 	const onPointerMove = (event: ReactMouseEvent) => {
 		if (!isDragging) return;
+		const wrapper = svgWrapperRef.current;
+		if (!wrapper) return;
 		const dx = event.clientX - dragStart.current.clientX;
 		const dy = event.clientY - dragStart.current.clientY;
-		setPan({ x: dragStart.current.panX + dx, y: dragStart.current.panY + dy });
+		setPan({
+			x: dragStart.current.panX + dx / scale,
+			y: dragStart.current.panY + dy / scale,
+		});
 	};
 
 	const onPointerUp = () => {
 		setIsDragging(false);
-		svgWrapperRef.current?.style.removeProperty("cursor");
+		const wrapper = svgWrapperRef.current;
+		if (wrapper) wrapper.style.cursor = "";
 	};
 
-	const onWheel = (event: ReactWheelEvent<HTMLDivElement>) => {
-		if (!(event.ctrlKey || event.metaKey)) return;
-		event.preventDefault();
-		const delta = event.deltaY > 0 ? -0.1 : 0.1;
-		setZoom(z => Math.min(Math.max(MAX_ZOOM, MIN_ZOOM), z + delta));
+	const parseMermaidError = (cause: unknown): MermaidError => {
+		if (cause instanceof Error) {
+			const match = cause.message.match(/\((\d+)(?::(\d+))?\)/);
+			return {
+				message: cause.message,
+				position: match
+					? {
+							line: parseInt(match[1], 10),
+							column: match[2] ? parseInt(match[2], 10) : undefined,
+					  }
+					: undefined,
+				raw: cause.message,
+			};
+		}
+		return { message: String(cause) };
 	};
 
-	const viewportStyle = {
-		transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})`,
-		transformOrigin: "0 0",
+	const setSafeMode = (val: boolean) => {
+		setSafeConfirmed(val);
 	};
 
-	// Barra de controles
-	const controls = showControls ? (
-		<div className="flex items-center gap-1 px-2 py-1.5 border-b border-(--omsk-border-muted) bg-(--omsk-selected-bg)/30">
-			<EditorButton
-				icon={<Play size={14} />}
-				variant="ghost"
-				onClick={renderNow}
-				disabled={rendering || (safeMode && !safeConfirmed)}
-				title={t("mermaidEditor.render")}
-				aria-label={t("mermaidEditor.render")}
-			/>
-			{safeMode ? (
-				<>
-					<ShieldAlert size={14} className="text-(--omsk-error)" />
-					<span className="text-omsk-xs text-(--omsk-muted) truncate max-w-[140px]">
-						{t("mermaidEditor.safeMode", { count: safeNodeCount })}
-					</span>
+	const variantClass = (variant: "primary" | "secondary" | "ghost" | "danger") =>
+		variant === "primary"
+			? "bg-(--omsk-accent) text-(--omsk-bg-primary) hover:brightness-110"
+			: variant === "ghost"
+				? "bg-transparent text-(--omsk-muted) hover:bg-(--omsk-selected-bg) hover:text-(--omsk-text)"
+				: "border border-(--omsk-border-muted) bg-(--omsk-selected-bg)/30 text-(--omsk-text) hover:bg-(--omsk-selected-bg)";
+
+	/** Botão inline do editor (variante primária/segundária/fantasma). */
+	function EditorButton({
+		children,
+		variant = "secondary",
+		size = "sm",
+		icon,
+		disabled,
+		title,
+		ariaLabel,
+		onClick,
+		type = "button",
+	}: {
+		children?: React.ReactNode;
+		variant?: "primary" | "secondary" | "ghost" | "danger";
+		size?: "sm" | "md" | "lg";
+		icon?: React.ReactNode;
+		disabled?: boolean;
+		title?: string;
+		ariaLabel?: string;
+		onClick?: () => void;
+		type?: "submit" | "reset" | "button";
+	}) {
+		return (
+			<button
+				className={`inline-flex select-none items-center justify-center border font-medium transition-colors duration-150 disabled:opacity-60 disabled:pointer-events-none rounded-xl px-3 py-1.5 text-omsk-xs ${variantClass(
+					variant,
+				)} ${disabled ? "opacity-50" : ""}`}
+				disabled={disabled}
+				onClick={onClick}
+				title={title}
+				aria-label={ariaLabel}
+				type={type}
+			>
+				{icon && <span className="mr-1.5 shrink-0">{icon}</span>}
+				{children}
+			</button>
+		);
+	}
+
+	return (
+		<div className="omsk-mermaid-editor rounded-lg border border-(--omsk-border) bg-(--omsk-bg) overflow-hidden flex flex-col">
+			{showControls && (
+				<div className="flex items-center gap-2 px-3 py-2 border-b border-(--omsk-border-muted) bg-(--omsk-muted)/10">
 					<EditorButton
-						icon={<Play size={14} />}
-						variant="primary"
-						onClick={() => { setSafeConfirmed(true); void requestPreview(); }}
-						title={t("mermaidEditor.confirmSafe")}
-						aria-label={t("mermaidEditor.confirmSafe")}
-					/>
-				</>
-			) : (
-				<>
-					<EditorButton
-						icon={<ZoomOut size={14} />}
 						variant="ghost"
-						onClick={() => setZoom(z => Math.max(MIN_ZOOM, z - 0.25))}
-						disabled={scale <= MIN_ZOOM}
-						title={t("mermaidEditor.zoomOut")}
-						aria-label={t("mermaidEditor.zoomOut")}
-					/>
-					<span className="text-omsk-xs tabular-nums w-8 text-center">{Math.round(scale * 100)}%</span>
+						size="sm"
+						onClick={renderNow}
+						disabled={rendering || safeConfirmed}
+						title="Renderizar diagrama"
+					>
+						<Play size={14} />
+					</EditorButton>
 					<EditorButton
-						icon={<ZoomIn size={14} />}
 						variant="ghost"
-						onClick={() => setZoom(z => Math.min(MAX_ZOOM, z + 0.25))}
-						disabled={scale >= MAX_ZOOM}
-						title={t("mermaidEditor.zoomIn")}
-						aria-label={t("mermaidEditor.zoomIn")}
-					/>
-					<EditorButton
-						icon={<X size={14} />}
-						variant="ghost"
+						size="sm"
 						onClick={onExport}
-						title={t("mermaidEditor.export")}
-						aria-label={t("mermaidEditor.export")}
-						disabled={!previewSvg || rendering}
-					/>
-				</>
-			)}
-		</div>
-	) : null;
-
-	const errorMessage = error ? (
-		<div className="p-3 rounded-lg border border-(--omsk-border-error)/50 bg-(--omsk-error)/5 text-(--omsk-error) text-omsk-sm">
-			<div className="flex items-start gap-2">
-				<ShieldAlert size={14} className="shrink-0 mt-0.5" />
-				<div>
-					<div className="font-medium">{error.message}</div>
-					{error.position && (
-						<div className="text-omsk-xs mt-1 truncate">
-							{t("mermaidEditor.errorPosition", { line: error.position.line, column: error.position.column ? ` col ${error.position.column}` : "" })}
-						</div>
+						disabled={!previewSvg}
+						title="Exportar PNG/SVG"
+					>
+						<Plus size={14} />
+					</EditorButton>
+					{safeConfirmed && (
+						<EditorButton
+							variant="danger"
+							size="sm"
+							onClick={() => setSafeConfirmed(true)}
+							title="Confirmar renderização de diagrama grande"
+						>
+							<ShieldAlert size={14} />
+						</EditorButton>
 					)}
-				</div>
-			</div>
-			{error.raw && error.raw !== error.message && (
-				<button
-					className="mt-2 text-omsk-xs text-(--omsk-accent) underline underline-offset-4 hover:text-(--omsk-accent-bright)"
-					onClick={() => { setShowErrorModal(true); }}
-					type="button"
-				>
-					{t("mermaidEditor.details")}
-				</button>
-			)}
-		</div>
-	) : null;
-
-	return (
-		<div className={`flex flex-col h-full border border-(--omsk-border) rounded-lg bg-(--omsk-bg-primary) shadow-sm overflow-hidden ${SIZE_CLASSES[size]}`} data-mermaid-editor>
-			{controls}
-			<div className="flex flex-1 min-h-0 relative overflow-hidden">
-				{/* Fonte */}
-				<div className="absolute inset-0 flex flex-col h-full w-full">
-					<div className="flex-1 min-h-0 overflow-y-auto border-r border-(--omsk-border-muted) bg-(--omsk-bg-secondary)">
-						<textarea
-							ref={sourceRef}
-							aria-label={ariaLabel ?? t("mermaidEditor.sourceLabel")}
-							aria-describedby={ariaDescribedby}
-							className="h-full w-full p-3 font-mono text-omsk-sm resize-none outline-none border-none bg-transparent text-(--omsk-text) focus-visible:ring-0"
-							placeholder={t("mermaidEditor.placeholder")}
-							spellCheck={false}
-							value={source}
-							onChange={event => setSource(event.target.value)}
-							onKeyDown={event => {
-								if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
-									event.preventDefault();
-									renderNow();
-								}
-							}}
-						/>
-					</div>
-					{/* Preview (camada sobreposta) */}
-					<div className="absolute inset-0 flex flex-col h-full w-full bg-(--omsk-bg-secondary)/40 backdrop-blur-sm" data-preview-layer>
-						{errorMessage && <div className="absolute top-3 left-3 right-3 z-10">{errorMessage}</div>}
-						<div ref={viewportRef} className="absolute inset-0 flex items-center justify-center overflow-hidden bg-(--omsk-bg-secondary)/20" onWheel={onWheel} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerLeave={onPointerUp}>
-							<div ref={svgWrapperRef} className="relative select-none cursor-grab" style={viewportStyle}>
-								{previewSvg ? (
-									<div dangerouslySetInnerHTML={{ __html: previewSvg }} className="block shrink-0" />
-								) : safeMode && !safeConfirmed ? (
-									<div className="flex flex-col items-center justify-center h-full text-(--omsk-muted) text-omsk-sm">
-										<ShieldAlert size={24} className="mb-2 opacity-50" />
-										<div className="text-center max-w-xs">
-											{t("mermaidEditor.safeBlocked", { count: safeNodeCount, limit: maxNodes })}
-										</div>
-									</div>
-								) : (
-									<div className="flex flex-col items-center justify-center h-full text-(--omsk-muted) text-omsk-sm">
-										{rendering ? <span className="animate-pulse">{t("mermaidEditor.rendering")}</span> : t("mermaidEditor.emptyPreview")}
-									</div>
-								)}
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			{showErrorModal && error && (
-				<div
-					className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
-					onClick={event => { if (event.target === event.currentTarget) setShowErrorModal(false); }}
-					onKeyDown={event => { if (event.key === "Escape") setShowErrorModal(false); }}
-					role="dialog"
-					aria-modal="true"
-					aria-label={t("mermaidEditor.errorTitle")}
-					tabIndex={-1}
-				>
-					<div className="bg-(--omsk-bg-primary) border border-(--omsk-border) rounded-xl p-5 shadow-2xl w-full max-w-2xl m-4">
-						<div className="flex items-center gap-2 mb-3">
-							<ShieldAlert size={16} className="text-(--omsk-error)" />
-							<h3 className="font-semibold text-(--omsk-text)">{t("mermaidEditor.errorTitle")}</h3>
-						</div>
-						<pre className="p-3 rounded-lg bg-(--omsk-bg-secondary) text-(--omsk-error) text-omsk-xs overflow-auto max-h-[300px] whitespace-pre-wrap break-words border border-(--omsk-border-muted)">{error.raw}</pre>
-						<div className="mt-4 flex justify-end gap-2">
-							<EditorButton variant="ghost" size="sm" onClick={() => setShowErrorModal(false)} type="button">{t("common.close")}</EditorButton>
-						</div>
-					</div>
+					{error && (
+						<EditorButton
+							variant="ghost"
+							size="sm"
+							onClick={() => setShowErrorModal(true)}
+							title="Ver detalhes do erro"
+						>
+							<X size={14} />
+						</EditorButton>
+					)}
+					<EditorButton
+						variant="ghost"
+						size="sm"
+						onClick={() => setZoom((z) => Math.min(z + 0.25, MAX_ZOOM))}
+						title="Aumentar zoom"
+					>
+						<ZoomIn size={14} />
+					</EditorButton>
+					<EditorButton
+						variant="ghost"
+						size="sm"
+						onClick={() => setZoom((z) => Math.max(z - 0.25, MIN_ZOOM))}
+						title="Diminuir zoom"
+					>
+						<ZoomOut size={14} />
+					</EditorButton>
 				</div>
 			)}
+			<div
+				ref={svgWrapperRef}
+				className="relative flex-1 overflow-auto bg-(--omsk-bg)"
+				style={{
+					transform: `scale(${scale}) translate(${pan.x}px, ${pan.y}px)`,
+					transformOrigin: "top left",
+				}}
+				onPointerDown={onPointerDown}
+				onPointerMove={onPointerMove}
+				onPointerUp={onPointerUp}
+				onPointerLeave={onPointerUp}
+			>
+				{rendering && (
+					<div className="absolute inset-0 flex items-center justify-center bg-(--omsk-bg)/80 z-10">
+						<div className="flex flex-col items-center gap-2">
+							<div className="rounded-full border-4 border-(--omsk-accent) border-t-transparent w-8 h-8 animate-spin" />
+							<span className="text-[var(--omsk-dim)] text-xs">Renderizando…</span>
+						</div>
+					</div>
+				)}
+				{error && !previewSvg && (
+					<div className="absolute inset-0 flex items-center justify-center bg-(--omsk-bg)/90 z-20 p-4">
+						<div className="max-w-md bg-(--omsk-error) border border-(--omsk-error-dim) rounded-lg p-4 text-(--omsk-error-text)">
+							<h3 className="font-semibold mb-2">Erro ao renderizar Mermaid</h3>
+							<pre className="text-xs font-mono mb-2 overflow-x-auto">{error.message}</pre>
+							{error.position && (
+								<p className="text-xs text-(--omsk-dim)">
+									Linha {error.position.line}{error.position.column ? `, coluna ${error.position.column}` : ""}
+								</p>
+							)}
+							<button
+								onClick={() => {
+									setError(null);
+									setShowErrorModal(false);
+								}}
+								className="mt-2 text-xs underline text-(--omsk-accent)"
+							>
+								Tentar novamente
+							</button>
+						</div>
+					</div>
+				)}
+				{previewSvg && (
+					<div
+						dangerouslySetInnerHTML={{ __html: previewSvg }}
+						className="w-full h-full"
+					/>
+				)}
+				{!previewSvg && !error && !rendering && (
+					<div className="absolute inset-0 flex flex-col items-center justify-center text-(--omsk-dim)">
+						<p className="text-sm">Nenhum diagrama Mermaid</p>
+						<p className="text-xs mt-1">
+							Escreva o fonte Mermaid e clique em Renderizar.
+						</p>
+					</div>
+				)}
+			</div>
 		</div>
-	);
-}
-
-/** Botão inline do editor (variante primária/segundária/fantasma). */
-function EditorButton({
-	children,
-	variant = "secondary",
-	size = "sm",
-	icon,
-	disabled,
-	title,
-	ariaLabel,
-	onClick,
-	type = "button",
-}: {
-	children?: React.ReactNode;
-	variant?: "primary" | "secondary" | "ghost" | "danger";
-	size?: "sm" | "md" | "lg";
-	icon?: React.ReactNode;
-	disabled?: boolean;
-	title?: string;
-	ariaLabel?: string;
-	onClick?: () => void;
-	type?: string;
-}) {
-	const variantClass = variant === "primary"
-		? "bg-(--omsk-accent) text-(--omsk-bg-primary) hover:brightness-110"
-		: variant === "ghost"
-			? "bg-transparent text-(--omsk-muted) hover:bg-(--omsk-selected-bg) hover:text-(--omsk-text)"
-			: "border border-(--omsk-border-muted) bg-(--omsk-selected-bg)/30 text-(--omsk-text) hover:bg-(--omsk-selected-bg)";
-	return (
-		<button
-			className={`inline-flex select-none items-center justify-center border font-medium transition-colors duration-150 disabled:opacity-60 disabled:pointer-events-none rounded-xl px-3 py-1.5 text-omsk-xs ${variantClass} ${disabled ? "opacity-50" : ""}`}
-			disabled={disabled}
-			onClick={onClick}
-			title={title}
-			aria-label={ariaLabel}
-			type={type}
-		>
-			{icon && <span className="mr-1.5 shrink-0">{icon}</span>}
-			{children}
-		</button>
 	);
 }

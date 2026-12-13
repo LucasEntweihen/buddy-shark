@@ -12,8 +12,8 @@
  */
 
 import { spawn, type ChildProcess } from "node:child_process";
-import type { RuntimeAdapter, RuntimeCapabilities } from "@/shared/buddy-contracts";
-import type { DetectionResult, RuntimeAdapterInstance } from "@/adapter-registry";
+import type { RuntimeAdapter, RuntimeCapabilities } from "../../shared/buddy-contracts";
+import type { DetectionResult, RuntimeAdapterInstance } from "./adapter-registry";
 
 // ---------------------------------------------------------------------------
 // Protocolo ACP (JSON-RPC 2.0 sobre stdin/stdout)
@@ -125,7 +125,7 @@ export class AcpAdapter implements RuntimeAdapterInstance {
 		this.#args = options.args ?? [];
 		this.#cwd = options.cwd;
 		this.#env = options.env ?? {};
-		this.#headless = options.headless ?? true;
+		this.#headless = Boolean(options.headless);
 	}
 
 	// -----------------------------------------------------------------------
@@ -156,14 +156,6 @@ export class AcpAdapter implements RuntimeAdapterInstance {
 		return this.#detected;
 	}
 
-	get headless(): boolean {
-		return this.#headless;
-	}
-
-	get activeSessionId(): string | null {
-		return this.#activeSessionId;
-	}
-
 	toContract(): RuntimeAdapter {
 		return {
 			id: this.#id,
@@ -176,33 +168,10 @@ export class AcpAdapter implements RuntimeAdapterInstance {
 	}
 
 	// -----------------------------------------------------------------------
-	// Eventos ACP
+	// Lifecycle
 	// -----------------------------------------------------------------------
 
-	on(event: string, listener: AcpListener): void {
-		const set = this.#listeners.get(event) ?? new Set<AcpListener>();
-		set.add(listener);
-		this.#listeners.set(event, set);
-	}
-
-	off(event: string, listener: AcpListener): void {
-		this.#listeners.get(event)?.delete(listener);
-	}
-
-	#emit(event: AcpEvent): void {
-		this.#listeners.get(event.type)?.forEach((l) => l(event));
-		this.#listeners.get("*")?.forEach((l) => l(event));
-	}
-
-	removeAllListeners(): void {
-		this.#listeners.clear();
-	}
-
-	// -----------------------------------------------------------------------
-	// Processo / transporte ACP
-	// -----------------------------------------------------------------------
-
-	async detect(): Promise<boolean> {
+	async detect(): Promise<DetectionResult> {
 		try {
 			await this.#ensureProcess();
 			await this.#sendRequest("initialize", {
@@ -210,35 +179,51 @@ export class AcpAdapter implements RuntimeAdapterInstance {
 				capabilities: { streaming: true },
 			}, 10_000);
 			this.#detected = true;
+			return {
+				id: this.#id,
+				displayName: this.#displayName,
+				adapterType: "acp",
+				available: true,
+				capabilities: ACP_CAPABILITIES,
+				version: this.#version,
+			};
 		} catch {
 			this.#detected = false;
 			await this.#closeProcess();
+			return {
+				id: this.#id,
+				displayName: this.#displayName,
+				adapterType: "acp",
+				available: false,
+				capabilities: ACP_CAPABILITIES,
+				version: this.#version,
+			};
 		}
-		return this.#detected;
 	}
 
 	async start(): Promise<void> {
+		if (this.#started) return;
 		await this.#ensureProcess();
-		if (!this.#detected) {
-			await this.detect();
-		}
 		this.#started = true;
 	}
 
 	async stop(): Promise<void> {
-		this.#started = false;
-		this.#detected = false;
-		this.#activeSessionId = null;
 		await this.#closeProcess();
+		this.#started = false;
 	}
 
 	async dispose(): Promise<void> {
 		await this.stop();
 		this.#sessions.clear();
-		this.removeAllListeners();
+		this.#pending.clear();
+		this.#listeners.clear();
 	}
 
-	private #ensureProcess(): Promise<void> {
+	// -----------------------------------------------------------------------
+	// Processo / transporte ACP
+	// -----------------------------------------------------------------------
+
+	#ensureProcess(): Promise<void> {
 		if (this.#process) return Promise.resolve();
 		this.#process = spawn(this.#command, this.#args, {
 			cwd: this.#cwd,
@@ -262,12 +247,13 @@ export class AcpAdapter implements RuntimeAdapterInstance {
 			this.#process?.once("error", onError);
 			this.#process?.once("exit", onExit);
 			this.#process?.unref?.();
-			setTimeout(cleanup, 100).unref();
+			const timer = setTimeout(cleanup, 100);
+			timer.unref?.();
 		};
 		return new Promise<void>((resolve) => settle(resolve));
 	}
 
-	private #closeProcess(): Promise<void> {
+	#closeProcess(): Promise<void> {
 		const { promise, resolve } = Promise.withResolvers<void>();
 		if (!this.#process) {
 			resolve();
@@ -280,11 +266,12 @@ export class AcpAdapter implements RuntimeAdapterInstance {
 		proc.once("error", done);
 		try { proc.stdin?.end(); } catch { /* ignore */ }
 		try { proc.kill(); } catch { /* ignore */ }
-		setTimeout(done, 2_000).unref();
+		const timer = setTimeout(done, 2_000);
+		timer.unref?.();
 		return promise;
 	}
 
-	private #cleanupProcess(): void {
+	#cleanupProcess(): void {
 		this.#process = null;
 		this.#detected = false;
 		this.#started = false;
@@ -293,7 +280,7 @@ export class AcpAdapter implements RuntimeAdapterInstance {
 		this.#emit({ type: "process.exit", timestamp: new Date().toISOString() });
 	}
 
-	private #rejectAll(err: Error): void {
+	#rejectAll(err: Error): void {
 		for (const { reject } of this.#pending.values()) reject(err);
 		this.#pending.clear();
 	}
@@ -302,9 +289,9 @@ export class AcpAdapter implements RuntimeAdapterInstance {
 	// Leitura / roteamento de mensagens ACP
 	// -----------------------------------------------------------------------
 
-	private #onStdout(chunk: Buffer | string): void {
+	#onStdout(chunk: Buffer | string): void {
 		this.#buffer += chunk.toString("utf8");
-		let line: string;
+		let line: string | null;
 		while ((line = this.#shiftLine()) !== null) {
 			const trimmed = line.trim();
 			if (!trimmed) continue;
@@ -319,7 +306,7 @@ export class AcpAdapter implements RuntimeAdapterInstance {
 		}
 	}
 
-	private #shiftLine(): string | null {
+	#shiftLine(): string | null {
 		const idx = this.#buffer.indexOf("\n");
 		if (idx === -1) return null;
 		const line = this.#buffer.slice(0, idx);
@@ -328,20 +315,21 @@ export class AcpAdapter implements RuntimeAdapterInstance {
 		return line;
 	}
 
-	private #onStderr(chunk: Buffer | string): void {
+	#onStderr(chunk: Buffer | string): void {
 		this.#emit({ type: "acp.stderr", timestamp: new Date().toISOString(), payload: chunk.toString("utf8") });
 	}
 
-	private #route(message: AcpMessage): void {
+	#route(message: AcpMessage): void {
 		const hasId = "id" in message && message.id !== undefined;
 		const isResponse = hasId && ("result" in message || "error" in message);
 		if (isResponse) {
 			const response = message as AcpResponse;
 			const waiter = this.#pending.get(response.id);
 			if (waiter) {
-				this.#pending.delete(response.id);
+				const id = response.id as string | number;
+				this.#pending.delete(id);
 				if (response.error) {
-					waiter.reject(new Error(`ACP ${response.id}: ${response.error.message}`));
+					waiter.reject(new Error(`ACP ${id}: ${response.error.message}`));
 				} else {
 					waiter.resolve(response.result);
 				}
@@ -360,7 +348,7 @@ export class AcpAdapter implements RuntimeAdapterInstance {
 		}
 	}
 
-	private #extractSessionId(notification: AcpNotification): string | undefined {
+	#extractSessionId(notification: AcpNotification): string | undefined {
 		const params = notification.params;
 		if (params && typeof params === "object" && "sessionId" in params) {
 			const { sessionId } = params as { sessionId?: unknown };
@@ -385,13 +373,14 @@ export class AcpAdapter implements RuntimeAdapterInstance {
 			this.#pending.set(id, { resolve, reject });
 		};
 		settle(resolve, reject);
-		let timer: NodeJS.Timeout | null = null;
-		const cleanup = () => { clearTimeout(timer); this.#pending.delete(id); };
+		let timer: ReturnType<typeof setTimeout> | null = null;
+		const cleanup = () => { if (timer) clearTimeout(timer); this.#pending.delete(id); };
 		const onTimeout = () => {
 			cleanup();
 			reject(new Error(`ACP timeout: ${method}`));
 		};
-		timer = setTimeout(onTimeout, timeoutMs).unref?.();
+		timer = setTimeout(onTimeout, timeoutMs);
+		timer.unref?.();
 		try {
 			this.#process.stdin.write(JSON.stringify(message) + "\n");
 		} catch (err) {
@@ -428,13 +417,12 @@ export class AcpAdapter implements RuntimeAdapterInstance {
 		this.#emit({ type: "session.loaded", sessionId, timestamp: new Date().toISOString() });
 	}
 
-	async sendMessage(message: string, sessionId?: string): Promise<void> {
+	async sendMessage(sessionId: string, message: string): Promise<void> {
 		if (!this.#started) {
 			throw new Error("Adaptador ACP não iniciado. Chame start() antes de enviar mensagens.");
 		}
-		const target = sessionId ?? this.#activeSessionId;
-		if (!target) throw new Error("Nenhuma sessão ACP ativa. Crie ou carregue uma sessão primeiro.");
-		await this.#sendRequest("message/send", { sessionId: target, message }, 60_000);
+		await this.#sendRequest("message/send", { sessionId, message }, 60_000);
+		this.#emit({ type: "message.sent", sessionId, timestamp: new Date().toISOString() });
 	}
 
 	async cancel(): Promise<void> {
@@ -445,10 +433,10 @@ export class AcpAdapter implements RuntimeAdapterInstance {
 
 	async getStatus(): Promise<{ status: string; sessionId?: string; details?: unknown }> {
 		try {
-			const result = await this.#sendRequest("session/state", { sessionId: this.#activeSessionId }, 10_000);
-			return { status: "ready", sessionId: this.#activeSessionId, details: result };
+			const result = await this.#sendRequest("session/state", { sessionId: this.#activeSessionId ?? undefined }, 10_000);
+			return { status: "ready", sessionId: this.#activeSessionId ?? undefined, details: result };
 		} catch {
-			return { status: this.#process ? "starting" : "error", sessionId: this.#activeSessionId };
+			return { status: this.#process ? "starting" : "error", sessionId: this.#activeSessionId ?? undefined };
 		}
 	}
 
@@ -456,12 +444,40 @@ export class AcpAdapter implements RuntimeAdapterInstance {
 	// Helpers internos
 	// -----------------------------------------------------------------------
 
-	private #sessionIdFromResult(result: unknown): string | undefined {
+	#sessionIdFromResult(result: unknown): string | undefined {
 		if (!result || typeof result !== "object") return undefined;
 		const obj = result as { sessionId?: unknown; id?: unknown };
 		if (typeof obj.sessionId === "string") return obj.sessionId;
 		if (typeof obj.id === "string") return obj.id;
 		return undefined;
+	}
+
+	#emit(event: AcpEvent): void {
+		const listeners = this.#listeners.get(event.type);
+		if (listeners) {
+			for (const listener of listeners) {
+				try { listener(event); } catch { /* listener com falha não derruba o adaptador */ }
+			}
+		}
+		const wildcard = this.#listeners.get("*");
+		if (wildcard) {
+			for (const listener of wildcard) {
+				try { listener(event); } catch { /* listener com falha não derruba o adaptador */ }
+			}
+		}
+	}
+
+	onEvent(type: string, listener: AcpListener): () => void {
+		let set = this.#listeners.get(type);
+		if (!set) {
+			set = new Set();
+			this.#listeners.set(type, set);
+		}
+		set.add(listener);
+		return () => {
+			set.delete(listener);
+			if (set.size === 0) this.#listeners.delete(type);
+		};
 	}
 }
 

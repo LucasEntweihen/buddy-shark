@@ -14,19 +14,18 @@
  *   reduzido de movimento respeitado.
  */
 
-import type Katex from "katex";
-import type { KatexOptions } from "katex";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { cx } from "../../lib/format";
 import { useT } from "../../lib/i18n";
 import { Spinner } from "../common/Spinner";
 import { useUiStore } from "../../stores/ui";
 
 /** KaTeX só no cliente: o módulo é pesado e só existe no bundle do renderer. */
-let katexPromise: Promise<Katex> | null = null;
-function loadKatex(): Promise<Katex> {
+let katexPromise: Promise<any> | null = null;
+function loadKatex(): Promise<any> {
 	if (!katexPromise) {
-		katexPromise = import("katex").then(mod => mod.default ?? mod);
+		katexPromise = import("katex").then((mod) => mod.default ?? mod);
 	}
 	return katexPromise;
 }
@@ -43,40 +42,34 @@ function zoomKey(latex: string): string {
 export interface LatexRendererProps {
 	/** Fonte LaTeX (sem os delimitadores $...$ ou $$...$$). */
 	latex: string;
-	/** "inline" (ao lado do texto) ou "display" (bloco próprio, centralizado). */
+	/** "inline" ou "display". */
 	mode?: "inline" | "display";
-	/** Tamanho base em px; o zoom aplicado se soma a este. */
+	/** Tamanho da fonte em px (apenas referência; o CSS do wrapper controla). */
 	fontSize?: number;
-	/** Quando true, exibe o fonte bruto em vez de tentar renderizar KaTeX. */
+	/** Mostra o fonte bruto em vez de renderizar. */
 	raw?: boolean;
-	/** Se o bloco está em modo streaming (não renderiza KaTeX até finalizar). */
+	/** O bloco está ainda sendo streamado; não renderiza até terminar. */
 	streaming?: boolean;
+	/** Classe CSS extra. */
 	className?: string;
-	/** Texto alternativo lido por leitores de tela quando a renderização falha. */
+	/** Label de acessibilidade. */
 	ariaLabel?: string;
+	/** ID do elemento. */
 	id?: string;
 }
 
 const DEFAULT_FONT_SIZE = 16;
-const ZOOM_STEP = 0.2;
-const MIN_ZOOM = 0.5;
-const MAX_ZOOM = 2;
+const ZOOM_STEP = 0.1;
 
-/**
- * Renderiza LaTeX para HTML estático com KaTeX. Lança quando a sintaxe é
- * inválida — o chamador captura e exibe o fallback.
- */
 async function renderLatexToHtml(
 	latex: string,
 	options: { displayMode: boolean; fontSize: number; throwOnError?: boolean },
 ): Promise<string> {
 	const katex = await loadKatex();
-	const baseOptions: KatexOptions = {
+	const baseOptions: any = {
 		displayMode: options.displayMode,
 		throwOnError: options.throwOnError ?? false,
 		output: "html",
-		// Aumenta o tamanho da fonte via CSS no wrapper; KaTeX lê 1em = 1rem
-		// do container. Não definimos `fontSize` aqui para não fixar px.
 	};
 	const html = katex.renderToString(latex, baseOptions);
 	return html;
@@ -93,7 +86,7 @@ function LatexRenderer({
 	id,
 }: LatexRendererProps) {
 	const t = useT();
-	const densityPreset = useUiStore(s => s.densityPreset);
+	const densityPreset = useUiStore((s) => s.densityPreset);
 	const [zoom, setZoom] = useState<number>(1);
 	const [error, setError] = useState<string | null>(null);
 	const [rendered, setRendered] = useState<string | null>(null);
@@ -107,12 +100,14 @@ function LatexRenderer({
 		setMounted(true);
 		if (streaming || raw || !latex) return;
 		void loadKatex()
-			.then(() => renderLatexToHtml(latex, { displayMode: isDisplay, fontSize }))
-			.then(html => {
+			.then(() =>
+				renderLatexToHtml(latex, { displayMode: isDisplay, fontSize }),
+			)
+			.then((html) => {
 				setError(null);
 				setRendered(html);
 			})
-			.catch(err => {
+			.catch((err) => {
 				setRendered(null);
 				setError(err instanceof Error ? err.message : String(err));
 			});
@@ -130,100 +125,45 @@ function LatexRenderer({
 		}
 	}, [mounted, latex]);
 
-	const reducedMotion =
-		typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-	const handleZoom = useCallback(
-		(next: number) => {
-			const value = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next));
-			setZoom(value);
-			try {
-				localStorage.setItem(zoomKey(latex), String(value));
-			} catch {
-				// ignore
-			}
-		},
-		[latex],
-	);
-
 	const handleWheel = useCallback(
-		(event: WheelEvent) => {
+		(event: React.WheelEvent<HTMLDivElement>) => {
 			if (!(event.ctrlKey || event.metaKey)) return;
 			event.preventDefault();
 			const delta = event.deltaY > 0 ? -ZOOM_STEP : ZOOM_STEP;
-			handleZoom(zoom + delta);
+			setZoom((z) => Math.min(Math.max(z + delta, 0.5), 2));
 		},
-		[zoom, handleZoom],
+		[],
 	);
 
 	const baseClasses = cx(
 		"omsk-latex",
 		`omsk-latex--${isDisplay ? "display" : "inline"}`,
 		`omsk-density-${densityPreset}`,
-		reducedMotion ? "omsk-reduced-motion" : undefined,
 		className,
 	);
 
 	const wrapperStyle: React.CSSProperties = {
-		fontSize: `${fontSize * zoom}px`,
+		transform: `scale(${zoom})`,
+		transformOrigin: "top left",
+		display: "inline-block",
 	};
-
-	const retry = () => {
-		setError(null);
-		void renderLatexToHtml(latex, { displayMode: isDisplay, fontSize, throwOnError: true })
-			.then(html => {
-				setRendered(html);
-			})
-			.catch(() => {
-				// erro confirmado: mantém o fallback
-			});
-	};
-
-	const errorBadge = error && (
-		<button
-			type="button"
-			onClick={retry}
-			title={t("rich.latex.retry")}
-			className="omsk-pressable inline-flex h-5 w-5 items-center justify-center rounded border border-[var(--omsk-error)] bg-[var(--omsk-error-dim)] text-[var(--omsk-error)] text-[0.65em] font-bold hover:bg-[var(--omsk-error)] hover:text-[var(--omsk-bg-primary)] transition-colors"
-			aria-label={t("rich.latex.retry")}
-		>
-			⟳
-		</button>
-	);
-
-	const fallback = (
-		<code
-			className="omsk-latex-source rounded border border-[var(--omsk-border-muted)] bg-[var(--omsk-code-bg)] px-2 py-1 text-[var(--omsk-text-secondary)] font-mono text-[0.9em] break-all whitespace-pre-wrap"
-			tabIndex={0}
-			aria-label={label}
-			spellCheck={false}
-		>
-			{latex}
-		</code>
-	);
-
-	if (streaming || raw) {
-		return (
-			<div
-				ref={containerRef}
-				className={baseClasses}
-				style={wrapperStyle}
-				id={id}
-				role="math"
-				aria-label={label}
-				aria-roledescription={isDisplay ? t("rich.latex.displayRole") : t("rich.latex.inlineRole")}
-				aria-hidden={true}
-			>
-				{latex}
-			</div>
-		);
-	}
 
 	const mathContent = rendered ? (
 		<span dangerouslySetInnerHTML={{ __html: rendered }} className="omsk-math-mathml" aria-hidden={true} />
 	) : null;
 
 	const loading = isDisplay && !mounted && !streaming && !raw;
+
+	const errorBadge = error ? (
+		<span className="inline-flex items-center gap-1 text-[var(--omsk-error)] text-omsk-xs">
+			<X size={12} className="shrink-0" />
+			<span>Erro LaTeX</span>
+		</span>
+	) : null;
+
+	const fallback = raw || streaming ? (
+		<span className="text-[var(--omsk-dim)] text-omsk-xs">{latex}</span>
+	) : null;
 
 	return (
 		<div
@@ -248,10 +188,14 @@ function LatexRenderer({
 	);
 }
 
-export const LatexRendererInline = memo(function LatexRendererInline(props: Omit<LatexRendererProps, "mode">) {
+export const LatexRendererInline = memo(function LatexRendererInline(
+	props: Omit<LatexRendererProps, "mode">,
+) {
 	return <LatexRenderer {...props} mode="inline" />;
 });
 
-export const LatexRendererDisplay = memo(function LatexRendererDisplay(props: Omit<LatexRendererProps, "mode">) {
+export const LatexRendererDisplay = memo(function LatexRendererDisplay(
+	props: Omit<LatexRendererProps, "mode">,
+) {
 	return <LatexRenderer {...props} mode="display" />;
 });

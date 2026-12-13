@@ -13,7 +13,7 @@
  *  E — sem suporte verificado (fallback genérico, capacidades mínimas).
  */
 
-import type { RuntimeCapabilities, RuntimeAdapter } from "@/shared/buddy-contracts";
+import type { RuntimeCapabilities, RuntimeAdapter } from "../../shared/buddy-contracts";
 
 // ---------------------------------------------------------------------------
 // Nível de suporte
@@ -156,12 +156,12 @@ export const CAPABILITY_MATRIX_BY_ID: ReadonlyMap<string, CapabilityEntry> = new
 	CAPABILITY_MATRIX.map((entry) => [entry.id, entry]),
 );
 
-export const CAPABILITY_MATRIX_BY_LEVEL: ReadonlyMap<SupportLevel, CapabilityEntry[]> = (
-	["A", "B", "C", "D", "E"] as SupportLevel[]
-).reduce<ReadonlyMap<SupportLevel, CapabilityEntry[]>>((acc, level) => {
-	acc.set(level, CAPABILITY_MATRIX.filter((entry) => entry.level === level));
-	return acc;
-}, new Map() as Map<SupportLevel, CapabilityEntry[]>);
+const capabilityMatrixByLevel = new Map<SupportLevel, CapabilityEntry[]>();
+for (const level of ["A", "B", "C", "D", "E"] as SupportLevel[]) {
+	capabilityMatrixByLevel.set(level, CAPABILITY_MATRIX.filter((entry) => entry.level === level));
+}
+export const CAPABILITY_MATRIX_BY_LEVEL: ReadonlyMap<SupportLevel, CapabilityEntry[]> =
+	capabilityMatrixByLevel;
 
 // ---------------------------------------------------------------------------
 // Helpers

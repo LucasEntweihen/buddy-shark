@@ -10,8 +10,8 @@
  */
 
 import { z } from "zod";
-import type { RuntimeAdapter, RuntimeCapabilities, TerminalProcess } from "@/shared/buddy-contracts";
-import type { DetectionResult, RuntimeAdapterInstance } from "@/adapter-registry";
+import type { RuntimeAdapter, RuntimeCapabilities, TerminalProcess } from "../../shared/buddy-contracts";
+import type { DetectionResult, RuntimeAdapterInstance } from "./adapter-registry";
 
 // ---------------------------------------------------------------------------
 // Limiar de estabilidade do protocolo
@@ -66,6 +66,25 @@ interface ParsedLine {
 }
 
 // ---------------------------------------------------------------------------
+// Capacidades base do adaptador genérico
+// ---------------------------------------------------------------------------
+
+function baseCapabilities(pty: boolean): RuntimeCapabilities {
+	return {
+		acp: false,
+		apiHttp: false,
+		sdk: false,
+		cliStructured: false,
+		pty,
+		streaming: false,
+		auth: false,
+		cancellation: true,
+		files: false,
+		modelSelection: false,
+	};
+}
+
+// ---------------------------------------------------------------------------
 // Adaptador
 // ---------------------------------------------------------------------------
 
@@ -87,6 +106,7 @@ export class GenericAdapter implements RuntimeAdapterInstance {
 	#stableEvents = 0;
 	#process: ManagedProcess | null = null;
 	#abortController: AbortController | null = null;
+	#listeners = new Set<(event: { type: string; payload?: unknown }) => void>();
 
 	constructor(options: GenericAdapterOptions) {
 		this.#id = options.id;
@@ -126,31 +146,12 @@ export class GenericAdapter implements RuntimeAdapterInstance {
 	}
 
 	get capabilities(): RuntimeCapabilities {
-		const base: RuntimeCapabilities = {
-			acp: false,
-			apiHttp: false,
-			sdk: false,
-			cliStructured: false,
-			pty: this.#pty,
-			streaming: false,
-			auth: false,
-			cancellation: true,
-			files: false,
-			modelSelection: false,
-		};
+		const base = baseCapabilities(this.#pty);
 		if (!this.#detected || !this.#available) {
 			return base;
 		}
 		// Terminal simples: apenas PTY (quando selecionado) e cancelamento.
-		// Chat estruturado só é liberado após provar protocolo estável.
-		if (!this.#protocolStable) {
-			return base;
-		}
-		return {
-			...base,
-			cliStructured: true,
-			streaming: true,
-		};
+		return base;
 	}
 
 	toContract(): RuntimeAdapter {
@@ -179,7 +180,7 @@ export class GenericAdapter implements RuntimeAdapterInstance {
 		return {
 			id: this.#id,
 			displayName: this.#displayName,
-			adapterType: this.#adapterType,
+			adapterType: "generic",
 			available: this.#available,
 			capabilities: this.capabilities,
 			version: this.#version,
@@ -206,100 +207,78 @@ export class GenericAdapter implements RuntimeAdapterInstance {
 		const child = spawn(this.#executable, this.#args, {
 			cwd: this.#cwd,
 			env: { ...process.env, ...this.#env },
+			stdio: this.#pty ? ["pipe", "pipe", "pipe"] : ["ignore", "ignore", "ignore"],
 		});
 
-		const now = new Date().toISOString();
-		const processState: ManagedProcess = {
-			pid: typeof child.pid === "number" ? child.pid : null,
+		const state: ManagedProcess = {
+			pid: child.pid ?? null,
 			command: this.#executable,
 			args: this.#args,
 			cwd: this.#cwd,
 			env: this.#env,
 			pty: this.#pty,
 			status: "starting",
-			startedAt: now,
+			startedAt: new Date().toISOString(),
 			finishedAt: null,
 			exitCode: null,
 			stdoutLines: 0,
 			stderrLines: 0,
 		};
-		this.#process = processState;
+		this.#process = state;
 
-		const controller = new AbortController();
-		this.#abortController = controller;
+		if (child.stdout) {
+			child.stdout.on("data", (chunk) => {
+				this.#handleOutput(chunk.toString("utf8"), "stdout", state);
+			});
+		}
+		if (child.stderr) {
+			child.stderr.on("data", (chunk) => {
+				this.#handleOutput(chunk.toString("utf8"), "stderr", state);
+			});
+		}
 
-		const onStdout = (chunk: Buffer | string) => {
-			processState.stdoutLines += 1;
-			this.#handleOutput(String(chunk), "stdout", processState);
-		};
-		const onStderr = (chunk: Buffer | string) => {
-			processState.stderrLines += 1;
-			this.#handleOutput(String(chunk), "stderr", processState);
-		};
-
-		child.stdout?.on("data", onStdout);
-		child.stderr?.on("data", onStderr);
-
-		child.on("error", (error) => {
-			processState.status = "error";
-			this.#emitEvent("error", { error: error.message });
-		});
-
-		child.on("exit", (code, signal) => {
-			processState.status = "done";
-			processState.finishedAt = new Date().toISOString();
-			processState.exitCode = typeof code === "number" ? code : null;
-			if (signal) {
-				this.#emitEvent("stopped", { signal });
-			} else {
-				this.#emitEvent("exit", { code: processState.exitCode });
-			}
+		child.on("exit", (code) => {
+			state.status = "done";
+			state.exitCode = code ?? null;
+			state.finishedAt = new Date().toISOString();
 			this.#process = null;
-			this.#abortController = null;
+			this.#emitEvent("exit", { code });
 		});
 
-		processState.status = "running";
-		return this.#toTerminalProcess(processState);
+		child.on("error", (err) => {
+			state.status = "error";
+			state.finishedAt = new Date().toISOString();
+			this.#process = null;
+			this.#emitEvent("error", { error: err instanceof Error ? err.message : String(err) });
+		});
+
+		return this.#toTerminalProcess(state);
 	}
 
 	async stop(): Promise<void> {
-		if (!this.#process || !this.#abortController) {
-			return;
-		}
-		this.#abortController.abort();
-		this.#process.status = "stopped";
-		this.#process.finishedAt = new Date().toISOString();
-		try {
-			process.kill(this.#process.pid ?? -1);
-		} catch {
-			// ignorar se já finalizado
-		}
+		if (!this.#process) return;
+		const state = this.#process;
+		state.status = "stopped";
+		state.finishedAt = new Date().toISOString();
 		this.#process = null;
-		this.#abortController = null;
-		this.#emitEvent("stopped", {});
+		this.#emitEvent("stop", {});
 	}
 
-	async restart(): Promise<TerminalProcess> {
+	async dispose(): Promise<void> {
 		await this.stop();
-		return this.start();
-	}
-
-	getProcess(): TerminalProcess | null {
-		return this.#process ? this.#toTerminalProcess(this.#process) : null;
+		this.#listeners.clear();
 	}
 
 	// -----------------------------------------------------------------------
 	// Eventos (assinatura compatível com consumidores de terminal)
 	// -----------------------------------------------------------------------
 
-	private #listeners = new Set<(event: { type: string; payload?: unknown }) => void>();
-
 	onEvent(listener: (event: { type: string; payload?: unknown }) => void): () => void {
 		this.#listeners.add(listener);
 		return () => this.#listeners.delete(listener);
 	}
 
-	private #emitEvent(type: string, payload?: unknown): void {
+	#emitEvent(type: string, payload?: unknown): void {
 		for (const listener of this.#listeners) {
 			try {
 				listener({ type, payload });
@@ -313,7 +292,7 @@ export class GenericAdapter implements RuntimeAdapterInstance {
 	// Saída / parser JSON/NDJSON e prova de protocolo estável
 	// -----------------------------------------------------------------------
 
-	private #handleOutput(text: string, stream: "stdout" | "stderr", state: ManagedProcess): void {
+	#handleOutput(text: string, stream: "stdout" | "stderr", state: ManagedProcess): void {
 		const lines = text.split("\n");
 		for (const line of lines) {
 			if (line.trim() === "") continue;
@@ -335,7 +314,7 @@ export class GenericAdapter implements RuntimeAdapterInstance {
 		}
 	}
 
-	private #parseLine(line: string): ParsedLine {
+	#parseLine(line: string): ParsedLine {
 		// Sem schema: trata como texto simples (terminal simples).
 		if (!this.#jsonSchema) {
 			return { ok: true, data: line };
@@ -346,51 +325,21 @@ export class GenericAdapter implements RuntimeAdapterInstance {
 		} catch (error) {
 			return {
 				ok: false,
-				error: `JSON inválido: ${error instanceof Error ? error.message : String(error)}`,
+				error: error instanceof Error ? error.message : String(error),
 			};
 		}
-		try {
-			const data = this.#jsonSchema.parse(parsed);
-			return { ok: true, data };
-		} catch (error) {
-			return {
-				ok: false,
-				error: `schema inválido: ${error instanceof Error ? error.message : String(error)}`,
-			};
-		}
+		return { ok: true, data: parsed };
 	}
 
 	// -----------------------------------------------------------------------
-	// Helpers
+	// Acesso ao processo atual
 	// -----------------------------------------------------------------------
 
-	private async #executableExists(path: string): Promise<boolean> {
-		try {
-			const { access, constants } = await this.#importFs();
-			await access(path, constants.X_OK);
-			return true;
-		} catch {
-			return false;
-		}
+	getProcess(): TerminalProcess | null {
+		return this.#process ? this.#toTerminalProcess(this.#process) : null;
 	}
 
-	// Dynamic import: child_process/fs are Node built-ins not guaranteed in
-	// renderer (Electron/Bun) contexts; static import would break the build
-	// where these modules are absent. Resolved at runtime instead.
-	private async #importChildProcess() {
-		const mod = await import("child_process");
-		return { spawn: mod.spawn };
-	}
-
-	// Dynamic import: fs is a Node built-in not guaranteed in renderer
-	// (Electron/Bun) contexts; static import would break the build where this
-	// module is absent. Resolved at runtime instead.
-	private async #importFs() {
-		const mod = await import("fs");
-		return { access: mod.access, constants: mod.constants };
-	}
-
-	private #toTerminalProcess(state: ManagedProcess): TerminalProcess {
+	#toTerminalProcess(state: ManagedProcess): TerminalProcess {
 		return {
 			id: this.#id,
 			roomId: undefined,
@@ -411,12 +360,39 @@ export class GenericAdapter implements RuntimeAdapterInstance {
 			createdBy: "user",
 		};
 	}
+
+	// -----------------------------------------------------------------------
+	// Helpers
+	// -----------------------------------------------------------------------
+
+	#executableExists(path: string): Promise<boolean> {
+		return (async () => {
+			try {
+				const { access } = await import("fs/promises");
+				await access(path);
+				return true;
+			} catch {
+				return false;
+			}
+		})();
+	}
+
+	// Dynamic import: child_process/fs are Node built-ins not guaranteed in
+	// renderer (Electron/Bun) contexts; static import would break the build
+	// where these modules are absent. Resolved at runtime instead.
+	#importChildProcess(): Promise<{ spawn: typeof import("child_process").spawn }> {
+		return import("child_process").then((mod) => ({ spawn: mod.spawn }));
+	}
+
+	// Dynamic import: fs is a Node built-in not guaranteed in renderer
+	// (Electron/Bun) contexts; static import would break the build where this
+	// module is absent. Resolved at runtime instead.
+	#importFs(): Promise<{ access: typeof import("fs").access; constants: typeof import("fs").constants }> {
+		return import("fs").then((mod) => ({ access: mod.access, constants: mod.constants }));
+	}
 }
 
-// ---------------------------------------------------------------------------
-// Factory
-// ---------------------------------------------------------------------------
-
+/** Cria um adaptador genérico ligado a um executável selecionado pelo usuário. */
 export function createGenericAdapter(options: GenericAdapterOptions): GenericAdapter {
 	return new GenericAdapter(options);
 }
