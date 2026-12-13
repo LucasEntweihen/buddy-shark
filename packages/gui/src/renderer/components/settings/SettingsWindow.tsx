@@ -304,6 +304,8 @@ export function SettingsWindow() {
 	const fontSize = useUiStore(state => state.fontSize);
 	const compactDensity = useUiStore(state => state.compactDensity);
 	const colorBlindMode = useUiStore(state => state.colorBlindMode);
+	const densityPreset = useUiStore(state => state.densityPreset);
+	const setDensityPreset = useUiStore(state => state.setDensityPreset);
 	const followAgentTheme = useUiStore(state => state.followAgentTheme);
 	const panelTab = useUiStore(state => state.panelTab);
 	const notifications = useUiStore(state => state.notifications);
@@ -579,6 +581,9 @@ export function SettingsWindow() {
 	};
 	const applyTranscriptDetail = (next: typeof transcriptDetail) => {
 		void saveGuiPreference("transcriptDetail", next, () => setTranscriptDetail(next));
+	};
+	const applyDensityPreset = (next: typeof densityPreset) => {
+		void setDensityPreset(next).catch(() => {});
 	};
 	const applyDisplayPreference = (key: "compactDensity" | "colorBlindMode" | "followAgentTheme", value: boolean) => {
 		return saveGuiPreference(key, value, () => useUiStore.setState({ [key]: value }));
@@ -1360,6 +1365,30 @@ export function SettingsWindow() {
 														checked={colorBlindMode}
 														label={t("settings.gui.colorBlindMode")}
 														onChange={value => applyDisplayPreference("colorBlindMode", value)}
+													/>
+												</Section>
+												<Section id="setting-gui-densityPreset" title={t("settings.gui.densityPreset")}>
+													<RadioGroup
+														name="densityPreset"
+														onChange={applyDensityPreset}
+														options={[
+															{
+																value: "compact",
+																label: t("settings.gui.densityPreset.compact"),
+																description: t("settings.gui.densityPreset.compactDesc"),
+															},
+															{
+																value: "comfortable",
+																label: t("settings.gui.densityPreset.comfortable"),
+																description: t("settings.gui.densityPreset.comfortableDesc"),
+															},
+															{
+																value: "accessible",
+																label: t("settings.gui.densityPreset.accessible"),
+																description: t("settings.gui.densityPreset.accessibleDesc"),
+															},
+														]}
+														value={densityPreset}
 													/>
 												</Section>
 												<Section id="setting-gui-fontSize" title={t("settings.gui.fontSize")}>

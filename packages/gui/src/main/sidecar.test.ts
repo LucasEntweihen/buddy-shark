@@ -532,8 +532,8 @@ describe("SidecarManager", () => {
 	});
 
 	it("names the missing packaged binary by path", () => {
-		expect(missingSidecarMessage(true, "/Applications/OhMyShark.app/Contents/Resources")).toContain(
-			path.join("/Applications/OhMyShark.app/Contents/Resources", "omsk"),
+		expect(missingSidecarMessage(true, "/Applications/Buddy Shark.app/Contents/Resources")).toContain(
+			path.join("/Applications/Buddy Shark.app/Contents/Resources", "omsk"),
 		);
 	});
 

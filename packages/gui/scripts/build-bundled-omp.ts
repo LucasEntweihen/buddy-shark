@@ -3,7 +3,7 @@
  * Build the GUI's bundled (built-in) OMSK sidecar binary.
  *
  * Produces a self-contained `resources/omsk` (or `resources/omsk.exe` on Windows)
- * executable from the OhMyShark monorepo's coding-agent source via
+ * executable from the Buddy Shark's coding-agent source via
  * compileCodingAgent (Bun.build --compile). The native addon archive is embedded
  * as an asset, so the binary needs no external omsk, no node_modules, and no bun
  * runtime — the GUI spawns it as its dedicated sidecar. The packaged GUI NEVER
@@ -55,13 +55,13 @@ if (!existsSync(compileBinaryModulePath) || !existsSync(path.join(nativesDir, "s
 	console.error(
 		[
 			"",
-			"  build:omsk cannot find the OhMyShark monorepo next to this checkout.",
+			"  build:omsk cannot find the Buddy Shark next to this checkout.",
 			"",
 			"  This script compiles the GUI's bundled agent sidecar from monorepo source,",
-			"  so packages/gui/ must sit inside an OhMyShark monorepo clone:",
+			"  so packages/gui/ must sit inside a Buddy Shark clone:",
 			"",
 			"    git clone https://github.com/LucasEntweihen/oh-my-shark.git",
-			"    cd oh-my-shark && bun install",
+			"    cd buddy-shark && bun install",
 			"    bun --cwd=packages/gui install",
 			"",
 			"  To package WITHOUT the monorepo, copy a prebuilt sidecar into resources/omsk",

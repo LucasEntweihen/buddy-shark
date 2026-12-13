@@ -1,63 +1,93 @@
-<div align="center">
+# Buddy Shark — Desktop GUI Oficial
 
-# OhMyShark GUI (`OMSK`)
+> **Buddy Shark** é a camada de controle, organização e visualização do Oh My Shark (omsk). Uma aplicação desktop local-first, extensível e repaginada para conversas com agentes, múltiplos terminais, Mente em Teia, UI generativa e orquestração de 16 especialidades — tudo em uma única janela.
 
-**A desktop workspace for parallel AI coding agents — built on the Shark Ocean design system.**
+## 🦈 Identidade
 
-<a href="https://github.com/LucasEntweihen/oh-my-shark/releases"><img src="https://img.shields.io/github/v/release/LucasEntweihen/oh-my-shark?style=flat&colorA=0A0C10&colorB=00F0FF" alt="Release"></a>
-<a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-0EA5E9?style=flat" alt="License: MIT"></a>
-<img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-0D1B2A?style=flat" alt="Platform: macOS | Windows | Linux">
-<img src="https://img.shields.io/badge/Electron-35-47848F?style=flat&logo=electron&logoColor=white" alt="Electron">
-<img src="https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=white" alt="React">
+- **Nome exibido:** Buddy Shark
+- **Slug técnico:** `buddy-shark`
+- **Versão:** 1.0.0
+- **Idioma da interface:** Português do Brasil
 
-[Features](#features) · [Releases](https://github.com/LucasEntweihen/oh-my-shark/releases) · [Shortcuts](#shortcuts) · [Themes](#themes) · [Development](#development)
+## 🎯 O que faz
 
-</div>
+| Área | Resultado |
+|------|-----------|
+| **Mente em Teia** | Janela de conhecimento inspirada no Obsidian, com Graphify, editor Markdown, backlinks e grafo navegável |
+| **Generative UI** | Gráficos, imagens, diagramas, formulários, ferramentas e elementos 2D/3D declarativos e seguros |
+| **Multi-chat** | Vários agentes conversando e trabalhando na mesma sala de trabalho |
+| **Terminais** | Múltiplas CLIs e processos na mesma janela, com supervisor de PID e isolamento |
+| **Modelos** | Distribuição inteligente baseada em capacidades reais e disponibilidade |
+| **Markdown / LaTeX / Mermaid** | Editor de prompts e outputs com preview lado a lado |
+| **Interface** | ~30% menos espaço ocupado pela navegação (preset compacto) |
+| **Linguagem** | Português simples e acessível |
+| **Identidade** | Renomeação abrangente para Buddy Shark |
+| **Agentes** | 16 especialidades com responsabilidades e permissões definidas |
 
----
+## 🚀 Começando
 
-## Overview
-
-Keep conversations, code changes, terminals, embedded browser views, and parallel agent activity in one liquid-glass dark workspace. OhMyShark (`omsk`) bundles its own native agent sidecar so macOS, Windows, and Linux packages run out of the box while sharing your `~/.omsk` configuration and session history.
-
-<a id="features"></a>
-## Core Capabilities
-
-- **Independent Tabs & Worktrees**: Run isolated agent, chat, file, terminal, and Git worktree sessions side by side or in split panes with pinning, inline renaming, overflow navigation, and quick search.
-- **Shark Ocean Aquarium & Liquid Glass**: Procedural ASCII deep-sea shark habitats render uniquely per chat and empty tab behind an optical Liquid Glass layer.
-- **Custom Dark Presets & Theme Studio**: Dark-first Shark Ocean themes (`Shark Ocean`, `Deep Abyss`, `Bioluminescent Reef`, `Midnight Obsidian`) plus live manual color customization saved to `~/.omsk/gui/themes`.
-- **Synthesized Audio Feedback**: Subtle toggleable Web Audio cues for interactions, sends, and turn completions.
-- **Built-in Tools & Inspection**: Inline diffs, file viewer/editor, embedded browser & terminals, scheduled background tasks, memory/skills management, and model/provider configuration.
-
-<a id="shortcuts"></a>
-## Keyboard Shortcuts
-
-| Shortcut | Action |
-|---|---|
-| `Ctrl/Cmd + K` | Command palette |
-| `Ctrl/Cmd + T` | New session tab |
-| `Ctrl/Cmd + Shift + F` | Conversation search |
-| `Ctrl/Cmd + \` | Split view |
-| `Ctrl/Cmd + ,` | Settings |
-| `Alt + Shift + O` / `⇧⌘O` | Global OhMyShark window toggle |
-
-<a id="themes"></a>
-## Themes & Customization
-
-Open the Theme Picker from the titlebar or Command Palette (`theme`) to switch dark presets, tune accent/water/shark/glass colors live, or save custom JSON files into `~/.omsk/gui/themes`.
-
-<a id="development"></a>
-## Development
+### Desenvolvimento
 
 ```bash
-# Install dependencies from repository root
+cd packages/gui
 bun install
-
-# Build bundled OMSK sidecar into packages/gui/resources/omsk(.exe)
-bun --cwd=packages/gui run build:omsk
-
-# Run GUI checks, tests, and production Electron bundle
-bun --cwd=packages/gui run check
-bun --cwd=packages/gui run test
-bun --cwd=packages/gui run build
+bun dev            # modo dev com Electron
+bun run build      # build de produção (Vite + Electron)
+bun run check      # typecheck + lint + biome
+bun run test       # vitest
 ```
+
+### Build empacotado (Windows)
+
+```bash
+bun run package:win:dir   # win-unpacked completo (exe + DLLs + recursos)
+```
+
+O executável empacotado fica em `dist/win-unpacked/`. Copie a **pasta inteira** (não apenas o .exe) para evitar DLLs ausentes.
+
+## 🏗️ Arquitetura
+
+### Camadas
+- **Desktop Shell:** janela, menu nativo, tray, atalhos, navegação, layouts, painéis
+- **Workspace UI:** chats, terminais, browser, arquivos, diffs, editor, anotações, superfícies generativas
+- **Application Services:** sessão, roteamento, orquestração, persistência, permissões, notificações
+- **Runtime Adapters:** nativo, ACP, API/HTTP, Agent SDK, CLI/PTY, adaptador genérico
+- **Knowledge Services:** vault de notas, indexador, Mente em Teia, Graphify, pesquisa
+- **Security Boundary:** validação de IPC/RPC, allowlists, sandbox, segredos, aprovação
+
+### Contratos compartilhados
+`packages/gui/src/shared/buddy-contracts.ts` — WorkspaceRoom, Participant, RuntimeAdapter, TerminalProcess, KnowledgeNode/Edge, GenerativeSurface, PermissionRequest, TaskEnvelope. Validados com zod em ambas as fronteiras.
+
+## 🧩 Mente em Teia
+
+Vault local-first com:
+- Editor Markdown com preview e abas múltiplas
+- Backlinks (`[[wiki]]`), tags, busca global
+- Grafo Graphify (extração local, EXTRACTED vs INFERRED)
+- Proveniência completa por nota/aresta
+- Captura de conhecimento com revisão IA (diff → aprovar/editar/rejeitar)
+- Exportação como Markdown (não depende do Graphify)
+
+## 🎨 Generative UI
+
+Renderer declarativo com allowlist de componentes. Sem `eval`, `new Function`, import dinâmico arbitrário, HTML/JS livre no renderer privilegiado. Sanitização de Markdown/HTML. Estados reais: `draft → streaming → ready → running → awaiting_approval → complete | error | cancelled`.
+
+## 🔐 Segurança
+
+- Renderer isolado (sem Node Integration)
+- Preload com APIs allowlisted via `contextBridge`
+- Schemas nos limites IPC; validação de caminhos e URLs
+- Credenciais em armazenamento seguro da plataforma
+- Conteúdo GenUI tratado como não confiável
+
+## 📱 Densidade
+
+Três presets: **Compacto**, **Confortável**, **Acessível**. O Compacto reduz ~30% o espaço da navegação lateral sem comprometer legibilidade. Preferência persistida sem reinício.
+
+## 🏷️ Release
+
+Versão oficial: **Buddy Shark v1.0.0**. Tag `buddy-shark-v1.0.0` no GitHub. Builds empacotados para Windows, macOS e Linux com checksums e SBOM.
+
+## 📄 Licença
+
+MIT. Consulte `LICENSE` e avisos de terceiros em `NOTICE` / `SBOM`.

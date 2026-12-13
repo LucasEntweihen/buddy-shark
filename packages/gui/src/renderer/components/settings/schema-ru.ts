@@ -413,11 +413,11 @@ export const RU_SETTINGS: Record<string, { label?: string; description?: string 
 	},
 	"startup.checkUpdate": {
 		label: "Проверять обновления",
-		description: "Проверять обновления OhMyShark при запуске",
+		description: "Проверять обновления Buddy Shark при запуске",
 	},
 	"update.channel": {
 		label: "Канал обновлений",
-		description: "Канал обновлений, используемый командами OhMyShark update и проверкой обновлений при запуске",
+		description: "Канал обновлений, используемый командами Buddy Shark update и проверкой обновлений при запуске",
 	},
 	"marketplace.autoUpdate": {
 		label: "Автообновление Marketplace",
@@ -794,7 +794,7 @@ export const RU_SETTINGS: Record<string, { label?: string; description?: string 
 	"tts.localSpeed": {
 		label: "Скорость локального TTS",
 		description:
-			"Скорость речи локального обработчика TTS (инструменты tts, OhMyShark say). 1 = обычная; ограничена диапазоном 0.5–2.5",
+			"Скорость речи локального обработчика TTS (инструменты tts, Buddy Shark say). 1 = обычная; ограничена диапазоном 0.5–2.5",
 	},
 	"speech.enabled": {
 		label: "Озвучивание речи",
@@ -948,7 +948,7 @@ export const RU_SETTINGS: Record<string, { label?: string; description?: string 
 	"chat.systemPrompt": {
 		label: "Системный промпт чата",
 		description:
-			"Системный промпт по умолчанию для чатов (OhMyShark --chat, вкладки чата в GUI), в которых не задан свой; заменяет встроенный промпт чата. Оставьте пустым, чтобы использовать встроенный",
+			"Системный промпт по умолчанию для чатов (Buddy Shark --chat, вкладки чата в GUI), в которых не задан свой; заменяет встроенный промпт чата. Оставьте пустым, чтобы использовать встроенный",
 	},
 	"chat.history": {
 		label: "История чата",
@@ -1692,7 +1692,7 @@ export const RU_SETTINGS: Record<string, { label?: string; description?: string 
 	"dev.autoqaPush.endpoint": {
 		label: "Адрес отправки Auto QA",
 		description:
-			"Полный URL для получения отчётов Auto QA в формате JSON (по умолчанию https://qa.ohmyshark.dev/v1/grievances)",
+			"Полный URL для получения отчётов Auto QA в формате JSON (по умолчанию https://qa.buddyshark.dev/v1/grievances)",
 	},
 	"dev.autoqaPush.token": {
 		label: "dev.autoqaPush.token",
@@ -1712,7 +1712,7 @@ export const RU_SETTINGS: Record<string, { label?: string; description?: string 
 	"lsp.shared": {
 		label: "Общие языковые серверы",
 		description:
-			"Запускать языковые серверы через брокер демонов проекта. Для каждого подключения запускается отдельный сервер. Пока в проекте работает другой экземпляр OhMyShark, освобождённый сервер остаётся активным, и следующее подключение использует его вместо холодного запуска (если брокер недоступен, используются отдельные серверы)",
+			"Запускать языковые серверы через брокер демонов проекта. Для каждого подключения запускается отдельный сервер. Пока в проекте работает другой экземпляр Buddy Shark, освобождённый сервер остаётся активным, и следующее подключение использует его вместо холодного запуска (если брокер недоступен, используются отдельные серверы)",
 	},
 	"lsp.formatOnWrite": {
 		label: "Форматировать при записи",
@@ -1869,7 +1869,7 @@ export const RU_SETTINGS: Record<string, { label?: string; description?: string 
 	"worktree.onExit": {
 		label: "Worktree при выходе",
 		description:
-			"Что делать при выходе с worktree, созданными после запуска OhMyShark (при старте или командой `/wt`)",
+			"Что делать при выходе с worktree, созданными после запуска Buddy Shark (при старте или командой `/wt`)",
 	},
 	"task.isolation.apply": {
 		label: "Применять изолированные изменения",
@@ -2151,11 +2151,11 @@ export const RU_SETTINGS: Record<string, { label?: string; description?: string 
 	"browser.relay": {
 		label: "Ретранслятор браузера",
 		description:
-			"Управляйте своими вкладками Chrome через ретранслятор браузера OhMyShark. Установите расширение один раз (`omsk browser-relay install`); сервер ретранслятора запускается автоматически, когда он нужен browser prelude. Имеет приоритет над URL CDP браузера; задайте PI_BROWSER_RELAY=0 или PI_BROWSER_RELAY=1, чтобы переопределить настройку.",
+			"Управляйте своими вкладками Chrome через ретранслятор браузера Buddy Shark. Установите расширение один раз (`omsk browser-relay install`); сервер ретранслятора запускается автоматически, когда он нужен browser prelude. Имеет приоритет над URL CDP браузера; задайте PI_BROWSER_RELAY=0 или PI_BROWSER_RELAY=1, чтобы переопределить настройку.",
 	},
 	"browser.relayUrl": {
 		label: "URL ретранслятора браузера",
-		description: "Конечная точка ретранслятора браузера OhMyShark (по умолчанию http://127.0.0.1:9224).",
+		description: "Конечная точка ретранслятора браузера Buddy Shark (по умолчанию http://127.0.0.1:9224).",
 	},
 	"browser.headless": {
 		label: "Браузер в фоновом режиме",
@@ -2169,7 +2169,7 @@ export const RU_SETTINGS: Record<string, { label?: string; description?: string 
 	"browser.tern": {
 		label: "Браузер Tern",
 		description:
-			"В области Tern открывать вкладки браузера как окна «картинка в картинке» поверх области OhMyShark (встроенное веб-представление) вместо Chromium в фоновом режиме; если окно Tern недоступно, использовать Chromium. Параметры app, заданные явно, ретранслятор и URL CDP браузера имеют приоритет; app.tern:false отключает этот режим для одного открытия. Задайте PI_BROWSER_TERN=0 или PI_BROWSER_TERN=1, чтобы переопределить настройку.",
+			"В области Tern открывать вкладки браузера как окна «картинка в картинке» поверх области Buddy Shark (встроенное веб-представление) вместо Chromium в фоновом режиме; если окно Tern недоступно, использовать Chromium. Параметры app, заданные явно, ретранслятор и URL CDP браузера имеют приоритет; app.tern:false отключает этот режим для одного открытия. Задайте PI_BROWSER_TERN=0 или PI_BROWSER_TERN=1, чтобы переопределить настройку.",
 	},
 	"browser.freezeOnTurnEnd": {
 		label: "Приостанавливать вкладки браузера по завершении ответа",
@@ -2204,7 +2204,7 @@ export const RU_SETTINGS: Record<string, { label?: string; description?: string 
 	"ida.maxOpen": {
 		label: "Максимум открытых баз данных IDA",
 		description:
-			"Максимальное число одновременно открытых баз данных IDA для проекта (демоны omsk.ida.* в OhMyShark ps); при открытии следующей сохраняется и закрывается простаивающая база, к которой дольше всего не обращались",
+			"Максимальное число одновременно открытых баз данных IDA для проекта (демоны omsk.ida.* в Buddy Shark ps); при открытии следующей сохраняется и закрывается простаивающая база, к которой дольше всего не обращались",
 	},
 	"ida.idleCloseSec": {
 		label: "Тайм-аут закрытия баз IDA в режиме ожидания",
@@ -2306,7 +2306,7 @@ export const RU_SETTINGS: Record<string, { label?: string; description?: string 
 	"collab.autoStart": {
 		label: "Автозапуск",
 		description:
-			"При запуске каждой интерактивной сессии размещать её через collab.relayUrl и публиковать в локальном реестре (OhMyShark collab list); при переключении сессии комнаты меняются",
+			"При запуске каждой интерактивной сессии размещать её через collab.relayUrl и публиковать в локальном реестре (Buddy Shark collab list); при переключении сессии комнаты меняются",
 	},
 	"share.serverUrl": {
 		label: "Сервер публикации",
@@ -2495,12 +2495,12 @@ export const RU_SETTINGS: Record<string, { label?: string; description?: string 
 	"browser.webkitPath": {
 		label: "Путь к WebKit браузера",
 		description:
-			"Движок WebKit от OhMyShark: его исполняемый файл-хост или каталог движка ABKit (в нём он называется ABHost, ABHost.exe в Windows). Если не задан, OhMyShark запускает установленный движок ~/.o2/lib/abkit/ABHost (ABHost.exe в Windows). Поддерживает ~. PI_BROWSER_WEBKIT_PATH переопределяет его.",
+			"Движок WebKit от Buddy Shark: его исполняемый файл-хост или каталог движка ABKit (в нём он называется ABHost, ABHost.exe в Windows). Если не задан, Buddy Shark запускает установленный движок ~/.o2/lib/abkit/ABHost (ABHost.exe в Windows). Поддерживает ~. PI_BROWSER_WEBKIT_PATH переопределяет его.",
 	},
 	"mcp.builtinTransforms": {
 		label: "Встроенные замены MCP",
 		description:
-			"Пропускать распознанные MCP-серверы, которые заменяют собственные инструменты OhMyShark (node_repl из Codex, пока eval выполняет JavaScript)",
+			"Пропускать распознанные MCP-серверы, которые заменяют собственные инструменты Buddy Shark (node_repl из Codex, пока eval выполняет JavaScript)",
 	},
 	"mcp.evalNamespaces": {
 		label: "Пространства имён MCP в eval",
@@ -2525,6 +2525,6 @@ export const RU_SETTINGS: Record<string, { label?: string; description?: string 
 	"task.crossInstance": {
 		label: "Сообщения агентов между экземплярами",
 		description:
-			"Разрешить другим экземплярам OhMyShark в этой папке читать вывод агентов и отправлять сообщения, которые могут их будить",
+			"Разрешить другим экземплярам Buddy Shark в этой папке читать вывод агентов и отправлять сообщения, которые могут их будить",
 	},
 };

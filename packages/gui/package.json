@@ -1,11 +1,11 @@
 {
-  "name": "@ohms/gui",
+  "name": "@buddyshark/gui",
   "version": "0.8.0",
   "homepage": "https://ohmyshark.vercel.app",
-  "author": "OhMyShark Contributors <maintainers@ohmyshark.dev>",
+  "author": "Buddy Shark Contributors <maintainers@buddyshark.dev>",
   "private": true,
   "type": "module",
-  "description": "OhMyShark (OMSK) Native Desktop GUI — Parallel Coding Agents, Orchestrator Studio & Deep Sea Cockpit",
+  "description": "Buddy Shark Native Desktop GUI — Parallel Coding Agents, Orchestrator Studio & Deep Sea Cockpit",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",

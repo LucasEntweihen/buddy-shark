@@ -142,7 +142,7 @@ export function CommandPalette() {
 	const openThemePicker = useUiStore(state => state.openThemePicker);
 	const openModes = useUiStore(state => state.openModes);
 	const openOrchestrator = useUiStore(state => state.openOrchestrator);
-	const openShark = useUiStore(state => state.openShark);
+	const openBuddy = useUiStore(state => state.openBuddy);
 	const openAgentHub = useUiStore(state => state.openAgentHub);
 	const openMemory = useUiStore(state => state.openMemory);
 	const openPrCenter = useUiStore(state => state.openPrCenter);
@@ -315,7 +315,7 @@ export function CommandPalette() {
 				openThemePicker,
 				openModes,
 				openOrchestrator,
-				openShark,
+				openBuddy,
 				openAgentHub,
 				openMemory,
 				openPrCenter,
@@ -375,7 +375,7 @@ export function CommandPalette() {
 			retryTurn,
 			openModes,
 			openOrchestrator,
-			openShark,
+			openBuddy,
 			openProviderConfig,
 			focusDockCard,
 			openModelCompare,

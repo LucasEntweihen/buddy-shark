@@ -1,5 +1,5 @@
-appId: dev.ohmyshark.gui
-productName: OhMyShark
+appId: dev.buddyshark.gui
+productName: Buddy Shark
 afterPack: scripts/after-pack.cjs
 directories:
   buildResources: resources

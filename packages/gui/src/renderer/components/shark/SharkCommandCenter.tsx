@@ -1,7 +1,7 @@
 import { Radar, RefreshCw, Workflow } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSharkStore } from "../../stores/shark";
-import { type SharkTabId, useUiStore } from "../../stores/ui";
+import { type BuddyTabId, useUiStore } from "../../stores/ui";
 import { Badge, Button, Modal, type TabItem, Tabs } from "../common";
 import { SharkCapabilitiesTab } from "./SharkCapabilitiesTab";
 import { SharkCheckpointsTab } from "./SharkCheckpointsTab";
@@ -12,12 +12,12 @@ import { SharkTeiaTab } from "./SharkTeiaTab";
 export interface SharkCommandCenterProps {
 	open?: boolean;
 	onClose?: () => void;
-	initialTab?: SharkTabId;
+	initialTab?: BuddyTabId;
 }
 
 export function SharkCommandCenter({ open = true, onClose, initialTab = "cockpit" }: SharkCommandCenterProps) {
-	const handleClose = onClose ?? (() => useUiStore.getState().closeShark());
-	const [activeTab, setActiveTab] = useState<SharkTabId>(initialTab);
+	const handleClose = onClose ?? (() => useUiStore.getState().closeBuddy());
+	const [activeTab, setActiveTab] = useState<BuddyTabId>(initialTab);
 
 	const status = useSharkStore(s => s.status);
 	const events = useSharkStore(s => s.events);
@@ -80,7 +80,7 @@ export function SharkCommandCenter({ open = true, onClose, initialTab = "cockpit
 					<Tabs
 						tabs={tabs}
 						activeId={activeTab}
-						onChange={id => setActiveTab(id as SharkTabId)}
+						onChange={id => setActiveTab(id as BuddyTabId)}
 						className="border-b-0"
 						ariaLabel="Shark Command Center Pillars"
 					/>

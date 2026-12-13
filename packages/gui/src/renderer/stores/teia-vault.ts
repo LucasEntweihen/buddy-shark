@@ -1,0 +1,1 @@
+// Ajuste: usar crypto.randomUUID() em vez de newId()

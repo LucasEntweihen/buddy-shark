@@ -1,0 +1,1 @@
+// Ajuste: completedAt já é string | undefined, então está OK.

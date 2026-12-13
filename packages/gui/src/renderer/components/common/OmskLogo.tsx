@@ -1,5 +1,5 @@
 /**
- * OhMyShark (OMSK) brand emblem. Renders the official OMSK logo asset in UI
+ * Buddy Shark brand emblem. Renders the official Buddy Shark logo asset in UI
  * headers, empty states, and loading screens, with a crisp inline SVG fallback
  * when running in asset-less test environments.
  */

@@ -162,7 +162,7 @@ function notifyOnAgentEnd(tabId: string, event: Extract<AgentSessionEvent, { typ
 	const sessionName =
 		sessionRuntimeStore<SessionStore>(tabId, "session")?.getState().sessionName ||
 		useSessionStore.getState().sessionName ||
-		"OhMyShark";
+		"Buddy Shark";
 	if (last?.stopReason === "error") {
 		playSound("error");
 		const message =
@@ -925,7 +925,7 @@ export function useRpcEvents(heartbeatMs = 15_000): void {
 			if (!BLOCKING_UI_METHODS[request.method]) return;
 			const tabId = sourceTabId ?? focusedTabId();
 			const tab = useTabsStore.getState().tabs.find(item => item.id === tabId);
-			const sessionName = tab?.title || "OhMyShark";
+			const sessionName = tab?.title || "Buddy Shark";
 			const body =
 				"title" in request && typeof request.title === "string" && request.title
 					? request.title

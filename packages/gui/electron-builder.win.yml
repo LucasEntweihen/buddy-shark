@@ -1,5 +1,5 @@
-appId: dev.ohmyshark.gui
-productName: OhMyShark
+appId: dev.buddyshark.gui
+productName: Buddy Shark
 afterPack: scripts/after-pack.cjs
 directories:
   buildResources: resources
@@ -35,7 +35,7 @@ nsis:
   deleteAppDataOnUninstall: false
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: OhMyShark
+  shortcutName: Buddy Shark
   artifactName: ${productName}-${version}-setup.${ext}
 
 portable:

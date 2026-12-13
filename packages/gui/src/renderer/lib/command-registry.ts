@@ -42,7 +42,7 @@ import { useSidebarPrefs } from "../stores/sidebar-prefs";
 import { activeTabKind, useTabsStore } from "../stores/tabs";
 import { toast } from "../stores/toast";
 import { useTodoStore } from "../stores/todo";
-import { type DockCardId, type MemoryTabId, type SharkTabId, useUiStore } from "../stores/ui";
+import { type DockCardId, type MemoryTabId, type BuddyTabId, useUiStore } from "../stores/ui";
 import { isCommandAvailable } from "./command-availability";
 import { exportSessionHtml } from "./export-session";
 import { copyText } from "./format";
@@ -138,7 +138,7 @@ export interface CommandRegistryContext {
 	openThemePicker: () => void;
 	openModes: (tab?: "vibe" | "goal" | "loop") => void;
 	openOrchestrator?: () => void;
-	openShark?: (tab?: SharkTabId) => void;
+	openBuddy?: (tab?: BuddyTabId) => void;
 	openAgentHub: (tab?: "definitions" | "hub") => void;
 	openMemory: (tab?: MemoryTabId) => void;
 	openPrCenter: () => void;
@@ -1601,7 +1601,7 @@ export function buildCommandMenu(ctx: CommandRegistryContext): CommandMenuItem[]
 		description: "Open OMSK Kernel Cockpit, Impact Analysis, Capabilities, Rollback & Mente em Teia",
 		category: "view",
 		aliases: ["omsk", "cockpit", "kernel"],
-		affordance: { kind: "window", open: () => (ctx.openShark ?? useUiStore.getState().openShark)() },
+		affordance: { kind: "window", open: () => (ctx.openBuddy ?? useUiStore.getState().openBuddy)() },
 	});
 	add({
 		name: "impact",
@@ -1609,7 +1609,7 @@ export function buildCommandMenu(ctx: CommandRegistryContext): CommandMenuItem[]
 		description: "Analyze call-graph & contract risk impact for a target file or symbol",
 		category: "view",
 		aliases: ["blast", "contract"],
-		affordance: { kind: "window", open: () => (ctx.openShark ?? useUiStore.getState().openShark)("impact") },
+		affordance: { kind: "window", open: () => (ctx.openBuddy ?? useUiStore.getState().openBuddy)("impact") },
 	});
 	add({
 		name: "teia",
@@ -1617,7 +1617,7 @@ export function buildCommandMenu(ctx: CommandRegistryContext): CommandMenuItem[]
 		description: "Search OMSK project knowledge graph & record architectural decisions",
 		category: "view",
 		aliases: ["graph", "knowledge", "decisions"],
-		affordance: { kind: "window", open: () => (ctx.openShark ?? useUiStore.getState().openShark)("teia") },
+		affordance: { kind: "window", open: () => (ctx.openBuddy ?? useUiStore.getState().openBuddy)("teia") },
 	});
 
 	// ═══════════════════════════════════════════════════════════════════
@@ -2083,7 +2083,7 @@ export function buildCurrentCommandMenu(availableCommands: AvailableCommand[]): 
 		openThemePicker: ui.openThemePicker,
 		openModes: ui.openModes,
 		openOrchestrator: ui.openOrchestrator,
-		openShark: ui.openShark,
+		openBuddy: ui.openBuddy,
 		openAgentHub: ui.openAgentHub,
 		openMemory: ui.openMemory,
 		openPrCenter: ui.openPrCenter,

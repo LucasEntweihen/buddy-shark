@@ -997,7 +997,7 @@ export const RU_SCHEMA_OPTION_TEXT: Readonly<Record<string, string>> = {
 	"Share only when /collab is run": "Публиковать только после запуска /collab",
 	View: "Просмотр",
 	"Auto-host; the registry hands out view-only links (omsk collab link --view)":
-		"Автоматическая публикация; реестр выдаёт ссылки только для просмотра (OhMyShark collab link --view)",
+		"Автоматическая публикация; реестр выдаёт ссылки только для просмотра (Buddy Shark collab link --view)",
 	Control: "Управление",
 	"Auto-host; the registry hands out control links that can prompt the session":
 		"Автоматическая публикация; реестр выдаёт ссылки для управления, позволяющие отправлять запросы в сессию",

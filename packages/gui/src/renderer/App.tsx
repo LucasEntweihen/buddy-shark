@@ -63,6 +63,7 @@ import {
 	setDisplayPreference,
 	useDisplayPreference,
 } from "./lib/display-preferences";
+import { applyDensity, type DensityPreset } from "./lib/density";
 import { exportSessionHtml } from "./lib/export-session";
 import { useLang, useT } from "./lib/i18n";
 import { isImeKeyEvent } from "./lib/ime";
@@ -177,7 +178,7 @@ function FocusedSessionEffects() {
 	const colorBlindMode = useUiStore(s => s.colorBlindMode);
 
 	useEffect(() => {
-		const name = titleSessionName ?? "OhMyShark";
+		const name = titleSessionName ?? "Buddy Shark";
 		document.title = !titleRunState ? name : titleAwaiting ? `! ${name}` : titleStreaming ? `● ${name}` : `› ${name}`;
 	}, [titleRunState, titleAwaiting, titleStreaming, titleSessionName]);
 	useEffect(() => startVoiceAutoSpeak(), []);
@@ -238,9 +239,9 @@ export function App() {
 	const closeModes = useUiStore(s => s.closeModes);
 	const orchestratorOpen = useUiStore(s => s.orchestratorOpen);
 	const closeOrchestrator = useUiStore(s => s.closeOrchestrator);
-	const sharkOpen = useUiStore(s => s.sharkOpen);
-	const sharkTab = useUiStore(s => s.sharkTab);
-	const closeShark = useUiStore(s => s.closeShark);
+	const buddyOpen = useUiStore(s => s.buddyOpen);
+	const buddyTab = useUiStore(s => s.buddyTab);
+	const closeBuddy = useUiStore(s => s.closeBuddy);
 	const agentHubOpen = useUiStore(s => s.agentHubOpen);
 	const agentHubTab = useUiStore(s => s.agentHubTab);
 	const closeAgentHub = useUiStore(s => s.closeAgentHub);
@@ -268,6 +269,7 @@ export function App() {
 				"compactDensity",
 				"colorBlindMode",
 				"followAgentTheme",
+				"densityPreset",
 				"fontSize",
 				"notifications",
 				"notificationsWhenFocused",
@@ -304,6 +306,14 @@ export function App() {
 					if (typeof prefs[key] === "boolean" && !changedPreferences.has(key))
 						useUiStore.setState({ [key]: prefs[key] });
 				}
+				if (
+					typeof prefs.densityPreset === "string" &&
+					!changedPreferences.has("densityPreset")
+				) {
+					const preset = prefs.densityPreset as DensityPreset;
+					useUiStore.setState({ densityPreset: preset });
+					applyDensity(preset);
+				}
 				if (typeof prefs.fontSize === "number" && !changedPreferences.has("fontSize")) {
 					useUiStore.setState({ fontSize: prefs.fontSize });
 				}
@@ -339,6 +349,16 @@ export function App() {
 				}
 				if ((prefs.tabRows === "single" || prefs.tabRows === "multi") && !changedPreferences.has("tabRows")) {
 					useUiStore.setState({ tabRows: prefs.tabRows });
+				}
+				if (
+					(prefs.densityPreset === "compact" ||
+						prefs.densityPreset === "comfortable" ||
+						prefs.densityPreset === "accessible") &&
+					!changedPreferences.has("densityPreset")
+				) {
+					const preset = prefs.densityPreset as DensityPreset;
+					useUiStore.setState({ densityPreset: preset });
+					applyDensity(preset);
 				}
 				if (
 					(prefs.linkOpenMode === "panel" || prefs.linkOpenMode === "external") &&
@@ -944,7 +964,7 @@ export function App() {
 				providersOpen: <ProvidersWindow />,
 				sessionInfoOpen: <SessionInfoDialog />,
 				sessionTreeOpen: <SessionTreeDialog />,
-				sharkOpen: <SharkCommandCenter open={sharkOpen} onClose={closeShark} initialTab={sharkTab} />,
+				buddyOpen: <SharkCommandCenter open={buddyOpen} onClose={closeBuddy} initialTab={buddyTab} />,
 				generativeWorkspaceOpen: <GenerativeWorkspace onClose={closeGenerativeWorkspace} />,
 				statsDashboardOpen: <StatsDashboard open={statsDashboardOpen} onClose={closeStatsDashboard} />,
 				tasks: <TasksWindow />,

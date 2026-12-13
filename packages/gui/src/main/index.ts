@@ -58,7 +58,7 @@ if (!gotLock) {
 
 // App identity: the dev run shows "Electron" + the default atom icon in the
 // dock otherwise. Packaged builds get both from the bundle via electron-builder.
-app.setName("OhMyShark");
+app.setName("Buddy Shark");
 {
 	const dockIcon = join(app.getAppPath(), "resources", "icon.png");
 	if (process.platform === "darwin" && existsSync(dockIcon)) {

@@ -1,0 +1,83 @@
+{
+  "product": {
+    "displayName": "Buddy Shark",
+    "slug": "buddy-shark",
+    "shortName": "Buddy"
+  },
+  "forbiddenTerms": [
+    "buddyshark",
+    "Buddy Shark",
+    "ohms",
+    "Ohms",
+    "omsk",
+    "OMSK",
+    "Omsk"
+  ],
+  "forbiddenVisibleContexts": [
+    "UI",
+    "prompts",
+    "rotas",
+    "comandos",
+    "documentacao",
+    "telas",
+    "menus",
+    "notificacoes",
+    "dialogos",
+    "tray"
+  ],
+  "allowedExceptions": [
+    {
+      "term": "omsk",
+      "justification": "Identificador interno de protocolo/preload (window.omsk, omsk://, ~/.omsk, OMSK_* env) — não aparece na interface normal",
+      "files": [
+        "packages/gui/src/preload/index.ts",
+        "packages/gui/src/shared/ipc-types.ts",
+        "packages/gui/src/shared/rpc-types.ts",
+        "packages/utils/src/dirs.ts"
+      ]
+    },
+    {
+      "term": "Buddy Shark",
+      "justification": "Copyright, licença, NOTICE, SBOM e atribuição de terceiros no repositório upstream",
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "packages/gui/LICENSE*",
+        "packages/gui/NOTICE*"
+      ]
+    },
+    {
+      "term": "omsk",
+      "justification": "Proveniência do repositório upstream usado como fundação (registro de origem)",
+      "files": [
+        "packages/gui/src/main/sidecar.ts",
+        "packages/gui/src/main/bundled-omp-path.ts"
+      ]
+    },
+    {
+      "term": "omsk",
+      "justification": "Rotina temporária de migração para importar dados antigos (.omsk → .buddy-shark)",
+      "files": [
+        "packages/gui/src/renderer/lib/migration.ts"
+      ]
+    },
+    {
+      "term": "OpenCode",
+      "justification": "Nome de ferramenta externa escolhida/configurada pelo usuário (adaptador genérico)",
+      "files": []
+    },
+    {
+      "term": "Claude Code",
+      "justification": "Nome de ferramenta externa escolhida/configurada pelo usuário (adaptador genérico)",
+      "files": []
+    },
+    {
+      "term": "Antigravity",
+      "justification": "Nome de ferramenta externa escolhida/configurada pelo usuário (adaptador genérico)",
+      "files": []
+    }
+  ],
+  "checkInPackagedBuilds": true,
+  "failOnLeak": true,
+  "generateExceptionReport": true
+}

@@ -83,6 +83,8 @@ import { useTabRpc } from "../../lib/tab-rpc";
 import { tabSignalPresentation } from "../../lib/tab-signal";
 import { pickWorkspaceDirectory } from "../../lib/workspace-dirs";
 import { useAgentPagesStore } from "../../stores/agent-pages";
+import { useUiStore } from "../../stores/ui";
+import { DENSITY_PRESETS } from "../../lib/density";
 import { useOrchestratorStore } from "../../stores/orchestrator";
 import { useSchedulerStore } from "../../stores/scheduler";
 import { useSessionStore } from "../../stores/session";
@@ -92,7 +94,7 @@ import { useSidebarPrefs } from "../../stores/sidebar-prefs";
 import { usePendingSkillReviews } from "../../stores/skill-review";
 import { type SplitAxis, useTabsStore } from "../../stores/tabs";
 import { toast } from "../../stores/toast";
-import { activeWorkspacePage, useEffectiveKeymapOverrides, useUiStore, type WorkspacePageId } from "../../stores/ui";
+import { activeWorkspacePage, useEffectiveKeymapOverrides, type WorkspacePageId } from "../../stores/ui";
 import {
 	SessionAgentsScope,
 	type SidebarAgentsInfo,
@@ -207,9 +209,13 @@ export function Sidebar() {
 	const switchPendingTo = useSessionStore(s => s.switchPending?.toId ?? null);
 	// Resizable left rail (mirrors PanelContainer's right-rail drag, but the
 	// handle sits on the right edge and dragging right grows the sidebar).
-	const SIDEBAR_MIN = 180;
 	const SIDEBAR_MAX = 420;
-	const [sidebarWidth, setSidebarWidth] = useState(236);
+	const densityPreset = useUiStore(s => s.densityPreset);
+	const defaultRailWidth = DENSITY_PRESETS[densityPreset].railWidth;
+	/* A rail nunca fica mais estreita que o preset atual: em compacto o
+	   mínimo cai ~30% (165px) mas nunca abaixo do railWidth do preset. */
+	const SIDEBAR_MIN = defaultRailWidth;
+	const [sidebarWidth, setSidebarWidth] = useState(defaultRailWidth);
 	const viewportWidth = useViewportWidth();
 	const sidebarLimit = Math.round(Math.max(152, Math.min(SIDEBAR_MAX, viewportWidth * 0.22)));
 	const visibleSidebarWidth = Math.min(sidebarWidth, sidebarLimit);
@@ -222,7 +228,7 @@ export function Sidebar() {
 				if (typeof value !== "number" || !Number.isFinite(value)) return;
 				const clamped = Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, value));
 				sidebarWidthRef.current = clamped;
-				setSidebarWidth(clamped);
+				setSidebarWidth(Math.max(clamped, defaultRailWidth));
 			})
 			.catch(() => {});
 	}, []);
@@ -239,7 +245,7 @@ export function Sidebar() {
 			const hostRect = host.getBoundingClientRect();
 			const clamped = Math.min(sidebarLimit, Math.max(SIDEBAR_MIN, e.clientX - hostRect.left));
 			sidebarWidthRef.current = clamped;
-			setSidebarWidth(clamped);
+			setSidebarWidth(Math.max(clamped, defaultRailWidth));
 		},
 		[sidebarLimit],
 	);
@@ -1262,12 +1268,12 @@ export function Sidebar() {
 			onClick: () => useUiStore.getState().openOrchestrator(),
 		},
 		{
-			id: "shark",
-			page: "sharkOpen",
+			id: "buddy",
+			page: "buddyOpen",
 			icon: Radar,
-			label: "Shark Command",
-			title: "Shark Command Center (Cockpit, Impact, Capabilities, Rollback, Teia)",
-			onClick: () => useUiStore.getState().openShark(),
+			label: "Buddy Command",
+			title: "Buddy Command Center (Cockpit, Impact, Capabilities, Rollback, Teia)",
+			onClick: () => useUiStore.getState().openBuddy(),
 		},
 		{
 			id: "memory",
@@ -1380,7 +1386,7 @@ export function Sidebar() {
 		finishNavDrag();
 	};
 	const navigationRow =
-		"omsk-pressable group/nav flex h-8 w-full min-w-0 items-center gap-2.5 rounded-lg px-2 text-left text-omsk-md text-[var(--omsk-text-secondary)] hover:bg-[var(--omsk-sidebar-item-hover)] hover:text-[var(--omsk-text)]";
+		"omsk-pressable group/nav flex w-full min-w-0 items-center gap-2.5 rounded-lg px-2 text-left text-omsk-md text-[var(--omsk-text-secondary)] hover:bg-[var(--omsk-sidebar-item-hover)] hover:text-[var(--omsk-text)] h-[var(--omsk-density-row-height)]";
 	const renderNavigationItem = (item: NavigationItem) => {
 		const Icon = item.icon;
 		const selected = item.page !== undefined && item.page === workspacePage;
@@ -1447,6 +1453,7 @@ export function Sidebar() {
 		<>
 			<aside
 				className="omsk-session-sidebar relative flex h-full shrink-0 flex-col border-r border-[var(--omsk-border-muted)] bg-[var(--omsk-sidebar-bg)]"
+				data-density-preset={densityPreset}
 				style={{ width: visibleSidebarWidth }}
 			>
 				<div aria-hidden className="omsk-window-caption drag-region" />
@@ -1497,19 +1504,19 @@ export function Sidebar() {
 						</button>
 						<button
 							type="button"
-							onClick={() => useUiStore.getState().openShark()}
-							aria-current={workspacePage === "sharkOpen" ? "page" : undefined}
-							title="Open Shark Command Center"
+							onClick={() => useUiStore.getState().openBuddy()}
+							aria-current={workspacePage === "buddyOpen" ? "page" : undefined}
+							title="Open Buddy Command Center"
 							className={cx(
 								"omsk-pressable flex h-7 min-w-0 items-center justify-between gap-1.5 rounded-lg border px-2 text-left text-omsk-xs font-medium transition-colors",
-								workspacePage === "sharkOpen"
+								workspacePage === "buddyOpen"
 									? "border-[var(--omsk-accent)]/50 bg-[var(--omsk-accent-dim)]/30 text-[var(--omsk-text)]"
 									: "border-[var(--omsk-border-muted)] bg-transparent text-[var(--omsk-text-secondary)] hover:bg-[var(--omsk-sidebar-item-hover)] hover:text-[var(--omsk-text)]",
 							)}
 						>
 							<span className="flex min-w-0 items-center gap-1.5">
 								<Radar aria-hidden="true" size={13} className="shrink-0 text-[var(--omsk-accent)]" />
-								<span className="truncate">Shark</span>
+								<span className="truncate">Buddy</span>
 							</span>
 							{sharkFsmState && (
 								<span className="shrink-0 truncate rounded bg-[var(--omsk-accent-dim)]/20 px-1 py-0.5 font-mono text-omsk-xxs text-[var(--omsk-muted)]">

@@ -86,7 +86,7 @@ export const ZH_SETTINGS: Record<string, { label: string; description?: string }
 	},
 	"update.channel": {
 		label: "Core 更新通道",
-		description: "OhMyShark update 与 Core 启动更新检查使用的通道。桌面应用更新在“更新”页面管理。",
+		description: "Buddy Shark update 与 Core 启动更新检查使用的通道。桌面应用更新在“更新”页面管理。",
 	},
 	"edit.autoRepair.enabled": {
 		label: "自动修复解析错误",
@@ -388,7 +388,7 @@ export const ZH_SETTINGS: Record<string, { label: string; description?: string }
 		description: "正常交互式启动时显示完整的动画设置画面，而不重新运行设置。静默启动仍会抑制它。",
 	},
 	"startup.setupWizard": { label: "设置向导", description: "每个设置版本展示一次新增的入门引导步骤" },
-	"startup.checkUpdate": { label: "检查更新", description: "启动时检查 OhMyShark 更新" },
+	"startup.checkUpdate": { label: "检查更新", description: "启动时检查 Buddy Shark 更新" },
 	"marketplace.autoUpdate": { label: "插件市场自动更新", description: "启动时检查插件更新" },
 	"startup.changelogMode": { label: "启动更新日志", description: "选择更新说明以摘要、完整详情开始，或保持隐藏" },
 	"magicKeywords.enabled": {
@@ -479,7 +479,7 @@ export const ZH_SETTINGS: Record<string, { label: string; description?: string }
 	"chat.systemPrompt": {
 		label: "聊天系统提示词",
 		description:
-			"未单独设置的聊天（OhMyShark --chat、GUI 聊天标签页）默认使用的系统提示词，替换内置的聊天提示词。留空则使用内置提示词",
+			"未单独设置的聊天（Buddy Shark --chat、GUI 聊天标签页）默认使用的系统提示词，替换内置的聊天提示词。留空则使用内置提示词",
 	},
 	"chat.history": {
 		label: "聊天历史",
@@ -941,7 +941,7 @@ export const ZH_SETTINGS: Record<string, { label: string; description?: string }
 	},
 	"dev.autoqaPush.endpoint": {
 		label: "自动 QA 推送端点",
-		description: "接收自动 QA JSON 报告的完整 URL（默认 https://qa.ohmyshark.dev/v1/grievances）",
+		description: "接收自动 QA JSON 报告的完整 URL（默认 https://qa.buddyshark.dev/v1/grievances）",
 	},
 
 	// ── tasks ───────────────────────────────────────────────────────────────
@@ -1081,7 +1081,7 @@ export const ZH_SETTINGS: Record<string, { label: string; description?: string }
 	"tts.localVoice": { label: "本地 TTS 音色", description: "本地 TTS 后端使用的 Kokoro 音色（美式/英式，女声/男声）" },
 	"tts.localSpeed": {
 		label: "本地 TTS 语速",
-		description: "本地 TTS 后端（tts 工具、OhMyShark say）的语速。1 = 正常；限制在 0.5–2.5",
+		description: "本地 TTS 后端（tts 工具、Buddy Shark say）的语速。1 = 正常；限制在 0.5–2.5",
 	},
 	"speech.enabled": { label: "语音朗读", description: "助手输出在流式到达时通过扬声器朗读出来" },
 	"speech.mode": {
@@ -1336,7 +1336,7 @@ export const ZH_SETTINGS: Record<string, { label: string; description?: string }
 	},
 	"hindsight.retainContext": {
 		label: "Hindsight 留存上下文标签",
-		description: "留存文档附带的上下文标签（默认 OhMyShark）",
+		description: "留存文档附带的上下文标签（默认 Buddy Shark）",
 	},
 	"hindsight.recallBudget": { label: "Hindsight 召回预算", description: "召回深度档位：low、mid 或 high（默认 mid）" },
 	"hindsight.recallMaxTokens": {
@@ -1521,16 +1521,16 @@ export const ZH_SETTINGS: Record<string, { label: string; description?: string }
 	},
 	"lsp.shared": {
 		label: "共享语言服务器",
-		description: "通过守护进程代理，让同一项目的 OhMyShark 实例共享语言服务器；不可用时回退到私有服务器",
+		description: "通过守护进程代理，让同一项目的 Buddy Shark 实例共享语言服务器；不可用时回退到私有服务器",
 	},
 	"browser.relay": {
 		label: "浏览器中继",
 		description:
-			"通过 OhMyShark 浏览器中继控制自己的 Chrome 标签页。只需安装一次扩展（`omsk browser-relay install`）；浏览器工具需要时会自动启动中继服务器。它优先于浏览器 CDP URL；可设置 PI_BROWSER_RELAY=0 或 PI_BROWSER_RELAY=1 覆盖。",
+			"通过 Buddy Shark 浏览器中继控制自己的 Chrome 标签页。只需安装一次扩展（`omsk browser-relay install`）；浏览器工具需要时会自动启动中继服务器。它优先于浏览器 CDP URL；可设置 PI_BROWSER_RELAY=0 或 PI_BROWSER_RELAY=1 覆盖。",
 	},
 	"browser.relayUrl": {
 		label: "浏览器中继 URL",
-		description: "OhMyShark 浏览器中继端点（默认 http://127.0.0.1:9224）",
+		description: "Buddy Shark 浏览器中继端点（默认 http://127.0.0.1:9224）",
 	},
 	"providers.webSearchTimeoutSeconds": {
 		label: "网络搜索超时",
@@ -1618,7 +1618,7 @@ export const ZH_SETTINGS: Record<string, { label: string; description?: string }
 	},
 	"stream.serverUrl": {
 		label: "直播服务器",
-		description: "OhMyShark stream 使用的直播服务器地址。",
+		description: "Buddy Shark stream 使用的直播服务器地址。",
 	},
 	"task.agentServiceTierOverrides": {
 		label: "子任务服务层级覆盖",
@@ -1758,7 +1758,7 @@ export const ZH_SETTINGS: Record<string, { label: string; description?: string }
 	},
 	"worktree.onExit": {
 		label: "退出时处理 Worktree",
-		description: "退出时如何处理 OhMyShark 启动以来（启动时或通过 /wt）创建的 worktree。",
+		description: "退出时如何处理 Buddy Shark 启动以来（启动时或通过 /wt）创建的 worktree。",
 	},
 	"task.speculativeLaunch": {
 		label: "投机式任务启动",
@@ -1793,7 +1793,7 @@ export const ZH_SETTINGS: Record<string, { label: string; description?: string }
 	"browser.tern": {
 		label: "Tern 浏览器",
 		description:
-			"在 Tern 面板中把浏览器标签以画中画覆盖在 OhMyShark 面板上（原生 WebView），而非无头 Chromium；无可用 Tern 窗口时回退 Chromium。显式 app 选项、relay 与浏览器 CDP URL 优先；app.tern:false 可单独退出。可用 PI_BROWSER_TERN=0 或 =1 覆盖。",
+			"在 Tern 面板中把浏览器标签以画中画覆盖在 Buddy Shark 面板上（原生 WebView），而非无头 Chromium；无可用 Tern 窗口时回退 Chromium。显式 app 选项、relay 与浏览器 CDP URL 优先；app.tern:false 可单独退出。可用 PI_BROWSER_TERN=0 或 =1 覆盖。",
 	},
 	"ida.enabled": {
 		label: "IDA Pro",
@@ -1810,7 +1810,7 @@ export const ZH_SETTINGS: Record<string, { label: string; description?: string }
 	"ida.maxOpen": {
 		label: "IDA 同时打开上限",
 		description:
-			"每个项目最多同时打开的 IDA 数据库数（OhMyShark ps 中的 omsk.ida.* 守护进程）；再打开时保存并关闭最久未用的空闲库。",
+			"每个项目最多同时打开的 IDA 数据库数（Buddy Shark ps 中的 omsk.ida.* 守护进程）；再打开时保存并关闭最久未用的空闲库。",
 	},
 	"ida.idleCloseSec": {
 		label: "IDA 空闲关闭超时",
@@ -1823,7 +1823,7 @@ export const ZH_SETTINGS: Record<string, { label: string; description?: string }
 	// advanced（无 ui 元数据，归入 Advanced 选项卡）
 	"auth.accountPolicies": {
 		label: "账号策略",
-		description: "按账号的认证路由与配额策略（JSON 数组），通常由 OhMyShark auth-gateway / usage 工作流写入。",
+		description: "按账号的认证路由与配额策略（JSON 数组），通常由 Buddy Shark auth-gateway / usage 工作流写入。",
 	},
 	modelPresets: {
 		label: "模型预设",
@@ -1964,11 +1964,11 @@ export const ZH_SETTINGS: Record<string, { label: string; description?: string }
 	"browser.webkitPath": {
 		label: "浏览器 WebKit 路径",
 		description:
-			"OhMyShark 的 WebKit 引擎：它的宿主可执行文件，或包含它（名为 ABHost，Windows 上为 ABHost.exe）的 ABKit 引擎目录。未设置时运行已安装的引擎 ~/.o2/lib/abkit/ABHost（Windows 上为 ABHost.exe）。支持 ~。PI_BROWSER_WEBKIT_PATH 可覆盖它。",
+			"Buddy Shark 的 WebKit 引擎：它的宿主可执行文件，或包含它（名为 ABHost，Windows 上为 ABHost.exe）的 ABKit 引擎目录。未设置时运行已安装的引擎 ~/.o2/lib/abkit/ABHost（Windows 上为 ABHost.exe）。支持 ~。PI_BROWSER_WEBKIT_PATH 可覆盖它。",
 	},
 	"mcp.builtinTransforms": {
 		label: "MCP 内置替换",
-		description: "跳过已被 OhMyShark 自带工具取代的 MCP 服务器（例如 eval 运行 JavaScript 时的 Codex node_repl）",
+		description: "跳过已被 Buddy Shark 自带工具取代的 MCP 服务器（例如 eval 运行 JavaScript 时的 Codex node_repl）",
 	},
 	"mcp.evalNamespaces": {
 		label: "MCP eval 命名空间",
@@ -1989,7 +1989,7 @@ export const ZH_SETTINGS: Record<string, { label: string; description?: string }
 	},
 	"task.crossInstance": {
 		label: "跨实例代理消息",
-		description: "允许同一文件夹中的其他 OhMyShark 实例读取代理输出，并发送可唤醒代理的消息",
+		description: "允许同一文件夹中的其他 Buddy Shark 实例读取代理输出，并发送可唤醒代理的消息",
 	},
 	"composer.predictions": {
 		label: "输入框预测",

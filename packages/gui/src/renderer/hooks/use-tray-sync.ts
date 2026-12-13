@@ -67,7 +67,7 @@ export function useTraySync(): void {
 			status: trayStatus,
 			language: lang,
 			cwd: cwd || null,
-			projectName: cwd ? basename(cwd) || cwd : "OhMyShark",
+			projectName: cwd ? basename(cwd) || cwd : "Buddy Shark",
 			modelId: model?.id ?? null,
 			thinkingLevel: thinkingLevel ?? "off",
 			fastMode,
