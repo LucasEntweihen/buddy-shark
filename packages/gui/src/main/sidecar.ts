@@ -370,7 +370,6 @@ export class SidecarManager extends EventEmitter {
 
 		const args = ["--mode", "rpc-ui"];
 		if (this.#resumeSessionPath) args.push("--session", this.#resumeSessionPath);
-		else if (this.#freshLaunchPending) args.push("--no-auto-resume");
 		if (this.#bootModelFallback) args.push("--model", DEFAULT_ROLE_MODEL_SELECTOR);
 		if (this.#options.kind === "chat") args.push("--chat");
 		const runPolicy = this.#options.runPolicy;

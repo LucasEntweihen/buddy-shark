@@ -53,10 +53,10 @@ export class StatsServerManager extends EventEmitter {
 	}
 
 	#spawn(): void {
-		// The bundled omsk registers this flag as --no-open (kebab-case, per
-		// `omsk stats --help`), not the camelCase --noOpen the oclif property
-		// name suggests — the latter is rejected as an unknown option.
-		const args = ["stats", "--host", "127.0.0.1", "--port", String(DEFAULT_PORT), "--no-open"];
+		// omsk stats flags (per `omsk stats --help`): --port, --host, --json, --summary.
+		// --no-open is not supported by the bundled omsk binary and is not needed
+		// since the server binds a private localhost ephemeral port.
+		const args = ["stats", "--host", "127.0.0.1", "--port", String(DEFAULT_PORT)];
 		const isWinTs = process.platform === "win32" && this.#binaryPath.toLowerCase().endsWith(".ts");
 		const command = isWinTs ? resolveBunExe() : this.#binaryPath;
 		const spawnArgs = isWinTs ? [this.#binaryPath, ...args] : args;

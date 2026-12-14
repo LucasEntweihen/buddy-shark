@@ -13,6 +13,7 @@
 
 import { z } from "zod";
 import type { ReactNode } from "react";
+import type { RpcCommand } from "../../shared/rpc-types";
 
 // ---------------------------------------------------------------------------
 // Tipos internos da biblioteca (adapter para a API do @openuidev/react-lang)
@@ -43,7 +44,7 @@ interface MetricProps {
 	detail?: string;
 }
 
-export const MetricView = ({ props }: { props: Record<string, unknown> }) => {
+export const MetricView = (props: Record<string, unknown>) => {
 	const { label, value, detail } = props as unknown as MetricProps;
 	return (
 		<div
@@ -69,7 +70,7 @@ interface TextBlockProps {
 	text?: string;
 }
 
-export const TextBlockView = ({ props }: { props: Record<string, unknown> }) => {
+export const TextBlockView = (props: Record<string, unknown>) => {
 	const { text } = props as unknown as TextBlockProps;
 	return <div style={{ whiteSpace: "pre-wrap", color: "var(--omsk-text, #111827)" }}>{text}</div>;
 };
@@ -80,7 +81,7 @@ interface CalloutProps {
 	kind?: "info" | "warning" | "error";
 }
 
-export const CalloutView = ({ props }: { props: Record<string, unknown> }) => {
+export const CalloutView = (props: Record<string, unknown>) => {
 	const { title, body, kind } = props as unknown as CalloutProps;
 	const color = kind === "warning" ? "#f59e0b" : kind === "error" ? "#ef4444" : "#3b82f6";
 	return (
@@ -104,7 +105,7 @@ interface CardProps {
 	children?: ReactNode;
 }
 
-export const CardView = ({ props }: { props: Record<string, unknown> }) => {
+export const CardView = (props: Record<string, unknown>) => {
 	const { title, children } = props as unknown as CardProps;
 	return (
 		<div
@@ -126,7 +127,7 @@ interface StackProps {
 	gap?: string;
 }
 
-export const StackView = ({ props }: { props: Record<string, unknown> }) => {
+export const StackView = (props: Record<string, unknown>) => {
 	const { children, gap } = props as unknown as StackProps;
 	return (
 		<div
@@ -147,7 +148,7 @@ interface TableProps {
 	rows?: Record<string, unknown>[];
 }
 
-export const TableView = ({ props }: { props: Record<string, unknown> }) => {
+export const TableView = (props: Record<string, unknown>) => {
 	const { columns, rows } = props as unknown as TableProps;
 	if (!columns || !rows) return <div>Tabela sem dados</div>;
 	return (
@@ -187,19 +188,7 @@ interface ApprovalFormProps {
 	actionId?: string;
 }
 
-type OmskRpc = {
-	command?: (cmd: unknown) => Promise<unknown>;
-};
-
-declare global {
-	interface Window {
-		omsk?: {
-			rpc?: OmskRpc;
-		};
-	}
-}
-
-export const ApprovalFormView = ({ props }: { props: Record<string, unknown> }) => {
+export const ApprovalFormView = (props: Record<string, unknown>) => {
 	const { title, description, actionId } = props as unknown as ApprovalFormProps;
 	return (
 		<div
@@ -218,7 +207,7 @@ export const ApprovalFormView = ({ props }: { props: Record<string, unknown> }) 
 					onClick={() => {
 						const rpc = window.omsk?.rpc;
 						if (rpc?.command) {
-							void rpc.command({ type: "generative_action_approve", actionId });
+							void rpc.command({ type: "generative_action_approve", actionId } as unknown as RpcCommand);
 						} else {
 							console.warn("RPC não disponível");
 						}
@@ -231,7 +220,7 @@ export const ApprovalFormView = ({ props }: { props: Record<string, unknown> }) 
 					onClick={() => {
 						const rpc = window.omsk?.rpc;
 						if (rpc?.command) {
-							void rpc.command({ type: "generative_action_deny", actionId });
+							void rpc.command({ type: "generative_action_deny", actionId } as unknown as RpcCommand);
 						} else {
 							console.warn("RPC não disponível");
 						}
@@ -251,7 +240,7 @@ interface SourceCitationProps {
 	line?: number;
 }
 
-export const SourceCitationView = ({ props }: { props: Record<string, unknown> }) => {
+export const SourceCitationView = (props: Record<string, unknown>) => {
 	const { source, path, line } = props as unknown as SourceCitationProps;
 	return (
 		<div
