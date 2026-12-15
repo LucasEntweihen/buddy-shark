@@ -591,7 +591,7 @@ export const MessageBubble = memo(function MessageBubble({
 							{(userMentions.files.length > 0 || userImages.length > 0) && (
 								<div className="mb-1.5 flex flex-wrap items-start gap-2" data-message-attachments>
 									{userMentions.files.map(path => (
-										<FileAttachmentCard key={path} path={path} />
+										<FileAttachmentCard key={path} path={path} name={path.split(/[\\/]/).pop() ?? path} />
 									))}
 									{userImages.map((image, index) => (
 										<InlineImage key={index} image={image} />
