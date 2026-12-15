@@ -22,6 +22,7 @@ export interface VoiceConversation {
 	phase: VoicePhase;
 	level: number;
 	partial: string;
+	paused: boolean;
 	toggleListening(): void;
 	stopListening(): void;
 	speak(text: string): void;
