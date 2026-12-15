@@ -1184,6 +1184,13 @@ export function InputArea() {
 							</div>
 						)}
 
+						{isStreaming && (
+							<div className="mb-2 flex items-center gap-2 rounded border border-[var(--omsk-border-info)] bg-[var(--omsk-info-dim)] px-2 py-1.5 text-[var(--omsk-info)] text-omsk-xs">
+								<Loader2 size={14} className="animate-spin" />
+								<span className="flex-1 truncate">{t("input.generative.streaming")}</span>
+							</div>
+						)}
+
 						{prediction && (
 							<div className="omsk-composer-prediction-hint px-3.5 pb-1 text-omsk-sm text-[var(--omsk-dim)]">
 								{t("input.prediction.hint")}

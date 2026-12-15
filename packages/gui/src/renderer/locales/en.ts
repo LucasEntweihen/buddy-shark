@@ -367,6 +367,7 @@ export const en: Record<string, string> = {
 	"input.compactNotRun": "Didn't compact",
 	"input.send": "Send (Enter)",
 	"input.sendStreaming": "Steer now (Enter) · Follow up after this turn ({chord})",
+	"input.generative.streaming": "Gerando interface…",
 	"input.sendFollowUp": "Send as follow-up",
 	"input.followUpHint": "Follow-up",
 	"input.abort": "Abort",
