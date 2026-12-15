@@ -1262,10 +1262,10 @@ export function InputArea() {
 									/>
 								)}
 
-								{(sttEnabled || dictating) && (
+								{(sttEnabled || dictating || voice.error !== null) && (
 									<button
 										type="button"
-										onClick={dictation.toggle}
+										onClick={voice.toggleListening}
 										disabled={
 											dictationPhase === "transcribing" || (!dictating && (collabReadOnly || !routeReady))
 										}
