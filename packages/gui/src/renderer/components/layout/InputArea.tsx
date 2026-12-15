@@ -1,4 +1,5 @@
 import {
+		AlertCircle,
 		ArrowUp,
 		Box,
 		Check,
@@ -9,6 +10,7 @@ import {
 		Loader2,
 		Mic,
 		Paperclip,
+		Play,
 		Plus,
 		SlidersHorizontal,
 		Square,
@@ -1092,6 +1094,73 @@ export function InputArea() {
 
 						{dictation.view && (
 							<DictationStrip view={dictation.view} onDone={dictation.stop} onCancel={dictation.cancel} />
+						)}
+
+						{voice.phase !== "idle" && voice.error === null && (
+							<div
+								role="status"
+								aria-label={t("voice.voiceConversation.region", { phase: voice.phase })}
+								className="omsk-fade-in flex items-center gap-2 rounded-lg border bg-[var(--omsk-bg-elevated)] px-2 py-1.5 text-omsk-xs font-medium"
+							>
+								<span
+									className={cx(
+										"flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
+										voice.phase === "listening"
+											? "bg-[var(--omsk-info-dim)] text-[var(--omsk-info)] animate-pulse"
+											: voice.phase === "speaking"
+												? "bg-[var(--omsk-success-dim)] text-[var(--omsk-success)]"
+												: voice.phase === "processing"
+													? "bg-[var(--omsk-warning-dim)] text-[var(--omsk-warning)] animate-pulse"
+													: "bg-[var(--omsk-bg-secondary)] text-[var(--omsk-dim)]",
+									)}
+								>
+									{voice.phase === "listening" ? (
+										<Mic size={14} className="animate-pulse" />
+									) : voice.phase === "speaking" ? (
+										<Play size={14} />
+									) : voice.phase === "processing" ? (
+										<Loader2 size={14} className="animate-spin" />
+									) : (
+										<Mic size={14} />
+									)}
+								</span>
+								<span className="truncate text-[var(--omsk-text)]">
+									{voice.phase === "listening"
+										? t("voice.voiceConversation.listening")
+										: voice.phase === "speaking"
+											? t("voice.voiceConversation.speaking")
+											: voice.phase === "processing"
+												? t("voice.voiceConversation.processing")
+												: t("voice.voiceConversation.idle")}
+								</span>
+								{voice.partial && voice.phase === "listening" && (
+									<span className="flex-1 truncate text-[0.75em] font-mono text-[var(--omsk-dim)]">
+										{voice.partial}
+									</span>
+								)}
+								<button
+									type="button"
+									aria-label={t("voice.mic.stop")}
+									onClick={() => voice.stopListening()}
+									className="flex size-5 shrink-0 items-center justify-center rounded-full border border-[var(--omsk-border-muted)] bg-[var(--omsk-bg-elevated)] text-[var(--omsk-muted)] hover:bg-[var(--omsk-error-dim)] hover:text-[var(--omsk-error)] p-0"
+								>
+									<X size={10} />
+								</button>
+							</div>
+						)}
+
+						{voice.error && (
+							<div className="mb-2 flex items-center gap-2 rounded border border-[var(--omsk-border-error)] bg-[var(--omsk-error-dim)] px-2 py-1.5 text-[var(--omsk-error)] text-omsk-xs">
+								<AlertCircle size={14} />
+								<span className="flex-1 truncate">{voice.error}</span>
+								<button
+									type="button"
+									onClick={voice.clearError}
+									className="flex size-5 shrink-0 items-center justify-center rounded-full text-[var(--omsk-error)] hover:bg-[var(--omsk-error)] hover:text-white p-0"
+								>
+									<X size={10} />
+								</button>
+							</div>
 						)}
 
 						{prediction && (
