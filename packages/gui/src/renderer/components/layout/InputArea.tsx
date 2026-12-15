@@ -1,19 +1,20 @@
 import {
-	ArrowUp,
-	Box,
-	Check,
-	ChevronDown,
-	History,
-	ListEnd,
-	Loader2,
-	Mic,
-	Paperclip,
-	Plus,
-	SlidersHorizontal,
-	Square,
-	SquarePen,
-	X,
-	Zap,
+		ArrowUp,
+		Box,
+		Check,
+		ChevronDown,
+		FileText,
+		History,
+		ListEnd,
+		Loader2,
+		Mic,
+		Paperclip,
+		Plus,
+		SlidersHorizontal,
+		Square,
+		SquarePen,
+		X,
+		Zap,
 } from "lucide-react";
 import type { ClipboardEvent, KeyboardEvent } from "react";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -56,6 +57,7 @@ import { toast } from "../../stores/toast";
 import { useUiStore } from "../../stores/ui";
 import { AttachmentStrip } from "../composer/AttachmentStrip";
 import { FileAttachmentCard } from "../common/FileAttachmentCard";
+import { MarkdownComposer } from "../composer/MarkdownComposer";
 import { ContextMenu, type ContextMenuAnchor } from "../common/ContextMenu";
 import { ZoomableImage } from "../common/ImageViewer";
 import { AdvisorBadge } from "./AdvisorBadge";
@@ -1010,60 +1012,53 @@ export function InputArea() {
 							)}
 
 							{(attachedFiles.length > 0 || textAttachments.length > 0) && (
-								<div className="mb-1 flex items-center gap-1 px-2 text-[var(--omsk-accent)]">
-									<Paperclip size={12} />
-									<span className="text-omsk-xs font-medium text-[var(--omsk-accent)] uppercase tracking-wider">
-										{`anexo ${attachedFiles.length + textAttachments.length}`}
-									</span>
+								<div className="mb-1 flex flex-wrap items-center gap-1 px-2" data-composer-attachment-badges>
+									{attachedFiles.map(file => (
+										<span
+											key={composerFileKey(file)}
+											title={file.name}
+											className="flex items-center gap-1 rounded-full border border-[var(--omsk-border-muted)] bg-[var(--omsk-bg-elevated)] px-2 py-0.5"
+										>
+											<Paperclip size={11} className="text-[var(--omsk-dim)]" />
+											<span className="text-[0.75em] font-mono text-[var(--omsk-text)] truncate">
+												{`anexo ${file.name.split(".").slice(0, -1).join(".")}.${file.name.split(".").pop() ?? file.type?.split("/").pop() ?? "arquivo"}`}
+											</span>
+											<button
+												type="button"
+												aria-label={t("input.removeFileAttachment", { name: file.name })}
+												onClick={() => removeFile(composerFileKey(file))}
+												className="flex size-4 shrink-0 items-center justify-center rounded-full border border-[var(--omsk-border-muted)] bg-[var(--omsk-bg-elevated)] text-[var(--omsk-dim)] hover:bg-[var(--omsk-error-dim)] hover:text-[var(--omsk-error)] p-0"
+											>
+												<X size={10} />
+											</button>
+										</span>
+									))}
+									{textAttachments.map(attachment => (
+										<span
+											key={attachment.id}
+											title={attachment.name}
+											className="flex items-center gap-1 rounded-full border border-[var(--omsk-border-muted)] bg-[var(--omsk-bg-elevated)] px-2 py-0.5"
+										>
+											<FileText size={11} className="text-[var(--omsk-dim)]" />
+											<span className="text-[0.75em] font-mono text-[var(--omsk-text)] truncate">
+												{`anexo ${attachment.name.split(".").slice(0, -1).join(".")}.${attachment.name.split(".").pop() ?? "txt"}`}
+											</span>
+											<button
+												type="button"
+												aria-label={t("input.removeTextAttachment", { name: attachment.name })}
+												onClick={() => removeTextAttachment(attachment.id)}
+												className="flex size-4 shrink-0 items-center justify-center rounded-full border border-[var(--omsk-border-muted)] bg-[var(--omsk-bg-elevated)] text-[var(--omsk-dim)] hover:bg-[var(--omsk-error-dim)] hover:text-[var(--omsk-error)] p-0"
+											>
+												<X size={10} />
+											</button>
+										</span>
+									))}
 								</div>
 							)}
-							<textarea
-								readOnly={collabReadOnly}
-								ref={textareaRef}
-								autoCapitalize="sentences"
-								autoCorrect="on"
-								spellCheck
+							<MarkdownComposer
+								store={useComposerStore.getState()}
 								value={text}
-								onChange={event => {
-									useInputHistoryStore.getState().resetNav();
-									const value = event.target.value;
-									// TUI parity (custom-editor.ts:1001-1007): the moment the buffer
-									// becomes exactly the queue prefix, a newline starts the list body.
-									if (value === "->" || value === "=>") {
-										setText(`${value}\n`);
-										return;
-									}
-									setText(value);
-									// Emoji inline replace (TUI parity): `:name:` fires on the closing
-									// colon, emoticons fire on a trailing space/tab/newline.
-									if (emojiAutocomplete) {
-										const caret = event.target.selectionStart ?? value.length;
-										const before = value.slice(0, caret);
-										void tryEmojiInlineReplace(before).then(hit => {
-											if (!hit) return;
-											const el = textareaRef.current;
-											if (!el) return;
-											// Stale-check: the user typed on meanwhile.
-											const currentBefore = el.value.slice(0, el.selectionStart ?? el.value.length);
-											if (currentBefore !== before) return;
-											const nextText =
-												before.slice(0, before.length - hit.replaceLen) +
-												hit.insert +
-												el.value.slice(before.length);
-											setText(nextText);
-											requestAnimationFrame(() => {
-												const target = textareaRef.current;
-												if (!target) return;
-												const nextCaret = before.length - hit.replaceLen + hit.insert.length;
-												target.setSelectionRange(nextCaret, nextCaret);
-											});
-										});
-									}
-								}}
-								onKeyDown={handleKeyDown}
-								onClick={() => setMenu(null)}
-								onPaste={handlePaste}
-								rows={2}
+								onChange={setText}
 								placeholder={
 									prediction
 										? prediction
@@ -1075,7 +1070,9 @@ export function InputArea() {
 													? t("input.placeholder.chat")
 													: t("input.placeholder.idle")
 								}
-								className="max-h-[40vh] min-h-[44px] w-full resize-none bg-transparent text-omsk-xl leading-[1.5] text-[var(--omsk-text)] outline-none placeholder:truncate placeholder:text-[var(--omsk-dim)]"
+								readOnly={collabReadOnly}
+								className="max-h-[40vh] min-h-[44px]"
+								height="auto"
 							/>
 						</div>
 
