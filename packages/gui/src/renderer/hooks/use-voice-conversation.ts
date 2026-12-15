@@ -26,6 +26,8 @@ export interface VoiceConversation {
 	stopListening(): void;
 	speak(text: string): void;
 	stopSpeaking(): void;
+	pauseSpeaking(): void;
+	resumeSpeaking(): void;
 	muted: boolean;
 	setMuted(muted: boolean): void;
 	error: string | null;
@@ -43,6 +45,7 @@ export function useVoiceConversation(options: {
 	const [level, setLevel] = useState(0);
 	const [partial, setPartial] = useState("");
 	const [muted, setMuted] = useState(false);
+const [paused, setPaused] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
 	const sessionRef = useRef<{ stop: () => void } | null>(null);
@@ -66,7 +69,24 @@ export function useVoiceConversation(options: {
 		speakPendingRef.current = "";
 	}, []);
 
-	const speak = useCallback(
+	
+	const pauseSpeaking = useCallback(() => {
+		if (audioRef.current && !paused) {
+			audioRef.current.pause();
+			setPaused(true);
+			setPhase('idle');
+		}
+	}, [paused]);
+
+	const resumeSpeaking = useCallback(() => {
+		if (audioRef.current && paused) {
+			void audioRef.current.play();
+			setPaused(false);
+			setPhase('speaking');
+		}
+	}, [paused]);
+
+const speak = useCallback(
 		(text: string) => {
 			if (!tabId || !enabled) return;
 			stopSpeaking();
@@ -171,8 +191,11 @@ export function useVoiceConversation(options: {
 		phase,
 		level,
 		partial,
+		paused,
 		toggleListening,
 		stopListening,
+		pauseSpeaking,
+		resumeSpeaking,
 		speak,
 		stopSpeaking,
 		muted,
