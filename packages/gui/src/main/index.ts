@@ -388,6 +388,9 @@ app.whenReady().then(() => {
 	statsClient = new StatsClient();
 	// Built-in stats dashboard: spawned from the SAME bundled binary. No
 	// external `omsk stats` process is required (closed loop).
+	// NOTE: do NOT auto-start here — `omsk stats` opens the system browser
+	// on launch (it has no --no-open flag). Start lazily via statsRestart
+	// when the user actually opens the stats dashboard from the menu.
 	if (bundledOmp) {
 		statsServer = new StatsServerManager(bundledOmp);
 		statsServer.on("ready", (port: number) => {
@@ -396,7 +399,7 @@ app.whenReady().then(() => {
 		statsServer.on("exit", () => {
 			statsClient.port = 0;
 		});
-		statsServer.start();
+		// statsServer.start() is intentionally deferred to statsRestart().
 	}
 	logWatcher = new LogWatcher();
 	memoryWatcher = new MemoryWatcher();
