@@ -69,6 +69,7 @@ import { CurrentWorkspaceControl } from "./CurrentWorkspaceControl";
 import { DictationStrip } from "./DictationStrip";
 import { HistorySearchOverlay } from "./HistorySearchOverlay";
 import { fileToImage, listMentionFiles, mentionFileCache } from "./input-area-utils";
+import { slashCommandGlowStyle } from "../../lib/slash-colors";
 import { OmskModesBar } from "./OmskModesBar";
 import { ThinkingControl } from "./ThinkingControl";
 import { type CompletionItem, type CompletionMenu, useCompletionMenu } from "./use-completion-menu";
@@ -922,9 +923,19 @@ export function InputArea() {
 											index === menu.index ? "bg-[var(--omsk-selected-bg)]" : "",
 										)}
 									>
-										<span className="font-mono text-omsk-lg font-medium text-[var(--omsk-accent)]">
-											{item.label}
-										</span>
+										{menu.source === "command" && (
+											<span
+												className="font-mono text-omsk-lg font-medium"
+												style={slashCommandGlowStyle(item.label).style}
+											>
+												{item.label}
+											</span>
+										)}
+										{menu.source !== "command" && (
+											<span className="font-mono text-omsk-lg font-medium text-[var(--omsk-accent)]">
+												{item.label}
+											</span>
+										)}
 										{item.description && (
 											<span className="truncate text-omsk-md text-[var(--omsk-muted)]">
 												{item.description}
