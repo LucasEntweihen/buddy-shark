@@ -3619,6 +3619,8 @@ export const en: Record<string, string> = {
 	"voice.mic.stop": "Finish dictation",
 	"voice.mic.cancelStart": "Cancel dictation",
 	"voice.mic.failed": "Dictation failed",
+	"voice.mic.pause": "Pause speech",
+	"voice.mic.resume": "Resume speech",
 	"voice.dictation.region": "Dictation",
 	"voice.dictation.opening": "Waiting for the microphone…",
 	"voice.dictation.preparing": "Loading the speech model…",

@@ -1138,6 +1138,26 @@ export function InputArea() {
 										{voice.partial}
 									</span>
 								)}
+								{voice.phase === "speaking" && !voice.paused && (
+									<button
+										type="button"
+										aria-label={t("voice.mic.pause")}
+										onClick={() => voice.pauseSpeaking()}
+										className="flex size-5 shrink-0 items-center justify-center rounded-full border border-[var(--omsk-border-muted)] bg-[var(--omsk-bg-elevated)] text-[var(--omsk-muted)] hover:bg-[var(--omsk-selected-bg)] p-0"
+									>
+										<Square size={10} fill="currentColor" />
+									</button>
+								)}
+								{voice.paused && (
+									<button
+										type="button"
+										aria-label={t("voice.mic.resume")}
+										onClick={() => voice.resumeSpeaking()}
+										className="flex size-5 shrink-0 items-center justify-center rounded-full border border-[var(--omsk-border-muted)] bg-[var(--omsk-bg-elevated)] text-[var(--omsk-muted)] hover:bg-[var(--omsk-selected-bg)] p-0"
+									>
+										<Play size={10} fill="currentColor" />
+									</button>
+								)}
 								<button
 									type="button"
 									aria-label={t("voice.mic.stop")}
@@ -1148,6 +1168,7 @@ export function InputArea() {
 								</button>
 							</div>
 						)}
+@@:done
 
 						{voice.error && (
 							<div className="mb-2 flex items-center gap-2 rounded border border-[var(--omsk-border-error)] bg-[var(--omsk-error-dim)] px-2 py-1.5 text-[var(--omsk-error)] text-omsk-xs">
