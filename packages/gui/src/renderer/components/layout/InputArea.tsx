@@ -75,6 +75,7 @@ import { type CompletionItem, type CompletionMenu, useCompletionMenu } from "./u
 import { useComposerFiles } from "./use-composer-files";
 import { useComposerSubmit } from "./use-composer-submit";
 import { useDictation } from "./use-dictation";
+import { useVoiceConversation } from "../../hooks/use-voice-conversation";
 
 const MENTION_FS_DEBOUNCE_MS = 150;
 
@@ -613,6 +614,8 @@ export function InputArea() {
 	const dictation = useDictation({ rpc, tabId: runtimeTabId, textareaRef, send: draft => send(draft) });
 	const dictating = dictation.view !== null;
 	const dictationPhase = dictation.view?.phase;
+
+	const voice = useVoiceConversation({ rpc, tabId: runtimeTabId });
 
 	/**
 	 * Fullscreen editor dialog (TUI app.editor.external parity, GUI-native form).
