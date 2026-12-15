@@ -161,6 +161,9 @@ const GenerativeWorkspace = lazy(() =>
 const SharkCommandCenter = lazy(() =>
 	import("./components/shark/SharkCommandCenter").then(m => ({ default: m.SharkCommandCenter })),
 );
+const SharkTeiaTabView = lazy(() =>
+	import("./components/shark/SharkTeiaTab").then(m => ({ default: m.SharkTeiaTab })),
+);
 
 function FocusedSessionEffects() {
 	useTraySync();
@@ -242,6 +245,13 @@ export function App() {
 	const buddyOpen = useUiStore(s => s.buddyOpen);
 	const buddyTab = useUiStore(s => s.buddyTab);
 	const closeBuddy = useUiStore(s => s.closeBuddy);
+	const teiaOpen = useUiStore(s => s.teiaOpen);
+	const closeTeia = useUiStore(s => s.closeTeia);
+	const teiaNodes = useSharkStore(s => s.teiaNodes);
+	const teiaEdges = useSharkStore(s => s.teiaEdges);
+	const teiaLoading = useSharkStore(s => s.loading);
+	const searchTeia = useSharkStore(s => s.searchTeia);
+	const recordTeiaDecision = useSharkStore(s => s.recordTeiaDecision);
 	const agentHubOpen = useUiStore(s => s.agentHubOpen);
 	const agentHubTab = useUiStore(s => s.agentHubTab);
 	const closeAgentHub = useUiStore(s => s.closeAgentHub);
@@ -965,6 +975,15 @@ export function App() {
 				sessionInfoOpen: <SessionInfoDialog />,
 				sessionTreeOpen: <SessionTreeDialog />,
 				buddyOpen: <SharkCommandCenter open={buddyOpen} onClose={closeBuddy} initialTab={buddyTab} />,
+				teiaOpen: (
+					<SharkTeiaTabView
+						nodes={teiaNodes}
+						edges={teiaEdges}
+						loading={teiaLoading}
+						onSearch={searchTeia}
+						onRecordDecision={recordTeiaDecision}
+					/>
+				),
 				generativeWorkspaceOpen: <GenerativeWorkspace onClose={closeGenerativeWorkspace} />,
 				statsDashboardOpen: <StatsDashboard open={statsDashboardOpen} onClose={closeStatsDashboard} />,
 				tasks: <TasksWindow />,
