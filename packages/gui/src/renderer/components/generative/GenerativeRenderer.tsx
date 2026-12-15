@@ -15,6 +15,7 @@ import { useMemo, useState } from "react";
 import { AlertCircle, CheckCircle, Loader2, Play, Square } from "lucide-react";
 import type { GenerativeSurface, GenerativeComponent } from "../../../shared/buddy-contracts";
 import { cx } from "../../lib/format";
+import DOMPurify from "dompurify";
 
 /** Tipos de componente permitidos (allowlist estático). */
 const GENERATIVE_ALLOWLIST: Record<string, true> = {
@@ -128,7 +129,12 @@ const STATE_BANNERS: Record<SurfaceState, React.FC<{ surface: GenerativeSurface 
 /* ------------------------------------------------------------------ */
 
 function TextBlock({ component }: { component: GenerativeComponent }) {
-	const content = (component as any)?.content ?? "";
+	const raw = (component as any)?.content ?? "";
+	// Sanitize XSS: dompurify remove scripts, eventos inline e iframes.
+	const content = DOMPurify.sanitize(String(raw), {
+		FORBID_TAGS: ["script", "iframe", "object", "embed", "form", "input", "button", "link", "style"],
+		FORBID_ATTR: ["onclick", "onerror", "onload", "onmouseover", "src", "href", "action", "formaction"],
+	});
 	return (
 		<div className="rounded-lg border border-[var(--omsk-border-muted)] bg-[var(--omsk-bg-elevated)] p-4 text-[var(--omsk-text)] leading-relaxed">
 			{content}
