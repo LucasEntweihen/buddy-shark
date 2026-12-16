@@ -1,19 +1,22 @@
 import {
-	ArrowUp,
-	Box,
-	Check,
-	ChevronDown,
-	History,
-	ListEnd,
-	Loader2,
-	Mic,
-	Paperclip,
-	Plus,
-	SlidersHorizontal,
-	Square,
-	SquarePen,
-	X,
-	Zap,
+		AlertCircle,
+		ArrowUp,
+		Box,
+		Check,
+		ChevronDown,
+		FileText,
+		History,
+		ListEnd,
+		Loader2,
+		Mic,
+		Paperclip,
+		Play,
+		Plus,
+		SlidersHorizontal,
+		Square,
+		SquarePen,
+		X,
+		Zap,
 } from "lucide-react";
 import type { ClipboardEvent, KeyboardEvent } from "react";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -54,8 +57,10 @@ import { useSettingsStore } from "../../stores/settings";
 import { useActiveTabKind, useTabsStore } from "../../stores/tabs";
 import { toast } from "../../stores/toast";
 import { useUiStore } from "../../stores/ui";
-import { ContextMenu, type ContextMenuAnchor } from "../common/ContextMenu";
+import { AttachmentStrip } from "../composer/AttachmentStrip";
 import { FileAttachmentCard } from "../common/FileAttachmentCard";
+import { MarkdownComposer } from "../composer/MarkdownComposer";
+import { ContextMenu, type ContextMenuAnchor } from "../common/ContextMenu";
 import { ZoomableImage } from "../common/ImageViewer";
 import { AdvisorBadge } from "./AdvisorBadge";
 import { ApprovalControl } from "./ApprovalControl";
@@ -66,12 +71,14 @@ import { CurrentWorkspaceControl } from "./CurrentWorkspaceControl";
 import { DictationStrip } from "./DictationStrip";
 import { HistorySearchOverlay } from "./HistorySearchOverlay";
 import { fileToImage, listMentionFiles, mentionFileCache } from "./input-area-utils";
+import { slashCommandGlowStyle } from "../../lib/slash-colors";
 import { OmskModesBar } from "./OmskModesBar";
 import { ThinkingControl } from "./ThinkingControl";
 import { type CompletionItem, type CompletionMenu, useCompletionMenu } from "./use-completion-menu";
 import { useComposerFiles } from "./use-composer-files";
 import { useComposerSubmit } from "./use-composer-submit";
 import { useDictation } from "./use-dictation";
+import { useVoiceConversation } from "../../hooks/use-voice-conversation";
 
 const MENTION_FS_DEBOUNCE_MS = 150;
 
@@ -112,14 +119,27 @@ export function InputArea() {
 	// Draft lives in the composer store (not local state) so session-tab
 	// switches snapshot/restore it per tab. Value + updater-form setter are
 	// drop-in for the old useState pair.
+	const textAttachments = useComposerStore(s => s.textAttachments);
+	const addTextAttachment = useComposerStore(s => s.addTextAttachment);
+	const removeTextAttachment = useComposerStore(s => s.removeTextAttachment);
+	const setTextAttachmentContent = useComposerStore(s => s.setTextAttachmentContent);
+	const [textAttachmentCounter, setTextAttachmentCounter] = useState(0);
+
+	// LIMITE DE LINHAS PARA CONVERSÃO AUTOMÁTICA EM ANEXO TEXTO
+	const TEXT_ATTACHMENT_LINE_THRESHOLD = 5;
+
+	// Contador persistente para nomes únicos de texto colado
+	const [nextPasteTextId, setNextPasteTextId] = useState(1);
+
 	const text = useComposerStore(s => s.draft);
 	const setText = useComposerStore(s => s.setDraft);
 	const images = useComposerStore(s => s.images);
 	const setImages = useComposerStore(s => s.setImages);
 	const attachedFiles = useComposerStore(s => s.files);
 	const removeFile = useComposerStore(s => s.removeFile);
-	const [menu, setMenu] = useState<CompletionMenu | null>(null);
 	const menuListRef = useRef<HTMLDivElement>(null);
+	/** Completion / slash-command menu: items + replace range derived from draft. */
+	const [menu, setMenu] = useState<CompletionMenu | null>(null);
 	// The menu lists every match and scrolls; keep the keyboard selection in view.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: the selected index and the item set are what move it.
 	useEffect(() => {
@@ -598,6 +618,8 @@ export function InputArea() {
 	const dictating = dictation.view !== null;
 	const dictationPhase = dictation.view?.phase;
 
+	const voice = useVoiceConversation({ rpc, tabId: runtimeTabId });
+
 	/**
 	 * Fullscreen editor dialog (TUI app.editor.external parity, GUI-native form).
 	 * Opens with the EXPANDED draft (paste markers resolved). Reached by ⌃G and
@@ -732,9 +754,6 @@ export function InputArea() {
 			void Promise.all(files.map(fileToImage)).then(pasted => setImages(prev => [...prev, ...pasted]));
 			return;
 		}
-		// Large TEXT paste (TUI editor.ts:1996-2044 parity): sanitize, then collapse
-		// to a `[Paste #N]` marker past the marker threshold; past the (separate,
-		// line-count-only) menu threshold, offer the inline/wrapped choice first.
 		const pasted = e.clipboardData.getData("text/plain");
 		if (!pasted) return;
 		const content = pasted
@@ -743,6 +762,42 @@ export function InputArea() {
 			.replace(/\t/g, "   ")
 			.replace(/[\x00-\x08\x0B-\x1F]/g, "");
 		const lineCount = content.split("\n").length;
+
+		// TEXTO LONGO (>5 linhas) → anexo textual automático (sem interromper o fluxo)
+		if (lineCount > TEXT_ATTACHMENT_LINE_THRESHOLD) {
+			e.preventDefault();
+			const id = `texto_colado_${String(nextPasteTextId).padStart(3, "0")}.txt`;
+			setNextPasteTextId(n => n + 1);
+			addTextAttachment({
+				id,
+				name: id,
+				content,
+				lines: lineCount,
+				bytes: new TextEncoder().encode(content).length,
+			});
+			// Insere uma referência visual no lugar do conteúdo colado
+			const el = textareaRef.current;
+			const start = el?.selectionStart ?? text.length;
+			const end = el?.selectionEnd ?? start;
+			const refText = `[anexo ${id}]`;
+			setText(current => `${current.slice(0, start)}${refText}${current.slice(end)}`);
+			requestAnimationFrame(() => {
+				const target = textareaRef.current;
+				if (!target) return;
+				target.focus();
+				target.setSelectionRange(start + refText.length, start + refText.length);
+			});
+			toast({
+				variant: "info",
+				title: t("input.textAttachment.created"),
+				message: t("input.textAttachment.createdDesc", { name: id, lines: lineCount }),
+			});
+			return;
+		}
+
+		// Large TEXT paste (TUI editor.ts:1996-2044 parity): sanitize, then collapse
+		// to a `[Paste #N]` marker past the marker threshold; past the (separate,
+		// line-count-only) menu threshold, offer the inline/wrapped choice first.
 		if (shouldOfferPasteMenu(lineCount, pasteMenuThreshold)) {
 			e.preventDefault();
 			setPasteMenu({ content, lineCount });
@@ -753,7 +808,12 @@ export function InputArea() {
 		insertPasteBlob(content);
 	};
 
-	const hasDraft = text.trim().length > 0 || images.length > 0 || attachedFiles.length > 0;
+
+	const hasDraft =
+		text.trim().length > 0 ||
+		images.length > 0 ||
+		attachedFiles.length > 0 ||
+		textAttachments.length > 0;
 	/** Holding the follow-up modifier over a running turn turns the next send into a follow-up. */
 	const followUpHeld = useFollowUpModifierHeld(isStreaming && hasDraft);
 
@@ -865,9 +925,19 @@ export function InputArea() {
 											index === menu.index ? "bg-[var(--omsk-selected-bg)]" : "",
 										)}
 									>
-										<span className="font-mono text-omsk-lg font-medium text-[var(--omsk-accent)]">
-											{item.label}
-										</span>
+										{menu.source === "command" && (
+											<span
+												className="font-mono text-omsk-lg font-medium"
+												style={slashCommandGlowStyle(item.label).style}
+											>
+												{item.label}
+											</span>
+										)}
+										{menu.source !== "command" && (
+											<span className="font-mono text-omsk-lg font-medium text-[var(--omsk-accent)]">
+												{item.label}
+											</span>
+										)}
 										{item.description && (
 											<span className="truncate text-omsk-md text-[var(--omsk-muted)]">
 												{item.description}
@@ -925,88 +995,86 @@ export function InputArea() {
 									</button>
 								</div>
 							)}
-							{(images.length > 0 || attachedFiles.length > 0) && (
-								<div className="mb-3 flex flex-wrap items-start gap-2" data-composer-attachments>
-									{images.map((image, index) => (
-										<div key={index} className="group relative max-w-full shrink-0">
-											<ZoomableImage
-												src={image.preview}
-												alt={t("input.attachmentAlt", { index: index + 1 })}
-												onOpen={() =>
-													useUiStore.getState().openImagePreview(image.preview, t("chat.attachedImage"))
-												}
-												className="h-[6.25rem] w-28 max-w-full rounded-lg border border-(--omsk-border-muted) object-cover"
-											/>
-											<button
-												type="button"
-												title={t("input.removeAttachment")}
-												onClick={() =>
-													setImages(previous => previous.filter((_, itemIndex) => itemIndex !== index))
-												}
-												className="absolute top-1 right-1 grid size-5 place-items-center rounded-full border border-(--omsk-border-muted) bg-(--omsk-bg-elevated) text-(--omsk-muted) hover:text-(--omsk-text)"
-											>
-												<X size={11} />
-											</button>
-										</div>
-									))}
-									{attachedFiles.map(file => (
+							<AttachmentStrip
+								files={attachedFiles.map(file => ({
+									name: file.name,
+									path: file.path,
+									mention: file.mention,
+									size: file.size,
+									type: file.type,
+									lastModified: file.lastModified,
+									onRemove: () => removeFile(composerFileKey(file)),
+									removeDisabled: collabReadOnly,
+								}))}
+								images={images}
+								onRemoveFile={key => removeFile(key)}
+								onRemoveImage={index => setImages(previous => previous.filter((_, i) => i !== index))}
+								className="mb-3"
+							/>
+							{textAttachments.length > 0 && (
+								<div className="mb-3 flex flex-wrap items-start gap-2" data-composer-text-attachments>
+									{textAttachments.map(attachment => (
 										<FileAttachmentCard
-											key={composerFileKey(file)}
-											name={file.name}
-											path={file.path ?? splitAttachmentMentions(file.mention).paths[0] ?? file.name}
-											onRemove={() => removeFile(composerFileKey(file))}
-											removeDisabled={collabReadOnly}
+											key={attachment.id}
+											name={attachment.name}
+											size={attachment.bytes}
+											type="text/plain"
+											previewUrl={undefined}
+											loading={false}
+											onRemove={() => removeTextAttachment(attachment.id)}
 										/>
 									))}
 								</div>
 							)}
-							<textarea
-								readOnly={collabReadOnly}
-								ref={textareaRef}
-								autoCapitalize="sentences"
-								autoCorrect="on"
-								spellCheck
+
+							{(attachedFiles.length > 0 || textAttachments.length > 0) && (
+								<div className="mb-1 flex flex-wrap items-center gap-1 px-2" data-composer-attachment-badges>
+									{attachedFiles.map(file => (
+										<span
+											key={composerFileKey(file)}
+											title={file.name}
+											className="flex items-center gap-1 rounded-full border border-[var(--omsk-border-muted)] bg-[var(--omsk-bg-elevated)] px-2 py-0.5"
+										>
+											<Paperclip size={11} className="text-[var(--omsk-dim)]" />
+											<span className="text-[0.75em] font-mono text-[var(--omsk-text)] truncate">
+												{`anexo ${file.name.split(".").slice(0, -1).join(".")}.${file.name.split(".").pop() ?? file.type?.split("/").pop() ?? "arquivo"}`}
+											</span>
+											<button
+												type="button"
+												aria-label={t("input.removeFileAttachment", { name: file.name })}
+												onClick={() => removeFile(composerFileKey(file))}
+												className="flex size-4 shrink-0 items-center justify-center rounded-full border border-[var(--omsk-border-muted)] bg-[var(--omsk-bg-elevated)] text-[var(--omsk-dim)] hover:bg-[var(--omsk-error-dim)] hover:text-[var(--omsk-error)] p-0"
+											>
+												<X size={10} />
+											</button>
+										</span>
+									))}
+									{textAttachments.map(attachment => (
+										<span
+											key={attachment.id}
+											title={attachment.name}
+											className="flex items-center gap-1 rounded-full border border-[var(--omsk-border-muted)] bg-[var(--omsk-bg-elevated)] px-2 py-0.5"
+										>
+											<FileText size={11} className="text-[var(--omsk-dim)]" />
+											<span className="text-[0.75em] font-mono text-[var(--omsk-text)] truncate">
+												{`anexo ${attachment.name.split(".").slice(0, -1).join(".")}.${attachment.name.split(".").pop() ?? "txt"}`}
+											</span>
+											<button
+												type="button"
+												aria-label={t("input.removeTextAttachment", { name: attachment.name })}
+												onClick={() => removeTextAttachment(attachment.id)}
+												className="flex size-4 shrink-0 items-center justify-center rounded-full border border-[var(--omsk-border-muted)] bg-[var(--omsk-bg-elevated)] text-[var(--omsk-dim)] hover:bg-[var(--omsk-error-dim)] hover:text-[var(--omsk-error)] p-0"
+											>
+												<X size={10} />
+											</button>
+										</span>
+									))}
+								</div>
+							)}
+							<MarkdownComposer
+								store={useComposerStore.getState()}
 								value={text}
-								onChange={event => {
-									useInputHistoryStore.getState().resetNav();
-									const value = event.target.value;
-									// TUI parity (custom-editor.ts:1001-1007): the moment the buffer
-									// becomes exactly the queue prefix, a newline starts the list body.
-									if (value === "->" || value === "=>") {
-										setText(`${value}\n`);
-										return;
-									}
-									setText(value);
-									// Emoji inline replace (TUI parity): `:name:` fires on the closing
-									// colon, emoticons fire on a trailing space/tab/newline.
-									if (emojiAutocomplete) {
-										const caret = event.target.selectionStart ?? value.length;
-										const before = value.slice(0, caret);
-										void tryEmojiInlineReplace(before).then(hit => {
-											if (!hit) return;
-											const el = textareaRef.current;
-											if (!el) return;
-											// Stale-check: the user typed on meanwhile.
-											const currentBefore = el.value.slice(0, el.selectionStart ?? el.value.length);
-											if (currentBefore !== before) return;
-											const nextText =
-												before.slice(0, before.length - hit.replaceLen) +
-												hit.insert +
-												el.value.slice(before.length);
-											setText(nextText);
-											requestAnimationFrame(() => {
-												const target = textareaRef.current;
-												if (!target) return;
-												const nextCaret = before.length - hit.replaceLen + hit.insert.length;
-												target.setSelectionRange(nextCaret, nextCaret);
-											});
-										});
-									}
-								}}
-								onKeyDown={handleKeyDown}
-								onClick={() => setMenu(null)}
-								onPaste={handlePaste}
-								rows={2}
+								onChange={setText}
 								placeholder={
 									prediction
 										? prediction
@@ -1018,12 +1086,108 @@ export function InputArea() {
 													? t("input.placeholder.chat")
 													: t("input.placeholder.idle")
 								}
-								className="max-h-[40vh] min-h-[44px] w-full resize-none bg-transparent text-omsk-xl leading-[1.5] text-[var(--omsk-text)] outline-none placeholder:truncate placeholder:text-[var(--omsk-dim)]"
+								readOnly={collabReadOnly}
+								className="max-h-[40vh] min-h-[44px]"
+								height="auto"
 							/>
 						</div>
 
 						{dictation.view && (
 							<DictationStrip view={dictation.view} onDone={dictation.stop} onCancel={dictation.cancel} />
+						)}
+
+						{voice.phase !== "idle" && voice.error === null && (
+							<div
+								role="status"
+								aria-label={t("voice.voiceConversation.region", { phase: voice.phase })}
+								className="omsk-fade-in flex items-center gap-2 rounded-lg border bg-[var(--omsk-bg-elevated)] px-2 py-1.5 text-omsk-xs font-medium"
+							>
+								<span
+									className={cx(
+										"flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
+										voice.phase === "listening"
+											? "bg-[var(--omsk-info-dim)] text-[var(--omsk-info)] animate-pulse"
+											: voice.phase === "speaking"
+												? "bg-[var(--omsk-success-dim)] text-[var(--omsk-success)]"
+												: voice.phase === "processing"
+													? "bg-[var(--omsk-warning-dim)] text-[var(--omsk-warning)] animate-pulse"
+													: "bg-[var(--omsk-bg-secondary)] text-[var(--omsk-dim)]",
+									)}
+								>
+									{voice.phase === "listening" ? (
+										<Mic size={14} className="animate-pulse" />
+									) : voice.phase === "speaking" ? (
+										<Play size={14} />
+									) : voice.phase === "processing" ? (
+										<Loader2 size={14} className="animate-spin" />
+									) : (
+										<Mic size={14} />
+									)}
+								</span>
+								<span className="truncate text-[var(--omsk-text)]">
+									{voice.phase === "listening"
+										? t("voice.voiceConversation.listening")
+										: voice.phase === "speaking"
+											? t("voice.voiceConversation.speaking")
+											: voice.phase === "processing"
+												? t("voice.voiceConversation.processing")
+												: t("voice.voiceConversation.idle")}
+								</span>
+								{voice.partial && voice.phase === "listening" && (
+									<span className="flex-1 truncate text-[0.75em] font-mono text-[var(--omsk-dim)]">
+										{voice.partial}
+									</span>
+								)}
+								{voice.phase === "speaking" && !voice.paused && (
+									<button
+										type="button"
+										aria-label={t("voice.mic.pause")}
+										onClick={() => voice.pauseSpeaking()}
+										className="flex size-5 shrink-0 items-center justify-center rounded-full border border-[var(--omsk-border-muted)] bg-[var(--omsk-bg-elevated)] text-[var(--omsk-muted)] hover:bg-[var(--omsk-selected-bg)] p-0"
+									>
+										<Square size={10} fill="currentColor" />
+									</button>
+								)}
+								{voice.paused && (
+									<button
+										type="button"
+										aria-label={t("voice.mic.resume")}
+										onClick={() => voice.resumeSpeaking()}
+										className="flex size-5 shrink-0 items-center justify-center rounded-full border border-[var(--omsk-border-muted)] bg-[var(--omsk-bg-elevated)] text-[var(--omsk-muted)] hover:bg-[var(--omsk-selected-bg)] p-0"
+									>
+										<Play size={10} fill="currentColor" />
+									</button>
+								)}
+								<button
+									type="button"
+									aria-label={t("voice.mic.stop")}
+									onClick={() => voice.stopListening()}
+									className="flex size-5 shrink-0 items-center justify-center rounded-full border border-[var(--omsk-border-muted)] bg-[var(--omsk-bg-elevated)] text-[var(--omsk-muted)] hover:bg-[var(--omsk-error-dim)] hover:text-[var(--omsk-error)] p-0"
+								>
+									<X size={10} />
+								</button>
+							</div>
+						)}
+
+						{voice.error && (
+							<div className="mb-2 flex items-center gap-2 rounded border border-[var(--omsk-border-error)] bg-[var(--omsk-error-dim)] px-2 py-1.5 text-[var(--omsk-error)] text-omsk-xs">
+								<AlertCircle size={14} />
+								<span className="flex-1 truncate">{voice.error}</span>
+								<button
+									type="button"
+									onClick={voice.clearError}
+									className="flex size-5 shrink-0 items-center justify-center rounded-full text-[var(--omsk-error)] hover:bg-[var(--omsk-error)] hover:text-white p-0"
+								>
+									<X size={10} />
+								</button>
+							</div>
+						)}
+
+						{isStreaming && (
+							<div className="mb-2 flex items-center gap-2 rounded border border-[var(--omsk-border-info)] bg-[var(--omsk-info-dim)] px-2 py-1.5 text-[var(--omsk-info)] text-omsk-xs">
+								<Loader2 size={14} className="animate-spin" />
+								<span className="flex-1 truncate">{t("input.generative.streaming")}</span>
+							</div>
 						)}
 
 						{prediction && (
@@ -1125,10 +1289,10 @@ export function InputArea() {
 									/>
 								)}
 
-								{(sttEnabled || dictating) && (
+								{(sttEnabled || dictating || voice.error !== null) && (
 									<button
 										type="button"
-										onClick={dictation.toggle}
+										onClick={voice.toggleListening}
 										disabled={
 											dictationPhase === "transcribing" || (!dictating && (collabReadOnly || !routeReady))
 										}
@@ -1332,8 +1496,8 @@ function FastModeControl({ menuItem = false }: { menuItem?: boolean }) {
 	const supportsUltrafast = useModelStore(s => s.fastModeUltrafastSupported);
 	const toggleFastMode = useModelStore(s => s.toggleFastMode);
 	const setModelSpeed = useModelStore(s => s.setModelSpeed);
-	const [menu, setMenu] = useState<ContextMenuAnchor | null>(null);
 	const chatGpt = model?.api === "openai-codex-responses" || model?.provider === "openai-codex";
+	const [speedMenu, setSpeedMenu] = useState<ContextMenuAnchor | null>(null);
 	const selected: ModelSpeed = active ? (ultrafast ? "ultrafast" : "fast") : "standard";
 	const speeds: ModelSpeed[] = supportsUltrafast ? ["standard", "fast", "ultrafast"] : ["standard", "fast"];
 	const options = speeds.map(id => {
@@ -1381,14 +1545,14 @@ function FastModeControl({ menuItem = false }: { menuItem?: boolean }) {
 				role={menuItem ? "menuitem" : undefined}
 				aria-pressed={chatGpt ? undefined : enabled}
 				aria-haspopup={chatGpt ? "menu" : undefined}
-				aria-expanded={chatGpt ? menu !== null : undefined}
+				aria-expanded={chatGpt ? speedMenu !== null : undefined}
 				onClick={event => {
 					if (!chatGpt) {
 						void toggleFastMode();
 						return;
 					}
 					const rect = event.currentTarget.getBoundingClientRect();
-					setMenu(menu ? null : { x: rect.left, y: rect.top - 6 });
+					setSpeedMenu(speedMenu ? null : { x: rect.left, y: rect.top - 6 });
 				}}
 				title={
 					chatGpt
@@ -1407,8 +1571,8 @@ function FastModeControl({ menuItem = false }: { menuItem?: boolean }) {
 				</span>
 				{chatGpt && <ChevronDown aria-hidden size={11} />}
 			</button>
-			{chatGpt && menu && (
-				<ContextMenu x={menu.x} y={menu.y} placement="above" items={options} onClose={() => setMenu(null)} />
+			{chatGpt && speedMenu && (
+				<ContextMenu x={speedMenu.x} y={speedMenu.y} placement="above" items={options} onClose={() => setSpeedMenu(null)} />
 			)}
 		</>
 	);

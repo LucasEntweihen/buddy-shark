@@ -16,10 +16,21 @@ export interface ComposerImage {
 	preview: string;
 }
 
+export interface ComposerTextAttachment {
+	id: string;
+	name: string;
+	content: string;
+	lines: number;
+	bytes: number;
+}
+
 export interface ComposerFile {
 	name: string;
 	mention: string;
 	path?: string;
+	size?: number;
+	type?: string;
+	lastModified?: number;
 }
 
 export const composerFileKey = (file: ComposerFile): string => file.path ?? file.mention;
@@ -36,12 +47,16 @@ export interface ComposerStore {
 	setSubmissionUncertain: (value: boolean) => void;
 	images: ComposerImage[];
 	files: ComposerFile[];
+	textAttachments: ComposerTextAttachment[];
 	/** Replace the draft, or compute the next value from the current one
 	 * (React setState parity — InputArea's updater-form call sites unchanged). */
 	setDraft: (next: string | ((current: string) => string)) => void;
 	setImages: (next: ComposerImage[] | ((current: ComposerImage[]) => ComposerImage[])) => void;
 	addFiles: (files: ComposerFile[]) => void;
 	removeFile: (key: string) => void;
+	addTextAttachment: (attachment: ComposerTextAttachment) => void;
+	removeTextAttachment: (id: string) => void;
+	setTextAttachmentContent: (id: string, content: string) => void;
 	/**
 	 * The agent's guess at the user's next message after a finished run (omsk 19
 	 * composer predictions), most likely first; empty when there is none. Shown
@@ -64,10 +79,30 @@ export const createComposerStore = () =>
 		setSubmissionUncertain: submissionUncertain => set({ submissionUncertain }),
 		images: [],
 		files: [],
+		textAttachments: [],
 		setDraft: next => set(state => ({ draft: typeof next === "function" ? next(state.draft) : next })),
 		setImages: next => set(state => ({ images: typeof next === "function" ? next(state.images) : next })),
 		addFiles: files => set(state => ({ files: mergeComposerFiles(state.files, files) })),
 		removeFile: key => set(state => ({ files: state.files.filter(file => composerFileKey(file) !== key) })),
+		addTextAttachment: attachment =>
+			set(state => ({
+				textAttachments: [...state.textAttachments.filter(a => a.id !== attachment.id), attachment],
+			})),
+		removeTextAttachment: id =>
+			set(state => ({ textAttachments: state.textAttachments.filter(a => a.id !== id) })),
+		setTextAttachmentContent: (id, content) =>
+			set(state => ({
+				textAttachments: state.textAttachments.map(a =>
+					a.id === id
+						? {
+								...a,
+								content,
+								lines: content.split("\n").length,
+								bytes: new TextEncoder().encode(content).length,
+							}
+						: a,
+				),
+			})),
 		predictions: [],
 		predictionShown: false,
 		setPredictions: choices => set({ predictions: choices, predictionShown: false }),
@@ -77,6 +112,7 @@ export const createComposerStore = () =>
 				draft: "",
 				images: [],
 				files: [],
+				textAttachments: [],
 				sending: false,
 				submissionUncertain: false,
 				predictions: [],

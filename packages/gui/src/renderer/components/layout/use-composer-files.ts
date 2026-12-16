@@ -23,7 +23,15 @@ export function useComposerFiles() {
 				continue;
 			}
 			const path = window.omsk.app.pathForFile(file);
-			if (path) localFiles.push({ name: file.name, path, mention: droppedFileMention(path, cwd) });
+			if (path)
+				localFiles.push({
+					name: file.name,
+					path,
+					mention: droppedFileMention(path, cwd),
+					size: file.size,
+					type: file.type,
+					lastModified: file.lastModified,
+				});
 			else unavailable = true;
 		}
 		if (localFiles.length > 0) addFiles(localFiles);

@@ -15,6 +15,7 @@ import {
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { memo, useLayoutEffect, useRef, useState } from "react";
 import type { AgentMessage, ImageContent, MessageContent, ToolCallContent } from "../../../shared/rpc-types";
+import type { GenerativeSurface } from "../../../shared/buddy-contracts";
 import { OutputText } from "../../lib/ansi";
 import { splitAttachmentMentions } from "../../lib/attachment-mentions";
 import { describeProviderError, isCyberPolicyError } from "../../lib/errors";
@@ -38,6 +39,7 @@ import { TechnicalDetails } from "../common/TechnicalDetails";
 import { extractOmskSpecialCommands } from "../layout/OmskModesBar";
 import { type RunningIndicator, ToolCard } from "../tools/ToolCard";
 import { CustomMessageCard, isCustomMessageCardType } from "./CustomMessageCard";
+import { GenerativeRenderer } from "../generative/GenerativeRenderer";
 import { ThinkingBlock } from "./ThinkingBlock";
 import { useReadOnlyTranscript } from "./transcript-mode";
 import { UsageRow } from "./UsageRow";
@@ -432,6 +434,12 @@ export const MessageBubble = memo(function MessageBubble({
 		if (isCustomMessageCardType(message.customType)) {
 			return <CustomMessageCard inProcess={compact} message={message} />;
 		}
+		// Generative UI surface: AI-generated dynamic interfaces (cards, charts,
+		// diagrams, dashboards, forms) validated against the GenUI allowlist.
+		// Carried in message.details as a validated GenerativeSurface envelope.
+		if (message.details && typeof message.details === "object" && "components" in message.details) {
+			return <GenerativeRenderer surface={message.details as unknown as GenerativeSurface} isTerminal />;
+		}
 	}
 	if (message.role === "toolResult") return null;
 
@@ -591,7 +599,7 @@ export const MessageBubble = memo(function MessageBubble({
 							{(userMentions.files.length > 0 || userImages.length > 0) && (
 								<div className="mb-1.5 flex flex-wrap items-start gap-2" data-message-attachments>
 									{userMentions.files.map(path => (
-										<FileAttachmentCard key={path} path={path} />
+										<FileAttachmentCard key={path} path={path} name={path.split(/[\\/]/).pop() ?? path} />
 									))}
 									{userImages.map((image, index) => (
 										<InlineImage key={index} image={image} />

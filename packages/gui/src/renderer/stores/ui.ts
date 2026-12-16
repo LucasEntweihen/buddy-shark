@@ -35,6 +35,7 @@ const CLOSED_WORKSPACE_PAGES = {
 	sessionInfoOpen: false,
 	sessionTreeOpen: false,
 	buddyOpen: false,
+	teiaOpen: false,
 	statsDashboardOpen: false,
 	usageOpen: false,
 	generativeWorkspaceOpen: false,
@@ -144,6 +145,7 @@ interface UiStore {
 	memoryTab: MemoryTabId;
 	buddyOpen: boolean;
 	buddyTab: BuddyTabId;
+	teiaOpen: boolean;
 	hotkeysOpen: boolean;
 	importDialogOpen: boolean;
 	copySelectorOpen: boolean;
@@ -291,6 +293,8 @@ interface UiStore {
 	closeOrchestrator: () => void;
 	openBuddy: (tab?: BuddyTabId) => void;
 	closeBuddy: () => void;
+	openTeia: () => void;
+	closeTeia: () => void;
 	openAgentHub: (tab?: "definitions" | "hub") => void;
 	/** The Memory window; reopening without a tab keeps the last one. */
 	openMemory: (tab?: MemoryTabId) => void;
@@ -557,8 +561,11 @@ export const useUiStore = create<UiStore>()((set, get) => ({
 	closeOrchestrator: () => set({ orchestratorOpen: false }),
 	buddyOpen: false,
 	buddyTab: "cockpit" as BuddyTabId,
+	teiaOpen: false,
 	openBuddy: tab => set(state => ({ ...workspacePagePatch("buddyOpen"), buddyTab: tab ?? state.buddyTab })),
 	closeBuddy: () => set({ buddyOpen: false }),
+	openTeia: () => set({ ...workspacePagePatch("teiaOpen") }),
+	closeTeia: () => set({ teiaOpen: false }),
 	agentHubOpen: false,
 	agentHubTab: "definitions" as const,
 	openAgentHub: tab => set({ ...workspacePagePatch("agentHubOpen"), agentHubTab: tab ?? "definitions" }),

@@ -26,6 +26,7 @@ import {
 	MessageCircle,
 	MessageSquareWarning,
 	MoreHorizontal,
+	Network,
 	Palette,
 	Pencil,
 	Pin,
@@ -1274,6 +1275,14 @@ export function Sidebar() {
 			label: "Buddy Command",
 			title: "Buddy Command Center (Cockpit, Impact, Capabilities, Rollback, Teia)",
 			onClick: () => useUiStore.getState().openBuddy(),
+		},
+		{
+			id: "teia",
+			page: "teiaOpen",
+			icon: Network,
+			label: t("sidebar.navigation.teia"),
+			title: t("sidebar.navigation.teiaHint"),
+			onClick: () => useUiStore.getState().openTeia(),
 		},
 		{
 			id: "memory",

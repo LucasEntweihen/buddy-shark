@@ -275,6 +275,13 @@ export const KEYMAP_ACTIONS = [
 		overlaySafe: true,
 		hotkeyGroup: "view",
 	},
+	{
+		id: "shell.open",
+		labelKey: "hotkeys.row.shell",
+		defaults: ["⌘`", "⌃`"],
+		overlaySafe: true,
+		hotkeyGroup: "view",
+	},
 	{ id: "hotkeys", labelKey: "hotkeys.row.hotkeys", defaults: ["⌘/", "⌃/"], overlaySafe: true, hotkeyGroup: "view" },
 ] as const satisfies readonly KeymapAction[];
 
