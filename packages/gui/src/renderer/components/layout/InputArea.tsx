@@ -1168,7 +1168,6 @@ export function InputArea() {
 								</button>
 							</div>
 						)}
-@@:done
 
 						{voice.error && (
 							<div className="mb-2 flex items-center gap-2 rounded border border-[var(--omsk-border-error)] bg-[var(--omsk-error-dim)] px-2 py-1.5 text-[var(--omsk-error)] text-omsk-xs">

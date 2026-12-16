@@ -53,6 +53,7 @@ import { useLearnedSkillsSync } from "./hooks/use-learned-skills";
 import { useQuotaPolling } from "./hooks/use-quota-polling";
 import { useRpcEvents } from "./hooks/use-rpc-events";
 import { newSessionNow, requestSessionSwitch } from "./hooks/use-session-switch";
+import { openTerminal } from "./stores/terminals";
 import { useSidebarRecency } from "./hooks/use-sidebar-recency";
 import { useTraySync } from "./hooks/use-tray-sync";
 import { useWorkspaceSurfaces } from "./hooks/use-workspace-surfaces";
@@ -651,6 +652,10 @@ export function App() {
 				case "panel.toggle":
 					ui.togglePanel();
 					return;
+				case "shell.open": {
+					if (activeTabId) void openTerminal(activeTabId);
+					return;
+				}
 				case "hotkeys":
 					// ⌘/ or ⌃/ — keyboard shortcuts panel (/hotkeys parity).
 					if (ui.hotkeysOpen) ui.closeHotkeys();

@@ -2986,6 +2986,7 @@ export const en: Record<string, string> = {
 	"hotkeys.row.settings": "Settings",
 	"hotkeys.row.sidebar": "Toggle sidebar",
 	"hotkeys.row.panel": "Toggle workspace panel",
+	"hotkeys.row.shell": "Abrir terminal (shell)",
 	"hotkeys.row.expandTools": "Expand / collapse all tool cards",
 	"hotkeys.row.hotkeys": "This shortcuts panel",
 	"hotkeys.row.modelPicker": "Model picker",
@@ -3945,6 +3946,7 @@ export const en: Record<string, string> = {
 	"settings.gui.soundEffects": "UI & ocean sound effects",
 	"settings.gui.soundEffectsDesc":
 		"Play soft synthesized audio cues for clicks, tab switches, message sends, and completed runs.",
+	"titlebar.shell": "Abrir shell no workspace",
 	"titlebar.theme": "Themes & custom colors",
 	"themePicker.theme.bioluminescentReef.label": "Bioluminescent Reef",
 	"themePicker.theme.bioluminescentReef.description":

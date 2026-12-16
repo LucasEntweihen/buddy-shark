@@ -16,8 +16,9 @@ import {
 	Volume2,
 	VolumeX,
 	Wrench,
+	SquareTerminal,
 } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { SessionStats } from "../../../shared/rpc-types";
 import { useSessionList } from "../../hooks/use-session-list";
 import { useWorkingTreeChangeCount } from "../../hooks/use-working-tree-changes";
@@ -29,6 +30,7 @@ import { isRecording, subscribeRecording, toggleRecording } from "../../lib/reco
 import { sessionDisplayTitle } from "../../lib/session-title";
 import { useTabRpc } from "../../lib/tab-rpc";
 import { headerHasAppMenu } from "../../lib/window-chrome";
+import { openTerminal } from "../../stores/terminals";
 import { useAgentPagesStore, useShownAgentPage } from "../../stores/agent-pages";
 import { useMessagesStore } from "../../stores/messages";
 import { type SessionStore, useSessionStore } from "../../stores/session";
@@ -96,12 +98,37 @@ export function TitleBar() {
 
 	const [editingName, setEditingName] = useState(false);
 	const [workspaceOpen, setWorkspaceOpen] = useState(false);
+	const [shellOpen, setShellOpen] = useState(false);
 	const [actionsMenu, setActionsMenu] = useState<ContextMenuAnchor | null>(null);
 	const [draft, setDraft] = useState("");
 	const [stats, setStats] = useState<SessionStats | null>(null);
 	const [now, setNow] = useState(() => Date.now());
 	const nameInputRef = useRef<HTMLInputElement>(null);
 	const statsMessageCount = messages.length;
+
+	/** Open a login shell in the current tab's workspace and reveal the terminal panel. */
+	const openShell = useCallback(async () => {
+		if (!tabId) {
+			useUiStore.getState().setPanelTab("terminal");
+			useUiStore.getState().togglePanel();
+			return;
+		}
+		try {
+			await openTerminal(tabId);
+			useUiStore.getState().setPanelTab("terminal");
+			useUiStore.getState().togglePanel();
+		} catch (err) {
+			toast({
+				variant: "error",
+				message:
+					typeof err === "string"
+						? err
+						: err instanceof Error
+							? err.message
+							: "Não foi possível abrir o shell",
+			});
+		}
+	}, [tabId]);
 	// A settled transcript append and a fresh sidecar snapshot are the two things
 	// that can move these figures. Mid-run appends come several times a turn, so
 	// only the pulse may re-queue a stats command there — the serial command queue
@@ -506,6 +533,15 @@ export function TitleBar() {
 				className={iconButton}
 			>
 				<Palette aria-hidden="true" size={16} strokeWidth={1.65} />
+			</button>
+			<button
+				type="button"
+				aria-label={t("titlebar.shell")}
+				title={t("titlebar.shell")}
+				onClick={openShell}
+				className={iconButton}
+			>
+				<SquareTerminal aria-hidden="true" size={16} strokeWidth={1.65} />
 			</button>
 			<NotificationBell className={iconButton} />
 			<button
