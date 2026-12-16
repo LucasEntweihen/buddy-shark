@@ -153,7 +153,7 @@ describe("parseProductTag", () => {
 });
 
 describe("getLatestRelease fork resolution", () => {
-	const METADATA_URL = "https://api.github.com/repos/LucasEntweihen/oh-my-shark/releases/latest";
+	const METADATA_URL = "https://api.github.com/repos/LucasEntweihen/buddy-shark/releases/latest";
 
 	function releaseFetch(payload: Record<string, unknown> | unknown[], seen: string[]) {
 		return async (input: string | URL | Request): Promise<Response> => {
@@ -251,7 +251,7 @@ describe("update-cli never contacts upstream", () => {
 				state: "uploaded",
 				size: Buffer.byteLength(name),
 				digest: `sha256:${createHash("sha256").update(name).digest("hex")}`,
-				browser_download_url: `https://github.com/LucasEntweihen/oh-my-shark/releases/download/${tag}/${name}`,
+				browser_download_url: `https://github.com/LucasEntweihen/buddy-shark/releases/download/${tag}/${name}`,
 			})),
 		};
 	}
@@ -260,7 +260,7 @@ describe("update-cli never contacts upstream", () => {
 		const release = forkRelease();
 		for (const binaryName of binaries) {
 			const asset = resolveReleaseBinaryAsset(release, tag, binaryName);
-			expect(asset.url).toBe(`https://github.com/LucasEntweihen/oh-my-shark/releases/download/${tag}/${binaryName}`);
+			expect(asset.url).toBe(`https://github.com/LucasEntweihen/buddy-shark/releases/download/${tag}/${binaryName}`);
 		}
 	});
 
@@ -270,8 +270,8 @@ describe("update-cli never contacts upstream", () => {
 			const requestUrl = String(input);
 			seen.push(requestUrl);
 			if (
-				requestUrl === "https://api.github.com/repos/LucasEntweihen/oh-my-shark/releases/latest" ||
-				requestUrl === `https://api.github.com/repos/LucasEntweihen/oh-my-shark/releases/tags/${tag}`
+				requestUrl === "https://api.github.com/repos/LucasEntweihen/buddy-shark/releases/latest" ||
+				requestUrl === `https://api.github.com/repos/LucasEntweihen/buddy-shark/releases/tags/${tag}`
 			) {
 				return Response.json(forkRelease());
 			}
@@ -291,7 +291,7 @@ describe("update-cli never contacts upstream", () => {
 
 		expect(seen).toHaveLength(2);
 		for (const requestUrl of seen) {
-			expect(requestUrl).toContain("LucasEntweihen/oh-my-shark");
+			expect(requestUrl).toContain("LucasEntweihen/buddy-shark");
 			expect(requestUrl).not.toContain("can1357/oh-my-pi");
 			expect(requestUrl).not.toContain("registry.npmjs.org");
 			expect(requestUrl).not.toContain("omp.sh");
@@ -304,7 +304,7 @@ describe("update-cli never contacts upstream", () => {
 describe("update-cli release binary integrity", () => {
 	const tag = "ohms-v0.0.3";
 	const binaryName = "ohms-linux-x64";
-	const url = `https://github.com/LucasEntweihen/oh-my-shark/releases/download/${tag}/${binaryName}`;
+	const url = `https://github.com/LucasEntweihen/buddy-shark/releases/download/${tag}/${binaryName}`;
 	const content = "verified binary";
 	const digest = `sha256:${createHash("sha256").update(content).digest("hex")}`;
 
@@ -699,7 +699,7 @@ describe("update-cli fork release contract", () => {
 	it("pins asset URLs to the fork's ohms-v tag", () => {
 		const binaryName = "ohms-darwin-arm64";
 		const tag = "ohms-v0.0.3";
-		const url = `https://github.com/LucasEntweihen/oh-my-shark/releases/download/${tag}/${binaryName}`;
+		const url = `https://github.com/LucasEntweihen/buddy-shark/releases/download/${tag}/${binaryName}`;
 		const digest = `sha256:${createHash("sha256").update("shark").digest("hex")}`;
 		expect(
 			resolveReleaseBinaryAsset(
@@ -748,7 +748,7 @@ describe("update-cli script-shim takeover", () => {
 	// real spawn-and-verify path. Linux CI covers them fully.
 	const version = "0.0.3";
 	const binaryName = "ohms-windows-x64.exe";
-	const url = `https://github.com/LucasEntweihen/oh-my-shark/releases/download/ohms-v${version}/${binaryName}`;
+	const url = `https://github.com/LucasEntweihen/buddy-shark/releases/download/ohms-v${version}/${binaryName}`;
 
 	function makeFetch(content: string, prerelease = false): (input: string | URL | Request) => Promise<Response> {
 		const digest = `sha256:${createHash("sha256").update(content).digest("hex")}`;
@@ -951,7 +951,7 @@ describe("update-cli script-shim takeover", () => {
 describe("update-cli concurrent binary updates", () => {
 	const version = "999.0.0";
 	const binaryName = "ohms-linux-x64";
-	const url = `https://github.com/LucasEntweihen/oh-my-shark/releases/download/ohms-v${version}/${binaryName}`;
+	const url = `https://github.com/LucasEntweihen/buddy-shark/releases/download/ohms-v${version}/${binaryName}`;
 	const payload = Buffer.alloc(2048, 0x41);
 	const digest = `sha256:${createHash("sha256").update(payload).digest("hex")}`;
 

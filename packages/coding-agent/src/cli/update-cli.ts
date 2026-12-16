@@ -103,7 +103,7 @@ export async function withUpdateFileLock<T>(
 	throw new Error(`Timed out acquiring update lock for ${filePath}`);
 }
 
-const REPO = "LucasEntweihen/oh-my-shark";
+const REPO = "LucasEntweihen/buddy-shark";
 /** Release tag prefix: OhMyShark publishes `omsk-v<semver>` and `ohms-v<semver>` tags. */
 const TAG_PREFIX = "ohms-v";
 const GITHUB_API = "https://api.github.com";
