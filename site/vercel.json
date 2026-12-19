@@ -6,14 +6,14 @@
   "redirects": [
     {
       "source": "/install",
-      "destination": "https://raw.githubusercontent.com/LucasEntweihen/oh-my-shark/main/scripts/install.sh",
+      "destination": "https://raw.githubusercontent.com/LucasEntweihen/buddy-shark/main/scripts/install.sh",
       "permanent": false
     },
     {
       "source": "/install.ps1",
-      "destination": "https://raw.githubusercontent.com/LucasEntweihen/oh-my-shark/main/install.ps1",
+      "destination": "https://raw.githubusercontent.com/LucasEntweihen/buddy-shark/main/install.ps1",
       "permanent": false
-    }
+    },
   ],
   "headers": [
     {
