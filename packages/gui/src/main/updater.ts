@@ -215,8 +215,12 @@ export function setupUpdater(): void {
 		autoUpdater.forceDevUpdateConfig = true;
 	}
 
-	autoUpdater.on("checking-for-update", () => broadcast({ state: "checking" }));
+	autoUpdater.on("checking-for-update", () => {
+		console.log("[updater] checking-for-update");
+		broadcast({ state: "checking" });
+	});
 	autoUpdater.on("update-available", info => {
+		console.log(`[updater] update-available v${info.version}`);
 		activeUpdate = info;
 		manualInstaller = undefined;
 		downloadedInstallerPath = undefined;
@@ -224,18 +228,23 @@ export function setupUpdater(): void {
 			const architecture: MacInstallerArchitecture | undefined =
 				process.arch === "arm64" ? "arm64" : process.arch === "x64" ? "x64" : undefined;
 			if (!architecture) {
+				console.error("[updater] unsupported architecture");
 				broadcast({ state: "error", message: mainT("updates.unsupportedArchitecture") });
 				return;
 			}
 			manualInstaller = selectMacInstaller(info.files, info.version, architecture);
 			if (!manualInstaller) {
+				console.error("[updater] installer missing");
 				broadcast({ state: "error", message: mainT("updates.installerMissing") });
 				return;
 			}
 		}
 		broadcast({ state: "available", version: info.version, notes: notesOf(info), mode: installMode });
 	});
-	autoUpdater.on("update-not-available", () => broadcast({ state: "not-available", version: appVersion() }));
+	autoUpdater.on("update-not-available", () => {
+		console.log(`[updater] update-not-available v${appVersion()}`);
+		broadcast({ state: "not-available", version: appVersion() });
+	});
 	autoUpdater.on("download-progress", progress => {
 		if (installMode !== "automatic") return;
 		broadcast({
@@ -249,6 +258,7 @@ export function setupUpdater(): void {
 		});
 	});
 	autoUpdater.on("update-downloaded", info => {
+		console.log(`[updater] update-downloaded v${info.version}`);
 		broadcast({ state: "downloaded", version: info.version, mode: "automatic" });
 		if (installMode === "automatic") {
 			// Instala na próxima saída do app (autoInstallOnAppQuit já está true).
@@ -256,6 +266,7 @@ export function setupUpdater(): void {
 		}
 	});
 	autoUpdater.on("error", error => {
+		console.error(`[updater] error: ${error.message}`);
 		// Passive poll failures remain unobtrusive. Explicit IPC actions catch
 		// and rebroadcast the same failure as user-visible.
 		broadcast({ state: "error", message: error.message, showInBanner: false });
