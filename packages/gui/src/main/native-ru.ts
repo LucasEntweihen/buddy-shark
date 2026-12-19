@@ -26,6 +26,7 @@ export const RU_MAIN_TEXT: Record<MainTextKey, string> = {
 	"menu.restartCore": "Перезапустить ядро Buddy Shark",
 	"menu.contextReport": "Отчёт о контексте",
 	"menu.debugConsole": "Консоль отладки",
+	"menu.checkForUpdates": "Проверить обновления",
 	"menu.documentation": "Документация",
 	"menu.edit": "Правка",
 	"menu.find": "Найти на странице…",

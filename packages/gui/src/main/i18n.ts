@@ -132,6 +132,7 @@ const TEXT: Record<MainTextKey, Record<Exclude<MainLanguage, "pt" | "ru" | "th">
 	"menu.restartCore": { en: "Restart OMSK Core", zh: "重启 OMSK Core" },
 	"menu.contextReport": { en: "Context Report", zh: "上下文报告" },
 	"menu.debugConsole": { en: "Debug Console", zh: "调试控制台" },
+	"menu.checkForUpdates": { en: "Check for Updates", zh: "检查更新" },
 	"menu.documentation": { en: "Documentation", zh: "文档" },
 	"menu.edit": { en: "Edit", zh: "编辑" },
 	"menu.find": { en: "Find…", zh: "查找…" },

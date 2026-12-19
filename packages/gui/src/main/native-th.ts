@@ -26,6 +26,7 @@ export const TH_MAIN_TEXT: Record<MainTextKey, string> = {
 	"menu.restartCore": "รีสตาร์ท Buddy Shark Core",
 	"menu.contextReport": "รายงานบริบท",
 	"menu.debugConsole": "คอนโซลดีบั๊ก",
+	"menu.checkForUpdates": "ตรวจสอบการอัปเดต",
 	"menu.documentation": "เอกสารประกอบ",
 	"menu.edit": "แก้ไข",
 	"menu.find": "ค้นหาในหน้านี้…",

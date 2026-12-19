@@ -349,6 +349,11 @@ export function createMenu(windowManager: WindowManager, spawnWindow: SpawnWindo
 					label: mainT("menu.documentation", language),
 					click: () => void shell.openExternal("https://github.com/LucasEntweihen/buddy-shark"),
 				},
+				{ type: "separator" },
+				{
+					label: mainT("menu.checkForUpdates", language),
+					click: () => sendMenuAction(windowManager, spawnWindow, "check-for-updates"),
+				},
 			],
 		},
 	];
