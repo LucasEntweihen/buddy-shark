@@ -326,23 +326,39 @@ export function setupUpdater(): void {
 	ipcMain.handle(IPC_COMMANDS.UPDATER_GET_STATUS, () => current);
 	ipcMain.handle(IPC_COMMANDS.UPDATER_VERSION, () => appVersion());
 
-	// First check once the app settles; then every 4h.
+	let updateCheckFailures = 0;
+	const MAX_UPDATE_CHECK_FAILURES = 5;
+
+	function scheduleNextCheck(delayMs: number): void {
+		setTimeout(() => {
+			autoUpdater
+				.checkForUpdates()
+				.then(() => {
+					updateCheckFailures = 0;
+					const settled = settleIncompleteUpdateCheck(current, false);
+					if (settled !== current) broadcast(settled);
+				})
+				.catch(() => {
+					updateCheckFailures += 1;
+					if (updateCheckFailures < MAX_UPDATE_CHECK_FAILURES) {
+						scheduleNextCheck(CHECK_INTERVAL_MS);
+					}
+					// After max failures, go idle to avoid a hot loop on a broken
+					// network. The user can always trigger a manual check.
+				});
+		}, delayMs);
+	}
+
+	// First check once the app settles; then every 4h with backoff on failure.
 	setTimeout(() => {
 		autoUpdater
 			.checkForUpdates()
 			.then(() => {
+				updateCheckFailures = 0;
 				const settled = settleIncompleteUpdateCheck(current, false);
 				if (settled !== current) broadcast(settled);
 			})
 			.catch(() => broadcast({ state: "idle" }));
 	}, 3000);
-	setInterval(() => {
-		autoUpdater
-			.checkForUpdates()
-			.then(() => {
-				const settled = settleIncompleteUpdateCheck(current, false);
-				if (settled !== current) broadcast(settled);
-			})
-			.catch(() => {});
-	}, CHECK_INTERVAL_MS);
+	scheduleNextCheck(CHECK_INTERVAL_MS);
 }
