@@ -203,6 +203,10 @@ manual a qualquer momento pelo menu da aplicacao.
 | `OMP_UPDATE_INTERVAL_MS` / `OMSK_UPDATE_INTERVAL_MS` | Intervalo (ms) entre verificacoes automaticas de atualizacao. Minimo 60.000 ms (1 minuto). Padrao: 14.400.000 ms (4 horas). | `OMP_UPDATE_INTERVAL_MS=3600000` |
 | `HTTP_PROXY` / `HTTPS_PROXY` | Proxy para todas as requisicoes de rede do auto-update (metadata, SHA256SUMS, download do binario). | `HTTPS_PROXY=http://proxy:8080` |
 
+#### Modo kiosk / headless
+
+Quando a GUI e executada sem janelas visiveis (modo kiosk, headless ou servidores de CI), o auto-update da GUI e automaticamente suprimido. Isso evita downloads e instalacoes em ambientes sem usuario presente para aceitar a reinstalacao na proxima saida do app.
+
 ## Desenvolvimento local
 
 Requisitos principais: [Bun](https://bun.sh) e toolchain nativa quando o
