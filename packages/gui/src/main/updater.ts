@@ -240,6 +240,18 @@ export function setupUpdater(): void {
 	});
 	autoUpdater.on("update-available", info => {
 		console.log(`[updater] update-available v${info.version}`);
+		// Notificacao nativa do Windows quando uma nova versao esta disponivel.
+		if (process.platform === "win32") {
+			try {
+				new Notification({
+					title: "Buddy Shark — Nova versão disponível",
+					body: `Versão ${info.version} baixada e será instalada automaticamente na próxima saída.`,
+					silent: true,
+				}).show();
+			} catch {
+				// Notificacao nao suportada: ignora silenciosamente.
+			}
+		}
 		activeUpdate = info;
 		manualInstaller = undefined;
 		downloadedInstallerPath = undefined;
