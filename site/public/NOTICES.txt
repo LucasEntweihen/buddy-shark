@@ -2,7 +2,7 @@ OhMyShark landing site — third-party notices
 =============================================
 
 This page bundles or depends on the following third-party works.
-Full license texts: https://github.com/LucasEntweihen/oh-my-shark (LICENSE)
+Full license texts: https://github.com/LucasEntweihen/buddy-shark (LICENSE)
 and the package registries linked below.
 
 1. Fonts (SIL Open Font License 1.1)
