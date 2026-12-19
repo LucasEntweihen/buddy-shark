@@ -36,7 +36,15 @@ import { releaseAssetUrl } from "./release-config";
 
 const { autoUpdater } = pkg;
 
-const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000; // 4 hours
+const DEFAULT_CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000; // 4 hours
+function checkIntervalMs(): number {
+	const env = process.env.OMP_UPDATE_INTERVAL_MS || process.env.OMSK_UPDATE_INTERVAL_MS;
+	if (env) {
+		const parsed = Number.parseInt(env, 10);
+		if (Number.isFinite(parsed) && parsed > 60_000) return parsed; // min 1 minuto
+	}
+	return DEFAULT_CHECK_INTERVAL_MS;
+}
 const PROGRESS_INTERVAL_MS = 100;
 
 function proxyOptions(): Record<string, string> | undefined {
@@ -363,7 +371,7 @@ export function setupUpdater(): void {
 				.catch(() => {
 					updateCheckFailures += 1;
 					if (updateCheckFailures < MAX_UPDATE_CHECK_FAILURES) {
-						scheduleNextCheck(CHECK_INTERVAL_MS);
+						scheduleNextCheck(checkIntervalMs());
 					}
 					// After max failures, go idle to avoid a hot loop on a broken
 					// network. The user can always trigger a manual check.
@@ -382,5 +390,5 @@ export function setupUpdater(): void {
 			})
 			.catch(() => broadcast({ state: "idle" }));
 	}, 3000);
-	scheduleNextCheck(CHECK_INTERVAL_MS);
+	scheduleNextCheck(checkIntervalMs());
 }
