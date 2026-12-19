@@ -28,6 +28,12 @@ const UPDATE_LOCK_RETRIES = 1_200;
 const UPDATE_LOCK_DELAY_MS = 100;
 const INCOMPLETE_LOCK_STALE_MS = 5_000;
 
+function proxyOptions(): Record<string, string> | undefined {
+	const proxy = $env.HTTP_PROXY || $env.HTTPS_PROXY || $env.http_proxy || $env.https_proxy;
+	if (!proxy) return undefined;
+	return { proxy };
+}
+
 function updateLockOwnerIsAlive(pid: number): boolean {
 	try {
 		process.kill(pid, 0);
@@ -347,7 +353,7 @@ async function resolveBinaryAssetViaDirectDownload(
 ): Promise<ReleaseBinaryAsset | null> {
 	try {
 		const sumsUrl = `https://github.com/${REPO}/releases/download/${encodeURIComponent(tag)}/SHA256SUMS.txt`;
-		const sumsResponse = await fetchWithNetworkRetry(sumsUrl, {}, timeoutMs, fetchImpl);
+		const sumsResponse = await fetchWithNetworkRetry(sumsUrl, { ...proxyOptions() }, timeoutMs, fetchImpl);
 		if (!sumsResponse.ok) return null;
 		const sumsText = await sumsResponse.text();
 		let foundDigest: string | undefined;
@@ -360,12 +366,12 @@ async function resolveBinaryAssetViaDirectDownload(
 		}
 		if (!foundDigest || !/^[0-9a-f]{64}$/i.test(foundDigest)) return null;
 		const binaryUrl = `https://github.com/${REPO}/releases/download/${encodeURIComponent(tag)}/${binaryName}`;
-		const headResponse = await fetchWithNetworkRetry(
-			binaryUrl,
-			{ method: "HEAD", redirect: "follow" },
-			timeoutMs,
-			fetchImpl,
-		);
+	const headResponse = await fetchWithNetworkRetry(
+		binaryUrl,
+		{ method: "HEAD", redirect: "follow", ...proxyOptions() },
+		timeoutMs,
+		fetchImpl,
+	);
 		const contentLength = headResponse.headers.get("content-length");
 		const size = contentLength ? parseInt(contentLength, 10) : 0;
 		if (headResponse.ok && size > 0) {
@@ -518,11 +524,12 @@ export async function downloadVerifiedBinary(options: VerifiedBinaryDownloadOpti
 				headers.Range = `bytes=${currentBytes}-`;
 			}
 
-			const response = await fetchImpl(options.url, {
-				headers,
-				redirect: "follow",
-				signal: withTimeoutSignal(BINARY_DOWNLOAD_TIMEOUT_MS),
-			});
+		const response = await fetchImpl(options.url, {
+			headers,
+			redirect: "follow",
+			signal: withTimeoutSignal(BINARY_DOWNLOAD_TIMEOUT_MS),
+			...proxyOptions(),
+		});
 
 			if (!response.ok || !response.body) {
 				if (response.status === 416) {
