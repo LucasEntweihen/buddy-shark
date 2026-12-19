@@ -32,10 +32,11 @@ import {
 	sweepInstallerPartials,
 } from "./updater-state";
 
+import { releaseAssetUrl } from "./release-config";
+
 const { autoUpdater } = pkg;
 
 const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000; // 4 hours
-const RELEASE_DOWNLOAD_BASE = "https://github.com/LucasEntweihen/buddy-shark/releases/download/";
 const PROGRESS_INTERVAL_MS = 100;
 
 /**
@@ -108,7 +109,7 @@ async function openManualInstaller(filePath: string): Promise<void> {
 async function downloadManualInstaller(version: string, asset: MacInstallerAsset): Promise<void> {
 	const destinationPath = availableDownloadPath(asset.name);
 	const partialPath = installerPartialPath(destinationPath);
-	const assetUrl = `${RELEASE_DOWNLOAD_BASE}v${encodeURIComponent(version)}/${encodeURIComponent(asset.name)}`;
+	const assetUrl = releaseAssetUrl(version, asset.name);
 	// Partials of releases this one superseded can never be continued.
 	await sweepInstallerPartials(path.dirname(partialPath), partialPath);
 
