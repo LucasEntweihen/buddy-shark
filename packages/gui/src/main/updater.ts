@@ -205,6 +205,11 @@ function notesOf(info: { releaseNotes?: unknown }): string | undefined {
 }
 
 export function setupUpdater(): void {
+	if (process.env.OMP_DISABLE_AUTO_UPDATE === "1") {
+		// Auto-update desabilitado via variavel de ambiente.
+		// Útil para ambientes corporativos, kiosks ou testes offline.
+		return;
+	}
 	installMode = detectInstallMode();
 	// Installs interrupted by older builds keyed the partial by process id, which
 	// nothing could ever continue — those orphans are the only debris a startup
