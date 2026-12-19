@@ -181,6 +181,20 @@ Ele não substitui um binário funcional quando a nova versão não passa pelas
 verificações. Use `buddyshark update --check` para consultar disponibilidade sem
 instalar e `buddyshark update --force` apenas quando a substituição for intencional.
 
+### Atualizacao automatica da GUI (desktop)
+
+A GUI do Buddy Shark (Electron) verifica atualizacoes automaticamente a cada
+4 horas. Quando um novo release e detectado:
+
+1. O download inicia sozinho (`autoDownload: true`).
+2. A instalacao e agendada para a proxima saida do app (`quitAndInstall`).
+3. O usuario nao precisa clicar em nada: a atualizacao e 100% transparente.
+
+O feed de releases aponta para `LucasEntweihen/buddy-shark`. Caso a rede esteja
+indisponivel, o loop de verificacao reseta apos 5 falhas consecutivas para
+evitar consumo desnecessario, e o usuario pode forcar uma verificacao
+manual a qualquer momento pelo menu da aplicacao.
+
 ## Desenvolvimento local
 
 Requisitos principais: [Bun](https://bun.sh) e toolchain nativa quando o
