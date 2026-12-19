@@ -39,6 +39,12 @@ const { autoUpdater } = pkg;
 const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000; // 4 hours
 const PROGRESS_INTERVAL_MS = 100;
 
+function proxyOptions(): Record<string, string> | undefined {
+	const proxy = process.env.HTTP_PROXY || process.env.HTTPS_PROXY || process.env.http_proxy || process.env.https_proxy;
+	if (!proxy) return undefined;
+	return { proxy };
+}
+
 /**
  * App version for the updates row. `app.getVersion()` reads the HOST
  * package.json — the Electron binary's own when unpacked (dev shows
@@ -118,7 +124,7 @@ async function downloadManualInstaller(version: string, asset: MacInstallerAsset
 		await fs.promises.rm(partialPath, { force: true });
 		existing = 0;
 	}
-	const response = await net.fetch(assetUrl, existing > 0 ? { headers: { range: `bytes=${existing}-` } } : undefined);
+	const response = await net.fetch(assetUrl, { headers: { range: `bytes=${existing}-` }, ...proxyOptions() });
 	const plan = planInstallerTransfer(existing, {
 		status: response.status,
 		contentRange: response.headers.get("content-range") ?? undefined,
