@@ -203,7 +203,10 @@ export function setupUpdater(): void {
 	// nothing could ever continue — those orphans are the only debris a startup
 	// sweep can identify for sure.
 	if (process.platform === "darwin") void sweepInstallerPartials(app.getPath("downloads"));
-	autoUpdater.autoDownload = false;
+	// 100% automático: baixar e instalar sozinho (não exige ação do usuário).
+	// Windows e Linux usam installMode === "automatic" (detectInstallMode);
+	// apenas macOS ad-hoc pode cair em "manual".
+	autoUpdater.autoDownload = true;
 	autoUpdater.autoInstallOnAppQuit = installMode === "automatic";
 	// Dev/preview verification gate: electron-updater skips unpackaged apps
 	// unless forced. Pair with OMSK_DEV_UPDATE_MODE=manual (or OMP_DEV_UPDATE_MODE=manual) to exercise the DMG path.
@@ -244,9 +247,13 @@ export function setupUpdater(): void {
 			total: progress.total,
 		});
 	});
-	autoUpdater.on("update-downloaded", info =>
-		broadcast({ state: "downloaded", version: info.version, mode: "automatic" }),
-	);
+	autoUpdater.on("update-downloaded", info => {
+		broadcast({ state: "downloaded", version: info.version, mode: "automatic" });
+		if (installMode === "automatic") {
+			// Instala na próxima saída do app (autoInstallOnAppQuit já está true).
+			void autoUpdater.quitAndInstall();
+		}
+	});
 	autoUpdater.on("error", error => {
 		// Passive poll failures remain unobtrusive. Explicit IPC actions catch
 		// and rebroadcast the same failure as user-visible.

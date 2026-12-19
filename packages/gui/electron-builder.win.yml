@@ -44,7 +44,7 @@ portable:
 publish:
   provider: github
   owner: LucasEntweihen
-  repo: oh-my-shark
+  repo: buddy-shark
 
 # NO `electronLanguages` here on purpose: electron-builder's option compares the
 # list against Electron's `locales/*.pak` basenames with an EXACT match (after

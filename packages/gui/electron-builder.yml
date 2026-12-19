@@ -108,7 +108,7 @@ deb:
 publish:
   provider: github
   owner: LucasEntweihen
-  repo: oh-my-shark
+  repo: buddy-shark
 
 # NO `electronLanguages` here on purpose — see the note in
 # electron-builder.win.yml: exact-basename matching deleted every `locales/*.pak`,
