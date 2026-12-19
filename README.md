@@ -195,6 +195,14 @@ indisponivel, o loop de verificacao reseta apos 5 falhas consecutivas para
 evitar consumo desnecessario, e o usuario pode forcar uma verificacao
 manual a qualquer momento pelo menu da aplicacao.
 
+#### Variaveis de ambiente do auto-update da GUI
+
+| Variavel | Descricao | Exemplo |
+|---|---|---|
+| `OMP_DISABLE_AUTO_UPDATE` | Desabilita totalmente o auto-update da GUI quando definido como `1`. Útil para ambientes corporativos, kiosks ou testes offline. | `OMP_DISABLE_AUTO_UPDATE=1` |
+| `OMP_UPDATE_INTERVAL_MS` / `OMSK_UPDATE_INTERVAL_MS` | Intervalo (ms) entre verificacoes automaticas de atualizacao. Minimo 60.000 ms (1 minuto). Padrao: 14.400.000 ms (4 horas). | `OMP_UPDATE_INTERVAL_MS=3600000` |
+| `HTTP_PROXY` / `HTTPS_PROXY` | Proxy para todas as requisicoes de rede do auto-update (metadata, SHA256SUMS, download do binario). | `HTTPS_PROXY=http://proxy:8080` |
+
 ## Desenvolvimento local
 
 Requisitos principais: [Bun](https://bun.sh) e toolchain nativa quando o
