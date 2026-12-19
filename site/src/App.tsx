@@ -29,7 +29,7 @@ const COMMANDS: Record<OS, Record<Method, string[]>> = {
 };
 
 const SOCIALS = [
-  { icon: siGithub, name: "GitHub", href: "https://github.com/LucasEntweihen/oh-my-shark" },
+  { icon: siGithub, name: "GitHub", href: "https://github.com/LucasEntweihen/buddy-shark" },
   { icon: siLinkedin, name: "LinkedIn", href: "https://www.linkedin.com/in/lucas-guerriero-286665364/" },
 ] as const;
 
@@ -140,8 +140,8 @@ export default function App() {
     { name: "Semantic Compression & FileReadCache", section: "#compression", tag: "Optimization" },
     { name: "Autonomous Slash Commands", section: "#commands", tag: "Protocols" },
     { name: "10-Step Practical Onboarding Guide", section: "#guide", tag: "Documentation" },
-    { name: "Download Windows CLI (.exe)", section: "https://github.com/LucasEntweihen/oh-my-shark/releases/latest/download/omsk-windows-x64.exe", tag: "Download" },
-    { name: "GitHub Source Code Repository", section: "https://github.com/LucasEntweihen/oh-my-shark", tag: "GitHub" },
+    { name: "Download Windows CLI (.exe)", section: "https://github.com/LucasEntweihen/buddy-shark/releases/latest/download/omsk-windows-x64.exe", tag: "Download" },
+    { name: "GitHub Source Code Repository", section: "https://github.com/LucasEntweihen/buddy-shark", tag: "GitHub" },
   ];
 
   const filteredPalette = paletteItems.filter((i) =>
