@@ -291,10 +291,21 @@ export function setupUpdater(): void {
 	autoUpdater.on("update-downloaded", info => {
 		console.log(`[updater] update-downloaded v${info.version}`);
 		broadcast({ state: "downloaded", version: info.version, mode: "automatic" });
-		if (installMode === "automatic") {
-			// Instala na próxima saída do app (autoInstallOnAppQuit já está true).
-			void autoUpdater.quitAndInstall();
+		if (process.platform === "win32") {
+			try {
+				new Notification({
+					title: "Buddy Shark — Atualização pronta",
+					body: `Versão ${info.version} baixada e será instalada automaticamente na próxima saída.`,
+					silent: true,
+				}).show();
+			} catch {
+				// Notificacao nao suportada: ignora silenciosamente.
+			}
 		}
+	if (installMode === "automatic") {
+		// Instala na próxima saída do app (autoInstallOnAppQuit já está true).
+		void autoUpdater.quitAndInstall();
+	}
 	});
 	autoUpdater.on("error", error => {
 		console.error(`[updater] error: ${error.message}`);
