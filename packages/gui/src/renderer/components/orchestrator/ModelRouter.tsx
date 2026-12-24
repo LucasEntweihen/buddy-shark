@@ -32,7 +32,7 @@ interface ModelRouterProps {
 	onModelSelect?: (modelId: string) => void;
 }
 
-export function ModelRouter({ output, onModelSelect }: ModelRouterProps) {
+export function ModelRouter({ output, onModelSelect, multiProvider = false }: ModelRouterProps) {
 	const t = useT();
 	const [expanded, setExpanded] = useState(false);
 
