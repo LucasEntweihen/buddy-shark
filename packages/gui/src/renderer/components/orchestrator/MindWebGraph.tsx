@@ -61,7 +61,7 @@ const NODE_KIND_ICONS: Record<string, string> = {
 	fix: "🔧",
 };
 
-export function MindWebGraph({ nodes, edges }: { nodes: RpcTeiaNodeInfo[]; edges: RpcTeiaEdgeInfo[] }) {
+export function MindWebGraph({ nodes, edges, onExport }: { nodes: RpcTeiaNodeInfo[]; edges: RpcTeiaEdgeInfo[]; onExport?: () => void }) {
 	const [selectedNode, setSelectedNode] = useState<RpcTeiaNodeInfo | null>(null);
 	const [query, setQuery] = useState("");
 	const [colorMode, setColorMode] = useState<"kind" | "community">("kind");
