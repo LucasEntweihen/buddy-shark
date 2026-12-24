@@ -1,4 +1,4 @@
-import { Check, Pause, Play, Plus, Radar, RefreshCw, Rocket, Square, Trash2, Workflow, XCircle } from "lucide-react";
+import { Check, Pause, Play, Plus, Radar, RefreshCw, Rocket, Square, Trash2, Workflow, XCircle, Share2, Link, Layers, Palette } from "lucide-react";
 import { useEffect, useState } from "react";
 import type {
 	OrchestratorApprovalPolicy,
@@ -9,6 +9,7 @@ import { useOrchestratorStore } from "../../stores/orchestrator";
 import { toast } from "../../stores/toast";
 import { useUiStore } from "../../stores/ui";
 import { Badge, Button, Input, Modal, TextArea } from "../common";
+import { MindWebGraph } from "./MindWebGraph";
 import { OrchestratorPhaseStepper } from "./OrchestratorPhaseStepper";
 import { OrchestratorVerificationLedger } from "./OrchestratorVerificationLedger";
 import { OrchestratorWaveBoard } from "./OrchestratorWaveBoard";
@@ -73,6 +74,9 @@ export function OrchestratorStudio({ open = true, onClose }: OrchestratorStudioP
 	const [approvalNotes, setApprovalNotes] = useState("");
 	const [rejectionReason, setRejectionReason] = useState("");
 	const [abortReason, setAbortReason] = useState("");
+	const [showMindWeb, setShowMindWeb] = useState(false);
+	const mindWebNodes = useOrchestratorStore(s => s.mindWebNodes ?? []);
+	const mindWebEdges = useOrchestratorStore(s => s.mindWebEdges ?? []);
 
 	useEffect(() => {
 		if (!open) return;
@@ -199,14 +203,22 @@ export function OrchestratorStudio({ open = true, onClose }: OrchestratorStudioP
 							{showBuilder ? "Hide Planner" : "New Plan"}
 						</Button>
 					</div>
-					<Button
-						size="sm"
-						variant="ghost"
-						icon={<Radar size={13} />}
-						onClick={() => useUiStore.getState().openBuddy()}
-					>
-						Shark Command Center
-					</Button>
+		<Button
+			size="sm"
+			variant="ghost"
+			icon={<Radar size={13} />}
+			onClick={() => useUiStore.getState().openBuddy()}
+		>
+			Shark Command Center
+		</Button>
+		<Button
+			size="sm"
+			variant="ghost"
+			icon={<Layers size={13} />}
+			onClick={() => setShowMindWeb(true)}
+		>
+			Mente em Teia
+		</Button>
 				</div>
 
 				{error && (
