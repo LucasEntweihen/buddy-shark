@@ -125,9 +125,13 @@ execução, a profundidade de raciocínio e a coordenação do trabalho:
 
 O Buddy Shark inclui um grafo visual de sessões, agentes e conhecimentos conectados, acessível pelo Orchestrator Studio. Cada sessão, agente, tarefa e artefato é um nó na teia, permitindo navegação não-linear pelo contexto do projeto, similar ao Obsidian.
 
+O grafo suporta detecção de comunidades, busca full-text, layout forçado direcionado, nós coloridos por tipo de artefato (decisão, símbolo, arquivo, teste, erro, correção) e exportação do grafo para análise externa.
+
 ### Orca Multi-Chat
 
-Controle simultâneo de múltiplos chats, cada qual com seu próprio modelo, cwd e histórico. Ideal para comparar respostas de diferentes provedores, rodar terminais paralelos (OpenCode, OMSK, CLI do antigravity, etc.) e orquestrar trabalho distribuído.
+Controle simultâneo de múltiplos chats, cada qual com seu próprio modelo, provedor, cwd e histórico. Ideal para comparar respostas de diferentes provedores, rodar terminais paralelos (OpenCode, OMSK, CLI do antigravity, etc.) e orquestrar trabalho distribuído.
+
+Cada célula do Orca pode usar um modelo diferente, com fallback automático entre provedores quando um fica indisponível. Terminais independentes permitem rodar múltiplos harnesses simultaneamente no mesmo workspace.
 
 ### UI Generativa
 
