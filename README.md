@@ -216,6 +216,25 @@ manual a qualquer momento pelo menu da aplicacao.
 
 Quando a GUI e executada sem janelas visiveis (modo kiosk, headless ou servidores de CI), o auto-update da GUI e automaticamente suprimido. Isso evita downloads e instalacoes em ambientes sem usuario presente para aceitar a reinstalacao na proxima saida do app.
 
+## Build e Deploy para Windows
+
+O app desktop do Buddy Shark para Windows pode ser construído e empacotado
+manualmente (workaround para a falha do `electron-builder --dir` com
+`ERR_REQUIRE_ESM` no `@noble/hashes`):
+
+```sh
+cd packages/gui
+bun run build
+# Empacotar package.json + out/ em resources/app.asar via @electron/asar
+# Copiar electron runtime, renomear electron.exe -> Buddy Shark.exe
+# Copiar resources/buddyshark.exe e resources/icon.ico
+# Criar atalho .lnk com WorkingDirectory e IconLocation
+```
+
+### Instalação verificada (recomendada)
+
+Baixe o release publicado do GitHub e execute o instalador verificado.
+
 ## Desenvolvimento local
 
 Requisitos principais: [Bun](https://bun.sh) e toolchain nativa quando o
@@ -244,6 +263,12 @@ bindings nativos, memória local, browser relay, estatísticas e ferramentas de
 suporte. A arquitetura combina TypeScript/Bun para orquestração e Rust/N-API
 para operações de alto volume, como busca, shell, AST, PTY e processamento de
 texto.
+
+### Pacote desktop (GUI)
+
+O pacote `packages/gui` constrói o Electron GUI para Windows, macOS e Linux.
+Para Windows, o empacotamento manual via `app.asar` é necessário devido a
+limitações do `electron-builder --dir` com dependências ESM.
 
 ## Pacotes principais
 
