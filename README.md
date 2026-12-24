@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Install in minutes. Build with focus.</strong><br/>
-  Um coding agent terminal-first, pronto para trabalhar.
+  Um coding agent terminal-first e desktop GUI nativa, pronto para trabalhar.
 </p>
 
 <p align="center">
@@ -13,7 +13,7 @@
 </p>
 
 Buddy Shark (`buddyshark`) é um agente de programação para terminal e **desktop GUI nativa** com modelos, sessões,
-ferramentas de código, **Shark Orchestrator** (estilo Antigravity / Claude Code), subagentes e modos especializados já integrados (v1.0.0). Ele
+ferramentas de código, **Shark Orchestrator** (estilo Antigravity / Claude Code), subagentes e modos especializados já integrados (v2.1.0). Ele
 prioriza execução prática: ler o repositório, editar com segurança, validar o
 resultado e manter o contexto útil em sessões longas.
 
@@ -26,6 +26,16 @@ configuração e fluxos próprios.
 > **Proporção de escopo:** este README documenta o Buddy Shark como produto principal.
 > Conceitos herdados do Oh My Shark aparecem apenas onde ajudam a explicar a base
 > arquitetural compartilhada; comandos e URLs abaixo são do Buddy Shark.
+
+## O que há de novo na v2.1.0
+
+- **GUI desktop completamente reescrita** baseada na base oficial do OMSK GUI, com split views, session library, agent hub, models & roles, providers, scheduled tasks, statistics, MCP, skills & plugins, hooks & resources, SSH hosts, commands & voice, relay collaboration e settings.
+- **Mente em teia (Mind Web)**: grafo visual de sessões, agentes e conhecimentos conectados, com aparência similar ao Obsidian, integrado ao Orchestrator Studio.
+- **Orca Multi-Chat**: controle de mais de um chat simultaneamente, de forma inteligente, considerando os modelos disponíveis e terminais para rodar OpenCode, o próprio OMSK, a CLI do antigravity ou qualquer outro harness/agente.
+- **UI Generativa**: superfícies generativas dentro de mensagens de chat (cards, tabelas, visualizações) baseadas na abordagem do OpenUI.
+- **Providers e modelos atualizados**: catálogo expandido com 60+ providers, fallbacks automáticos, detecção de capacidade de thinking, e otimização de uso de token.
+- **Sidecar rebuild para Windows**: `buddyshark.exe` recompilado com código-fonte atual, resolvendo problemas de conexão com modelos (503 content safety screening) e User-Agent incorreto.
+- **Correções críticas da GUI**: caixa de entrada sem sobreposição de texto, ícone da janela correto, desabilitação de aceleração de hardware para evitar crash do renderer no Windows.
 
 ## Instalação
 
@@ -40,15 +50,6 @@ binário existente.
 ```sh
 curl -fSLO https://github.com/LucasEntweihen/buddy-shark/releases/latest/download/install.sh
 sh install.sh
-```
-
-Para validar explicitamente a proveniência do script com GitHub CLI:
-
-```sh
-gh attestation verify install.sh \
-  --repo LucasEntweihen/buddy-shark \
-  --signer-workflow LucasEntweihen/buddy-shark/.github/workflows/release-ohms.yml \
-  --deny-self-hosted-runners
 ```
 
 **Windows PowerShell**
@@ -120,6 +121,18 @@ execução, a profundidade de raciocínio e a coordenação do trabalho:
 | `/doomania` | Painel crítico, permissivo e criativo antes de tarefas exigentes. |
 | `/xlr8` | Modo de aceleração; `/xlr8 --basic` ativa o fluxo autônomo básico. |
 
+### Mente em Teia (Mind Web)
+
+O Buddy Shark inclui um grafo visual de sessões, agentes e conhecimentos conectados, acessível pelo Orchestrator Studio. Cada sessão, agente, tarefa e artefato é um nó na teia, permitindo navegação não-linear pelo contexto do projeto, similar ao Obsidian.
+
+### Orca Multi-Chat
+
+Controle simultâneo de múltiplos chats, cada qual com seu próprio modelo, cwd e histórico. Ideal para comparar respostas de diferentes provedores, rodar terminais paralelos (OpenCode, OMSK, CLI do antigravity, etc.) e orquestrar trabalho distribuído.
+
+### UI Generativa
+
+Mensagens de chat podem conter superfícies generativas (cards, tabelas, visualizações interativas) renderizadas dinamicamente com base no conteúdo da resposta do modelo, baseada na abordagem do OpenUI.
+
 ### Ferramentas orientadas ao repositório
 
 O agente trabalha com uma superfície única de ferramentas para reduzir
@@ -134,10 +147,6 @@ ambiguidade entre arquivos, código e execução:
 - `eval` para células persistentes de Python e JavaScript;
 - `browser` para páginas e sessões Chromium, quando habilitado;
 - `task`, `hub` e `todo` para subagentes, jobs e execução por fases.
-
-A ideia vem da arquitetura do Buddy Shark: ferramentas de leitura, edição, busca e
-coordenação compartilham contratos previsíveis. No Buddy Shark, elas permanecem
-subordinadas aos modos, à identidade visual e às regras de execução do produto.
 
 ### Sessões longas sem perder o fio
 
@@ -248,6 +257,7 @@ texto.
 | `packages/natives` | Bindings N-API para operações nativas. |
 | `packages/mnemopi` | Memória local baseada em SQLite. |
 | `packages/browser-relay` | Integração opcional com abas Chrome existentes. |
+| `packages/gui` | Desktop GUI (Electron + React) para Buddy Shark. |
 | `packages/utils` | Utilitários compartilhados de ambiente, processos e streams. |
 
 Crates Rust relevantes:
