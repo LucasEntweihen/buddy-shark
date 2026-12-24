@@ -30,9 +30,10 @@ interface RouterOutput {
 interface ModelRouterProps {
 	output: RouterOutput | null;
 	onModelSelect?: (modelId: string) => void;
+	fallbackProvider?: string | null;
 }
 
-export function ModelRouter({ output, onModelSelect, multiProvider = false }: ModelRouterProps) {
+export function ModelRouter({ output, onModelSelect, multiProvider = false, fallbackProvider = null }: ModelRouterProps) {
 	const t = useT();
 	const [expanded, setExpanded] = useState(false);
 
