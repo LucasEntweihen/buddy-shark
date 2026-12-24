@@ -18,18 +18,24 @@ import { cx } from "../../lib/format";
 import DOMPurify from "dompurify";
 
 /** Tipos de componente permitidos (allowlist estático). */
-const GENERATIVE_ALLOWLIST: Record<string, true> = {
-	text: true,
-	data: true,
-	graficos: true,
-	diagramas: true,
-	imagem: true,
-	formulario: true,
-	dashboard: true,
-	tabela: true,
-	fluxograma: true,
-	cronograma: true,
-} as const;
+	const GENERATIVE_ALLOWLIST: Record<string, true> = {
+		"text": true,
+		"data": true,
+		"graficos": true,
+		"diagrama": true,
+		"imagem": true,
+		"formulario": true,
+		"dashboard": true,
+		"tabela": true,
+		"fluxograma": true,
+		"cronograma": true,
+		"card": true,
+		"galeria": true,
+		"kanban": true,
+		"mapa": true,
+		"audio": true,
+		"video": true,
+	} as const;
 
 type GenerativeComponentType = keyof typeof GENERATIVE_ALLOWLIST;
 
