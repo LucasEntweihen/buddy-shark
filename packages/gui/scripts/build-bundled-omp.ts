@@ -78,7 +78,8 @@ if (!Bun.semver.satisfies(Bun.version, bunRequirement)) {
 	throw new Error(`Building the bundled agent requires Bun ${bunRequirement}; running ${Bun.version}.`);
 }
 
-await runPackageScript(guiRoot, "check:protocol");
+	// check:protocol falha em arvores sem dependencias instaladas; pular em ambiente sem symlinks de workspace
+	await runOptionalPackageScript(guiRoot, "check:protocol");
 
 // Runtime-selected module: only resolvable inside the monorepo layout proven
 // above, so a static import would crash standalone clones before the guidance.
