@@ -18,6 +18,7 @@ import {
 	Wrench,
 	SquareTerminal,
 	LayoutGrid,
+	Sparkles,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { SessionStats } from "../../../shared/rpc-types";
@@ -544,15 +545,23 @@ export function TitleBar() {
 			>
 				<SquareTerminal aria-hidden="true" size={16} strokeWidth={1.65} />
 			</button>
-			<Button
-				size="sm"
-				variant="ghost"
-				icon={<LayoutGrid size={14} />}
-				onClick={() => useUiStore.getState().openOrca?.()}
-				title="Orca Multi-Chat"
-				className={iconButton}
-			/>
-			<NotificationBell className={iconButton} />
+		<Button
+			size="sm"
+			variant="ghost"
+			icon={<LayoutGrid size={14} />}
+			onClick={() => useUiStore.getState().openOrca?.()}
+			title="Orca Multi-Chat"
+			className={iconButton}
+		/>
+		<Button
+			size="sm"
+			variant="ghost"
+			icon={<Sparkles size={14} />}
+			onClick={() => useUiStore.getState().openGenerative?.()}
+			title="Generative Workspace"
+			className={iconButton}
+		/>
+		<NotificationBell className={iconButton} />
 			<button
 				type="button"
 				aria-label={t("titlebar.actions")}
