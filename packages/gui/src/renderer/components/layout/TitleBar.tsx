@@ -549,7 +549,7 @@ export function TitleBar() {
 			size="sm"
 			variant="ghost"
 			icon={<LayoutGrid size={14} />}
-			onClick={() => useUiStore.getState().openOrca?.()}
+			onClick={() => useUiStore.getState().openMultiChat?.()}
 			title="Orca Multi-Chat"
 			className={iconButton}
 		/>
@@ -557,7 +557,7 @@ export function TitleBar() {
 			size="sm"
 			variant="ghost"
 			icon={<Sparkles size={14} />}
-			onClick={() => useUiStore.getState().openGenerative?.()}
+			onClick={() => useUiStore.getState().openGenerativeWorkspace?.()}
 			title="Generative Workspace"
 			className={iconButton}
 		/>
