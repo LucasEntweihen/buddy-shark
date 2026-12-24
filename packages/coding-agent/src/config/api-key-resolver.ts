@@ -3,10 +3,10 @@ import {
 	type ApiKeyResolver,
 	createOAuthProvenance,
 	resolveAfterRotation,
-} from "@oh-my-pi/pi-ai/auth-retry";
-import * as AIError from "@oh-my-pi/pi-ai/error";
-import type { AuthApiKeyOptions, AuthStorage } from "@oh-my-pi/pi-ai/auth-storage";
-import type { Api, Model } from "@oh-my-pi/pi-ai/types";
+} from "@buddy-shark/pi-ai/auth-retry";
+import * as AIError from "@buddy-shark/pi-ai/error";
+import type { AuthApiKeyOptions, AuthStorage } from "@buddy-shark/pi-ai/auth-storage";
+import type { Api, Model } from "@buddy-shark/pi-ai/types";
 
 /** Model slice accepted by the model-form `resolver(model, sessionId)` overload. */
 export type ApiKeyResolverModel = Pick<Model<Api>, "provider" | "baseUrl" | "id">;

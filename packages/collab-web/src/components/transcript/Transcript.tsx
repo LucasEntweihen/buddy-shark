@@ -1,4 +1,4 @@
-import type { AssistantMessage, ImageContent, SessionEntry, TextContent, ToolResultMessage } from "@oh-my-pi/pi-wire";
+import type { AssistantMessage, ImageContent, SessionEntry, TextContent, ToolResultMessage } from "@buddy-shark/pi-wire";
 import { ChevronRight, Volume2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";

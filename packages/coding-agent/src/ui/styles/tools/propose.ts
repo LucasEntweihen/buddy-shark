@@ -2,10 +2,10 @@
  * `propose`: `⏳ Propose: subject` (the mark stays still while working),
  * then the body's text rows.
  */
-import type { UiNode } from "@oh-my-pi/pi-tui";
-import type { Block, PaintContext } from "@oh-my-pi/pi-tui/term/paint";
-import { styledText } from "@oh-my-pi/pi-tui/term/painters/layout";
-import { wrap } from "@oh-my-pi/pi-tui/text/width";
+import type { UiNode } from "@buddy-shark/pi-tui";
+import type { Block, PaintContext } from "@buddy-shark/pi-tui/term/paint";
+import { styledText } from "@buddy-shark/pi-tui/term/painters/layout";
+import { wrap } from "@buddy-shark/pi-tui/text/width";
 import { nodeText, splitLabel, stillMark } from "./agent-common";
 import { defineToolLook, toolProps } from "./look";
 

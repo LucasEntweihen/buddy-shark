@@ -14,9 +14,9 @@
  * The TSP `diff` kind carries hunks instead: `parseCompactDiff` and
  * `parseUnifiedDiff` produce them and `renderDiffHunks` draws them.
  */
-import { diffWords } from "@oh-my-pi/pi-natives";
-import { sanitizeText } from "@oh-my-pi/pi-utils";
-import type { TspDiffHunk } from "@oh-my-pi/pi-wire";
+import { diffWords } from "@buddy-shark/pi-natives";
+import { sanitizeText } from "@buddy-shark/pi-utils";
+import type { TspDiffHunk } from "@buddy-shark/pi-wire";
 import type { Theme } from "../theme/contract";
 import { highlightCode } from "./highlight";
 import { languageFromPath } from "./lang";

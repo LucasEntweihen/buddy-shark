@@ -17,8 +17,8 @@ import {
 	truncateToWidth,
 	visibleWidth as nativeVisibleWidth,
 	wrapTextWithAnsi,
-} from "@oh-my-pi/pi-natives";
-import { DEFAULT_TAB_WIDTH } from "@oh-my-pi/pi-utils";
+} from "@buddy-shark/pi-natives";
+import { DEFAULT_TAB_WIDTH } from "@buddy-shark/pi-utils";
 import { escapeLength, SgrState, stripEscapes, tokens } from "./ansi";
 
 /** Cells one tab occupies. */

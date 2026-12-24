@@ -6,9 +6,9 @@
  * Every byte goes through one sink in order: the input half's mode toggles
  * and probes, frames, and raw protocol writes.
  */
-import { logger } from "@oh-my-pi/pi-utils";
-import * as postmortem from "@oh-my-pi/pi-utils/postmortem";
-import { restoreTerminalStderr, suppressTerminalStderr } from "@oh-my-pi/pi-utils/stderr-guard";
+import { logger } from "@buddy-shark/pi-utils";
+import * as postmortem from "@buddy-shark/pi-utils/postmortem";
+import { restoreTerminalStderr, suppressTerminalStderr } from "@buddy-shark/pi-utils/stderr-guard";
 import { setJamoWidth } from "../text/width";
 import { resolveJamoWidth } from "./caps/identity";
 import type { FramePlan, InputEvent, TerminalCapabilities, TerminalDriver } from "./contract";

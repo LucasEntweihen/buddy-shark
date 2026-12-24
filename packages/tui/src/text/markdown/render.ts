@@ -8,9 +8,9 @@
  * `textSizing`, a top-level H1 that fits draws at double size (OSC 66) over
  * its row and the blank row reserved below it.
  */
-import { LRUCache } from "@oh-my-pi/pi-utils/lru";
-import { listMayContinueAt } from "@oh-my-pi/pi-utils/marked-list";
-import type { TspSpan } from "@oh-my-pi/pi-wire";
+import { LRUCache } from "@buddy-shark/pi-utils/lru";
+import { listMayContinueAt } from "@buddy-shark/pi-utils/marked-list";
+import type { TspSpan } from "@buddy-shark/pi-wire";
 import type { Theme } from "../../theme/contract";
 import { highlightCode, supportsLanguage } from "../highlight";
 import { latexToUnicode } from "../latex";

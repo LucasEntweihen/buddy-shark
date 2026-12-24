@@ -1,4 +1,4 @@
-import { isRecord, withLoopPhase } from "@oh-my-pi/pi-utils";
+import { isRecord, withLoopPhase } from "@buddy-shark/pi-utils";
 import { getDiagnostics, safeForLog } from "./extraction/diagnostics";
 import { callHostLlm, getHostLlmBackend } from "./llm-backends";
 import {

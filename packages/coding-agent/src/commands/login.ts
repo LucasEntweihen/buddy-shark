@@ -2,8 +2,8 @@
  * Log in to a model provider from the terminal.
  */
 
-import { APP_NAME } from "@oh-my-pi/pi-utils";
-import { Args, Command } from "@oh-my-pi/pi-utils/cli";
+import { APP_NAME } from "@buddy-shark/pi-utils";
+import { Args, Command } from "@buddy-shark/pi-utils/cli";
 import { loginHelp as commandHelp } from "../cli/command-help";
 import { runLoginCommand } from "../cli/login-cli";
 

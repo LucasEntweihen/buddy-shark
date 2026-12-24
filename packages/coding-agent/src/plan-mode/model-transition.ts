@@ -12,8 +12,8 @@
  * is testable without a live session or TUI. The interactive mode performs the
  * resulting side effect.
  */
-import type { Model } from "@oh-my-pi/pi-ai";
-import { routedModelsAreEqual } from "@oh-my-pi/pi-catalog/models";
+import type { Model } from "@buddy-shark/pi-ai";
+import { routedModelsAreEqual } from "@buddy-shark/pi-catalog/models";
 import type { ResolvedModelRoleValue } from "../config/model-resolver";
 import type { ConfiguredThinkingLevel } from "../utils/render-utils";
 

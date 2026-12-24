@@ -28,8 +28,8 @@
  * (so scrollback copies stay visible) for at most `budget` images; the
  * oldest images no longer drawn are freed first.
  */
-import { encodeSixelAsync } from "@oh-my-pi/pi-natives";
-import { logger } from "@oh-my-pi/pi-utils";
+import { encodeSixelAsync } from "@buddy-shark/pi-natives";
+import { logger } from "@buddy-shark/pi-utils";
 import type { TerminalCapabilities } from "../contract";
 import type { Screen } from "../output/writer";
 import { type Accessor, batch, getOwner, onCleanup, type Signal, signal } from "../../reactive";
@@ -96,7 +96,7 @@ export interface TerminalImagesOptions {
 	readonly placeholders?: Accessor<boolean>;
 	/** Images drawn at once; 0 or less: unlimited. Default {@link DEFAULT_IMAGE_BUDGET}. */
 	readonly budget?: number;
-	/** SIXEL encoder. Default: `@oh-my-pi/pi-natives` off-thread encoder. */
+	/** SIXEL encoder. Default: `@buddy-shark/pi-natives` off-thread encoder. */
 	readonly encodeSixel?: SixelEncoder;
 	/** Converts image bytes to PNG (base64) for kitty. Default: `Bun.Image`. */
 	readonly convertPng?: PngConverter;

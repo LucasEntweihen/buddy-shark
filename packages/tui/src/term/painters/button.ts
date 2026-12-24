@@ -4,7 +4,7 @@
  * selection band; disabled and busy buttons are dim. A click runs its
  * `actions.click` (else `click`) through the backend's hit routing.
  */
-import type { TspButtonProps, TspCommonProps } from "@oh-my-pi/pi-wire";
+import type { TspButtonProps, TspCommonProps } from "@buddy-shark/pi-wire";
 import type { UiNode } from "../../node";
 import type { Theme } from "../../theme/contract";
 import { truncate, visibleWidth } from "../../text/width";

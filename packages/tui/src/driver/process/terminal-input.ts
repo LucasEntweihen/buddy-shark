@@ -9,8 +9,8 @@
  * Sentinels form a FIFO matched to replies in send order; stray DA1 replies
  * are swallowed all the same.
  */
-import { enableConsoleVtInput, restoreConsoleInputMode } from "@oh-my-pi/pi-natives";
-import { logger } from "@oh-my-pi/pi-utils";
+import { enableConsoleVtInput, restoreConsoleInputMode } from "@buddy-shark/pi-natives";
+import { logger } from "@buddy-shark/pi-utils";
 import { isDarkBackground } from "../caps/color";
 import { detectTerminal } from "../caps/detect";
 import { rawBackspaceIsCtrl, synchronizedOutputOverride } from "../caps/env";
@@ -95,7 +95,7 @@ export interface ProcessInputOptions {
 	readonly isLoopStalled?: () => boolean;
 	/** Runs tmux for the client identity and passthrough lookups. */
 	readonly tmux?: TmuxRunner;
-	/** The Windows console input mode switch (native console only). Default: `@oh-my-pi/pi-natives`. */
+	/** The Windows console input mode switch (native console only). Default: `@buddy-shark/pi-natives`. */
 	readonly consoleMode?: ConsoleMode;
 	readonly decoder?: Omit<InputDecoderOptions, "clock" | "backspaceIsCtrl">;
 }

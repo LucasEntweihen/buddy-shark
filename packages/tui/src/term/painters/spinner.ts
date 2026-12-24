@@ -3,7 +3,7 @@
  * `cx.now()` makes the animation tick repaint it; reduced motion draws the
  * first frame.
  */
-import type { TspSpinnerProps, TspTone } from "@oh-my-pi/pi-wire";
+import type { TspSpinnerProps, TspTone } from "@buddy-shark/pi-wire";
 import { definePainter, type PaintContext } from "../paint";
 import { lineBlock } from "./badge";
 import { styledText } from "./layout";

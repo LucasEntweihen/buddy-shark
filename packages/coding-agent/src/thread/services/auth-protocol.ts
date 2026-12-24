@@ -69,13 +69,13 @@ import type {
 	UsageProvider,
 	UsageReport,
 	SimpleStreamOptions,
-} from "@oh-my-pi/pi-ai";
+} from "@buddy-shark/pi-ai";
 import type {
 	ImageGenerationOptions,
 	ImageGenerationRequest,
 	ImageGenerationResult,
-} from "@oh-my-pi/pi-ai/images/types";
-import type { ModelRefreshStrategy } from "@oh-my-pi/pi-catalog/model-manager";
+} from "@buddy-shark/pi-ai/images/types";
+import type { ModelRefreshStrategy } from "@buddy-shark/pi-catalog/model-manager";
 import type {
 	ModelRegistryMirrorBatch,
 	ModelRegistryMirrorChange,

@@ -7,9 +7,9 @@
  * marks, `█░` bars, stats joined by ` · `, `● name` grid cells (`◌` while in
  * progress) and dim text lines.
  */
-import type { TspTone } from "@oh-my-pi/pi-wire";
-import { truncate, visibleWidth } from "@oh-my-pi/pi-tui/text/width";
-import type { Theme } from "@oh-my-pi/pi-tui/theme/contract";
+import type { TspTone } from "@buddy-shark/pi-wire";
+import { truncate, visibleWidth } from "@buddy-shark/pi-tui/text/width";
+import type { Theme } from "@buddy-shark/pi-tui/theme/contract";
 import type {
 	JobWidgetBlock,
 	JobWidgetGridBlock,

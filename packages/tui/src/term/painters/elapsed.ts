@@ -3,7 +3,7 @@
  * written; the terminal counts on from the clock time it first saw that age
  * (as a Tern terminal counts from the frame's arrival) until `stopped`.
  */
-import type { TspElapsedProps, TspTone } from "@oh-my-pi/pi-wire";
+import type { TspElapsedProps, TspTone } from "@buddy-shark/pi-wire";
 import type { UiNode } from "../../node";
 import { definePainter } from "../paint";
 import { lineBlock } from "./badge";

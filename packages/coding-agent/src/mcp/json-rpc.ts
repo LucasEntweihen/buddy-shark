@@ -4,8 +4,8 @@
  * Lightweight utilities for calling MCP servers directly via HTTP
  * without maintaining persistent connections.
  */
-import type { FetchImpl } from "@oh-my-pi/pi-ai";
-import { isRecord, logger, readSseEvents } from "@oh-my-pi/pi-utils";
+import type { FetchImpl } from "@buddy-shark/pi-ai";
+import { isRecord, logger, readSseEvents } from "@buddy-shark/pi-utils";
 import { redactUrlForLog } from "../utils/redact-url";
 import type { JsonRpcResponse } from "./types";
 

@@ -8,10 +8,10 @@
  * follow in a `failed logs` section (the last ten lines collapsed, or why
  * the tail is missing on one row).
  */
-import type { UiNode } from "@oh-my-pi/pi-tui";
-import type { Block, PaintContext } from "@oh-my-pi/pi-tui/term/paint";
-import { replaceTabs, truncate, visibleWidth, wrap } from "@oh-my-pi/pi-tui/text/width";
-import type { Theme } from "@oh-my-pi/pi-tui/theme/contract";
+import type { UiNode } from "@buddy-shark/pi-tui";
+import type { Block, PaintContext } from "@buddy-shark/pi-tui/term/paint";
+import { replaceTabs, truncate, visibleWidth, wrap } from "@buddy-shark/pi-tui/text/width";
+import type { Theme } from "@buddy-shark/pi-tui/theme/contract";
 import type { GithubState, GithubTerm, GithubTermFailedLog, GithubTermJob } from "../../tools/github";
 import { expandHint, type FrameSection, frameInner, frameRows, isActive, moreLinesHint, spinnerGlyph } from "./frame";
 import { defineToolLook, toolProps } from "./look";

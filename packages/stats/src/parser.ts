@@ -12,9 +12,9 @@ import {
 	type ToolCall,
 	type ToolResultMessage,
 	type Usage,
-} from "@oh-my-pi/pi-ai";
-import { classifyModel } from "@oh-my-pi/pi-catalog/compat/taxonomy";
-import { getSessionsDir, isEnoent, readLines } from "@oh-my-pi/pi-utils";
+} from "@buddy-shark/pi-ai";
+import { classifyModel } from "@buddy-shark/pi-catalog/compat/taxonomy";
+import { getSessionsDir, isEnoent, readLines } from "@buddy-shark/pi-utils";
 import type {
 	AgentType,
 	MessageStatsInput,

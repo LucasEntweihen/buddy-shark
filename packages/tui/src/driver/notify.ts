@@ -9,7 +9,7 @@
  * `PI_NOTIFICATIONS=off|0|false` suppresses every notification, and nothing
  * is sent while the terminal is headless (tests, non-interactive runs).
  */
-import { isTerminalHeadless } from "@oh-my-pi/pi-utils/env";
+import { isTerminalHeadless } from "@buddy-shark/pi-utils/env";
 import type { NotifyProtocol } from "./caps/identity";
 import { sendDesktopNotification, shouldDeliverDesktopNotification } from "./desktop-notify";
 import type { Env } from "./mux/detect";

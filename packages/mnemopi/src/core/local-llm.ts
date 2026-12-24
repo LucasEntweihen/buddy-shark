@@ -7,9 +7,9 @@ import {
 	type Model,
 	retryTransientCompletion,
 	withAuth,
-} from "@oh-my-pi/pi-ai";
-import { ProviderHttpError } from "@oh-my-pi/pi-ai/error";
-import { fetchWithRetry } from "@oh-my-pi/pi-utils";
+} from "@buddy-shark/pi-ai";
+import { ProviderHttpError } from "@buddy-shark/pi-ai/error";
+import { fetchWithRetry } from "@buddy-shark/pi-utils";
 import { type CompleteOptions, callHostLlm, getHostLlmBackend } from "./llm-backends";
 import { envFlag, envInt, envString } from "../util/env";
 import {

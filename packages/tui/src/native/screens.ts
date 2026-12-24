@@ -20,7 +20,7 @@
  * the root of the key and event paths of what it holds, so handlers on it
  * keep working.
  */
-import type { TspFrame } from "@oh-my-pi/pi-wire";
+import type { TspFrame } from "@buddy-shark/pi-wire";
 import type { InputEvent } from "../driver/contract";
 import type { KeyEvent } from "../events";
 import type { UiNode } from "../node";

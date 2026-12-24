@@ -1,5 +1,5 @@
 import type { ExtensionDashboardRuntime } from "../../../extensibility/inventory/extension-dashboard";
-import { getMCPConfigPath } from "@oh-my-pi/pi-utils";
+import { getMCPConfigPath } from "@buddy-shark/pi-utils";
 import { parseRuleAgents, parseRuleConditionAndScope } from "../../../capability/rule";
 import type { EffectiveExtensionRoots } from "../../../capability/types";
 import type { Settings } from "../../../config/settings";

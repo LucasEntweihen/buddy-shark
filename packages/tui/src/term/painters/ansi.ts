@@ -10,7 +10,7 @@
  * Collapsed, `preview.lines` clamps the rows (the tail when `follow`), with a
  * dim count of the rows left out.
  */
-import type { TspAnsiProps } from "@oh-my-pi/pi-wire";
+import type { TspAnsiProps } from "@buddy-shark/pi-wire";
 import { escapeLength, SgrState, sgrParams } from "../../text/ansi";
 import { replaceTabs, visibleWidth, wrap } from "../../text/width";
 import { type Block, definePainter, EMPTY_BLOCK, type PaintContext } from "../paint";

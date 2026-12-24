@@ -21,7 +21,7 @@
  * (Warp, or forced) blanks the viewport and paints nothing until the drag
  * settles. See docs/tui-core-renderer.md and docs/tui-runtime-internals.md.
  */
-import { logger } from "@oh-my-pi/pi-utils";
+import { logger } from "@buddy-shark/pi-utils";
 import type { FramePlan } from "../contract";
 import type { KeyboardScreenModes } from "../io";
 import {

@@ -9,9 +9,9 @@ import {
 	HighlightStream,
 	highlightCode as nativeHighlight,
 	supportsLanguage as nativeSupports,
-} from "@oh-my-pi/pi-natives";
-import { LRUCache } from "@oh-my-pi/pi-utils/lru";
-import type { TspSpan } from "@oh-my-pi/pi-wire";
+} from "@buddy-shark/pi-natives";
+import { LRUCache } from "@buddy-shark/pi-utils/lru";
+import type { TspSpan } from "@buddy-shark/pi-wire";
 import type { Theme } from "../theme/contract";
 import { sgrParams, tokens } from "./ansi";
 

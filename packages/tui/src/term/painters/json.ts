@@ -4,7 +4,7 @@
  * below on `├─`/`└─` branches, deeper ones fold to an inline preview
  * (`{id: "x", stars: 3}`) cut to the row. Scalars are colored like code.
  */
-import type { TspJsonProps } from "@oh-my-pi/pi-wire";
+import type { TspJsonProps } from "@buddy-shark/pi-wire";
 import type { Theme } from "../../theme/contract";
 import { replaceTabs, truncate } from "../../text/width";
 import { type Block, definePainter } from "../paint";

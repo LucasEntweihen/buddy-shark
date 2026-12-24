@@ -18,10 +18,10 @@
  * on main. Main pushes the resulting changes before it answers the call, so the
  * mirror has applied them when the call resolves.
  */
-import type { Api, AssistantMessageEvent, Context, Model, SimpleStreamOptions } from "@oh-my-pi/pi-ai";
-import { AssistantMessageEventStream } from "@oh-my-pi/pi-ai/utils/event-stream";
-import type { ModelRefreshStrategy } from "@oh-my-pi/pi-catalog/model-manager";
-import { type FetchImpl, logger } from "@oh-my-pi/pi-utils";
+import type { Api, AssistantMessageEvent, Context, Model, SimpleStreamOptions } from "@buddy-shark/pi-ai";
+import { AssistantMessageEventStream } from "@buddy-shark/pi-ai/utils/event-stream";
+import type { ModelRefreshStrategy } from "@buddy-shark/pi-catalog/model-manager";
+import { type FetchImpl, logger } from "@buddy-shark/pi-utils";
 import type {
 	ModelRegistry,
 	ModelRegistryMirrorBatch,

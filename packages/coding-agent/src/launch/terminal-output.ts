@@ -1,5 +1,5 @@
-import { logger } from "@oh-my-pi/pi-utils";
-import xterm, { type Terminal as XtermTerminal } from "@oh-my-pi/pi-utils/vterm";
+import { logger } from "@buddy-shark/pi-utils";
+import xterm, { type Terminal as XtermTerminal } from "@buddy-shark/pi-utils/vterm";
 import { DAEMON_PTY_COLUMNS, DAEMON_PTY_ROWS } from "../daemon/protocol";
 
 const VIRTUAL_SCROLLBACK_ROWS = 4_096;

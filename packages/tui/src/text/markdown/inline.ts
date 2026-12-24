@@ -2,7 +2,7 @@
  * Inline Markdown → one styled string (may hold `\n` from hard breaks and
  * soft line breaks; the block renderer wraps it).
  */
-import type { TspSpan } from "@oh-my-pi/pi-wire";
+import type { TspSpan } from "@buddy-shark/pi-wire";
 import { latexToUnicode } from "../latex";
 import type { MathToken, Token, Tokens } from "./lexer";
 import { extensionLinkMarker } from "./links";

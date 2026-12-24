@@ -1,11 +1,11 @@
 /**
  * Manage skills (search, install, list, inspect, update, doctor).
  */
-import { Args, Command, Flags } from "@oh-my-pi/pi-utils/cli";
+import { Args, Command, Flags } from "@buddy-shark/pi-utils/cli";
 import { skillsHelp as commandHelp } from "../cli/command-help";
 import { type SkillsAction, type SkillsCommandArgs, runSkillsCommand } from "../cli/skills-cli";
-import { loadThemeSync } from "@oh-my-pi/pi-tui/theme/loader";
-import { setCurrentTheme } from "@oh-my-pi/pi-tui/theme/runtime";
+import { loadThemeSync } from "@buddy-shark/pi-tui/theme/loader";
+import { setCurrentTheme } from "@buddy-shark/pi-tui/theme/runtime";
 
 function initTheme(name?: string): void {
 	setCurrentTheme(loadThemeSync(name ?? "dark"));

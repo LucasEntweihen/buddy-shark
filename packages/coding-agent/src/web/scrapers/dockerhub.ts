@@ -1,5 +1,5 @@
-import { tryParseJson } from "@oh-my-pi/pi-utils";
-import { formatBytes } from "@oh-my-pi/pi-utils";
+import { tryParseJson } from "@buddy-shark/pi-utils";
+import { formatBytes } from "@buddy-shark/pi-utils";
 import type { RenderResult, SpecialHandler } from "./types";
 import { buildResult, formatIsoDate, formatNumber, loadPage } from "./types";
 

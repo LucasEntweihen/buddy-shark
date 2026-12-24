@@ -11,11 +11,11 @@
  *   starts above the view, else down to its end; the wheel scrolls it three
  *   rows a notch. A scrollbar takes the last column while it overflows.
  */
-import type { UiNode } from "@oh-my-pi/pi-tui";
-import type { Block, PaintContext } from "@oh-my-pi/pi-tui/term/paint";
-import { pickerState } from "@oh-my-pi/pi-tui/term/painters/picker";
-import { SgrState } from "@oh-my-pi/pi-tui/text/ansi";
-import { padTo, sliceCells, truncate, visibleWidth } from "@oh-my-pi/pi-tui/text/width";
+import type { UiNode } from "@buddy-shark/pi-tui";
+import type { Block, PaintContext } from "@buddy-shark/pi-tui/term/paint";
+import { pickerState } from "@buddy-shark/pi-tui/term/painters/picker";
+import { SgrState } from "@buddy-shark/pi-tui/text/ansi";
+import { padTo, sliceCells, truncate, visibleWidth } from "@buddy-shark/pi-tui/text/width";
 import "../messages";
 import "../tools";
 import "../transcript/read-group";

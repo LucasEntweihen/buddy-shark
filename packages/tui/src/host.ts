@@ -31,8 +31,8 @@ import type { Theme } from "./theme/contract";
 import type { FramePlan, InputEvent, TerminalDriver } from "./driver/contract";
 import type { MouseTracking } from "./driver/io";
 import { CURSOR_HIDE } from "./driver/output/ansi";
-import { logger } from "@oh-my-pi/pi-utils";
-import { markExpectedCleanupError } from "@oh-my-pi/pi-utils/postmortem";
+import { logger } from "@buddy-shark/pi-utils";
+import { markExpectedCleanupError } from "@buddy-shark/pi-utils/postmortem";
 import { type Accessor, type Reactive, signal } from "./reactive";
 
 /** Configuration of {@link startHost}. */

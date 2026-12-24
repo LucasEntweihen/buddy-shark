@@ -53,10 +53,10 @@
  * re-attached to the compaction summary message on every context rebuild.
  */
 
-import { type } from "@oh-my-pi/omptype";
-import type { Api, ImageContent, Message, Model, TextContent } from "@oh-my-pi/pi-ai";
-import { reachesBudgetedHost } from "@oh-my-pi/pi-ai/providers/anthropic-state";
-import { resolveCatalogPolicy } from "@oh-my-pi/pi-catalog/compat/catalog-policy";
+import { type } from "@buddy-shark/omptype";
+import type { Api, ImageContent, Message, Model, TextContent } from "@buddy-shark/pi-ai";
+import { reachesBudgetedHost } from "@buddy-shark/pi-ai/providers/anthropic-state";
+import { resolveCatalogPolicy } from "@buddy-shark/pi-catalog/compat/catalog-policy";
 import {
 	type ImageSize,
 	type ImageTokenization,
@@ -64,12 +64,12 @@ import {
 	imageTokens,
 	resolveImageMaxEdge,
 	resolveImageTokenization,
-} from "@oh-my-pi/pi-catalog/compat/image-tokenization";
-import { resolveImageCountBudget, resolveInlineImageByteBudget } from "@oh-my-pi/pi-catalog/compat/request-size";
-import { classifyModel, compareRevision, parseRevision } from "@oh-my-pi/pi-catalog/identity";
-import { renderSnapcompactPng, snapcompactSupportedChars } from "@oh-my-pi/pi-natives";
-import { formatGroupedPaths, isRecord, prompt, withLoopPhase } from "@oh-my-pi/pi-utils";
-import { INTENT_FIELD } from "@oh-my-pi/pi-wire";
+} from "@buddy-shark/pi-catalog/compat/image-tokenization";
+import { resolveImageCountBudget, resolveInlineImageByteBudget } from "@buddy-shark/pi-catalog/compat/request-size";
+import { classifyModel, compareRevision, parseRevision } from "@buddy-shark/pi-catalog/identity";
+import { renderSnapcompactPng, snapcompactSupportedChars } from "@buddy-shark/pi-natives";
+import { formatGroupedPaths, isRecord, prompt, withLoopPhase } from "@buddy-shark/pi-utils";
+import { INTENT_FIELD } from "@buddy-shark/pi-wire";
 import fileOperationsTemplate from "./prompts/file-operations.md" with { type: "text" };
 import snapcompactSummaryPrompt from "./prompts/snapcompact-summary.md" with { type: "text" };
 

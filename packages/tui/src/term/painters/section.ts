@@ -3,8 +3,8 @@
  * after), then its children indented two cells; a collapsed section shows its
  * head only.
  */
-import { formatDuration } from "@oh-my-pi/pi-utils";
-import type { TspSectionProps, TspTone } from "@oh-my-pi/pi-wire";
+import { formatDuration } from "@buddy-shark/pi-utils";
+import type { TspSectionProps, TspTone } from "@buddy-shark/pi-wire";
 import { truncate } from "../../text/width";
 import { type Block, definePainter, EMPTY_BLOCK } from "../paint";
 import { bodyRows, marker } from "./card";

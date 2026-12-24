@@ -12,9 +12,9 @@ import {
 	type TokenizerThis,
 	type Tokens,
 	type TokensList,
-} from "@oh-my-pi/pi-utils/marked";
-import { LRUCache } from "@oh-my-pi/pi-utils/lru";
-import { mathBlockInContext, mathSpanInContext, mathStartIndex } from "@oh-my-pi/pi-utils/math-delimiters";
+} from "@buddy-shark/pi-utils/marked";
+import { LRUCache } from "@buddy-shark/pi-utils/lru";
+import { mathBlockInContext, mathSpanInContext, mathStartIndex } from "@buddy-shark/pi-utils/math-delimiters";
 
 /** A math span or block. */
 export interface MathToken {

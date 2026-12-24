@@ -4,7 +4,7 @@
  * coordinates both for the agent's readback markers and for the session's fold recovery state.
  */
 import type { SpotlightReason } from "../../tools/details/spotlight";
-import { countNewlines } from "@oh-my-pi/pi-utils";
+import { countNewlines } from "@buddy-shark/pi-utils";
 import { fileLines, readTargets, resolveTarget, SOURCE_PATH } from "./command";
 import { bump, noteRank, noteWhy, type Origin, type Run, scoreLines, shifted, spanShares } from "./run";
 import { type LineRun, renderFolds, type SourcePeak, type View } from "./view";

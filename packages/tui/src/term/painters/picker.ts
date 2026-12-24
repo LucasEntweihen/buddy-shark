@@ -25,7 +25,7 @@ import type {
 	TspPickerProps,
 	TspSpan,
 	TspText,
-} from "@oh-my-pi/pi-wire";
+} from "@buddy-shark/pi-wire";
 import type { UiNode } from "../../node";
 import { type Signal, signal } from "../../reactive";
 import type { Theme } from "../../theme/contract";

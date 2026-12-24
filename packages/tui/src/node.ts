@@ -11,7 +11,7 @@
  * something they read changes, so backends can cache by identity and only
  * revisit changed paths.
  */
-import { TSP_TEXT_KINDS, type TspCommonProps, type TspKind, type TspProps } from "@oh-my-pi/pi-wire";
+import { TSP_TEXT_KINDS, type TspCommonProps, type TspKind, type TspProps } from "@buddy-shark/pi-wire";
 import { resolveChildren } from "./children";
 import type { KeyEvent, PasteEvent, UiEvent } from "./events";
 import { type Accessor, computed, getOwner, onCleanup, read, signal, structural } from "./reactive";

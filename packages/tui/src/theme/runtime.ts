@@ -5,7 +5,7 @@
  * of custom theme files.
  */
 import * as fs from "node:fs";
-import { logger } from "@oh-my-pi/pi-utils";
+import { logger } from "@buddy-shark/pi-utils";
 import type { TerminalCapabilities } from "../driver/contract";
 import { type Accessor, signal } from "../reactive";
 import { type ColorDepth, depthOf } from "./color";

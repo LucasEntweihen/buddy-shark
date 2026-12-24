@@ -4,8 +4,8 @@
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { getCustomThemesDir } from "@oh-my-pi/pi-utils/dirs";
-import { isEnoent } from "@oh-my-pi/pi-utils/fs-error";
+import { getCustomThemesDir } from "@buddy-shark/pi-utils/dirs";
+import { isEnoent } from "@buddy-shark/pi-utils/fs-error";
 import DARK from "./data/dark.json" with { type: "json" };
 import DEFAULTS from "./data/defaults.json" with { type: "json" };
 import LIGHT from "./data/light.json" with { type: "json" };

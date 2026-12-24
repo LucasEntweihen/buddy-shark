@@ -1,4 +1,4 @@
-import type { SessionHeader, SessionState } from "@oh-my-pi/pi-wire";
+import type { SessionHeader, SessionState } from "@buddy-shark/pi-wire";
 import { LogOut, PanelRight, Volume2, VolumeX } from "lucide-react";
 import type { ReactNode } from "react";
 import { memo } from "react";

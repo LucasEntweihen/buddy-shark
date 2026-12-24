@@ -14,7 +14,7 @@
  * a role painter; such nodes are theirs to draw and drive (the widget leaves
  * them alone).
  */
-import type { TspPrefsControl, TspPrefsProps, TspPrefsRow } from "@oh-my-pi/pi-wire";
+import type { TspPrefsControl, TspPrefsProps, TspPrefsRow } from "@buddy-shark/pi-wire";
 import type { UiNode } from "../../node";
 import type { Theme } from "../../theme/contract";
 import { sliceCells, spaces, truncate, visibleWidth, wrap } from "../../text/width";

@@ -8,8 +8,8 @@
  *
  * See https://docs.firecrawl.dev/api-reference/endpoint/scrape.
  */
-import { type FetchImpl, getEnvApiKey } from "@oh-my-pi/pi-ai";
-import { fetchWithRetry } from "@oh-my-pi/pi-utils";
+import { type FetchImpl, getEnvApiKey } from "@buddy-shark/pi-ai";
+import { fetchWithRetry } from "@buddy-shark/pi-utils";
 import type { AgentStorageApi } from "../session/agent-storage";
 import { findCredential, withHardTimeout } from "./search/providers/utils";
 

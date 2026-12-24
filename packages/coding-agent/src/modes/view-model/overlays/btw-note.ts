@@ -1,4 +1,4 @@
-import type { TspMenuEntry } from "@oh-my-pi/pi-wire";
+import type { TspMenuEntry } from "@buddy-shark/pi-wire";
 import { type BtwHistoryRecord } from "../../../session/btw-history-model";
 import { type BtwInjectState } from "./btw-inject";
 

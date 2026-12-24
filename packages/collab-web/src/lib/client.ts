@@ -25,8 +25,8 @@ import type {
 	SessionState,
 	SubagentLifecyclePayload,
 	SubagentProgressPayload,
-} from "@oh-my-pi/pi-wire";
-import { takeAutoRejoin } from "@oh-my-pi/pi-wire";
+} from "@buddy-shark/pi-wire";
+import { takeAutoRejoin } from "@buddy-shark/pi-wire";
 import { importRoomKey } from "./codec";
 import { COLLAB_PROTO, encodeBase64Url, parseCollabLink } from "./link";
 import { CollabSocket } from "./socket";

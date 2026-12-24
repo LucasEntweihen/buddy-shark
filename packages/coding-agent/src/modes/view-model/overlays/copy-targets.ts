@@ -1,7 +1,7 @@
-import type { AgentMessage } from "@oh-my-pi/pi-agent-core";
-import type { ToolCall } from "@oh-my-pi/pi-ai";
-import { lexMarkdown } from "@oh-my-pi/pi-tui/text/markdown/lexer";
-import type { Token, Tokens } from "@oh-my-pi/pi-utils/marked";
+import type { AgentMessage } from "@buddy-shark/pi-agent-core";
+import type { ToolCall } from "@buddy-shark/pi-ai";
+import { lexMarkdown } from "@buddy-shark/pi-tui/text/markdown/lexer";
+import type { Token, Tokens } from "@buddy-shark/pi-utils/marked";
 
 /** A runnable command found in the transcript. */
 export interface LastCommand {

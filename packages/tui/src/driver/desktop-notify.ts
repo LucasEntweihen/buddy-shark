@@ -10,7 +10,7 @@
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { $which } from "@oh-my-pi/pi-utils";
+import { $which } from "@buddy-shark/pi-utils";
 import type { Env } from "./mux/detect";
 import type { TerminalNotification } from "./notify";
 

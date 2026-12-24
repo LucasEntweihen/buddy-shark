@@ -10,8 +10,8 @@
  * (`spotlight.experiment.scoreFree`) is shaped without Spotlight by the no-score rules (`scoreFree: true`). Every
  * trace sizes the plain result (`plainChars`, `plainTokens`); savings count against it.
  */
-import type { AgentToolResult } from "@oh-my-pi/pi-agent-core";
-import type { ImageContent, TextContent } from "@oh-my-pi/pi-ai";
+import type { AgentToolResult } from "@buddy-shark/pi-agent-core";
+import type { ImageContent, TextContent } from "@buddy-shark/pi-ai";
 import {
 	encodeHeat,
 	keptRanges,
@@ -21,7 +21,7 @@ import {
 	type SpotlightWindow,
 } from "../tools/details/spotlight";
 import { formatOutputNotice, type OutputMeta } from "../tools/output-meta-format";
-import { isRecord, logger } from "@oh-my-pi/pi-utils";
+import { isRecord, logger } from "@buddy-shark/pi-utils";
 import type { ToolSession } from "../tools";
 import { buildCallContext, callSummary } from "./context";
 import { RecordingScorer, SCORE_FREE_SCORER } from "./scorer";

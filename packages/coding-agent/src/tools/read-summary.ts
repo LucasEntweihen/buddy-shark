@@ -1,6 +1,6 @@
 import * as path from "node:path";
-import { type SummaryResult, summarizeCodeAsync } from "@oh-my-pi/pi-natives";
-import { LRUCache } from "@oh-my-pi/pi-utils/lru";
+import { type SummaryResult, summarizeCodeAsync } from "@buddy-shark/pi-natives";
+import { LRUCache } from "@buddy-shark/pi-utils/lru";
 import { isMarkdownPath } from "../utils/lang-from-path";
 import type { ClientBridge } from "../session/client-bridge";
 import type { ToolSession } from "../sdk";

@@ -15,7 +15,7 @@
  * holds the focus. Chrome around the field (frames, gutters, status) belongs
  * to the screen's role painter, which paints the field through `cx.paint`.
  */
-import type { TspEditorDecoration, TspSpan, TspText } from "@oh-my-pi/pi-wire";
+import type { TspEditorDecoration, TspSpan, TspText } from "@buddy-shark/pi-wire";
 import type { UiNode } from "../../node";
 import { fgSgr } from "../../theme/color";
 import type { Theme } from "../../theme/contract";

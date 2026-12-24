@@ -1,6 +1,6 @@
-/** @jsxImportSource @oh-my-pi/pi-tui */
+/** @jsxImportSource @buddy-shark/pi-tui */
 /** The show-images selector: images inline in the terminal, or text placeholders. */
-import type { JSXNode } from "@oh-my-pi/pi-tui";
+import type { JSXNode } from "@buddy-shark/pi-tui";
 import { SelectSheet } from "./select-sheet";
 
 export interface ShowImagesSelectorProps {

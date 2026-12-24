@@ -9,8 +9,8 @@
  * `mark`. Every other escape is dropped; control characters and lone
  * surrogates are removed and tabs expanded.
  */
-import { sanitizeText } from "@oh-my-pi/pi-utils";
-import type { TspSpan } from "@oh-my-pi/pi-wire";
+import { sanitizeText } from "@buddy-shark/pi-utils";
+import type { TspSpan } from "@buddy-shark/pi-wire";
 import DARK from "../theme/data/dark.json" with { type: "json" };
 import { currentTheme } from "../theme/runtime";
 import { type BackgroundKey, type ForegroundKey, isForegroundKey } from "../theme/schema";

@@ -1,7 +1,7 @@
-import type { AgentMessage } from "@oh-my-pi/pi-agent-core";
-import type { Message } from "@oh-my-pi/pi-ai";
-import { isRecord } from "@oh-my-pi/pi-utils";
-import { INTENT_FIELD } from "@oh-my-pi/pi-wire";
+import type { AgentMessage } from "@buddy-shark/pi-agent-core";
+import type { Message } from "@buddy-shark/pi-ai";
+import { isRecord } from "@buddy-shark/pi-utils";
+import { INTENT_FIELD } from "@buddy-shark/pi-wire";
 import { type CallContext, CONTEXT_FIELD_CHARS } from "./types";
 
 /** Earlier bash commands a {@link CallContext} carries. */

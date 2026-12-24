@@ -1,8 +1,8 @@
-import type { PipeStreamInfo, PipeStreams } from "@oh-my-pi/pi-natives";
+import type { PipeStreamInfo, PipeStreams } from "@buddy-shark/pi-natives";
 import { collapseCommand } from "../cli/ps-model";
 import { shortenPath } from "../utils/render-utils";
 import { shellStreamId } from "../tools/shell-steps";
-import { truncate } from "@oh-my-pi/pi-utils";
+import { truncate } from "@buddy-shark/pi-utils";
 import type { JobTextChunk, JobTextSource } from "./types";
 
 /** Longest stream label: `producer → consumer` on one line. */

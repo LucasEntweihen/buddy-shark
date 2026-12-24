@@ -13,6 +13,7 @@ import {
 	dialog,
 	Menu,
 	type MessageBoxOptions,
+	nativeImage,
 	nativeTheme,
 	screen,
 	shell,
@@ -153,6 +154,17 @@ export class WindowManager {
 				preload: join(__dirname, "../preload/index.cjs"),
 			},
 		});
+
+		// Garante que o ícone da janela seja aplicado mesmo quando a resolução
+		// de caminho falha no empacotamento asar (app.getAppPath aponta dentro
+		// do asar; process.resourcesPath aponta para resources/ ao lado dele).
+		if (resolvedIconPath) {
+			try {
+				win.setIcon(nativeImage.createFromPath(resolvedIconPath));
+			} catch {
+				// Ícone indisponível: a janela abre com o ícone padrão do Electron.
+			}
+		}
 
 		win.webContents.on("context-menu", (_event, params) => {
 			const template = editableContextMenuTemplate(params, mainT("menu.addToDictionary", getMainLanguage()), {

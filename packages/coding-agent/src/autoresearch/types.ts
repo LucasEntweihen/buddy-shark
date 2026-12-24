@@ -1,5 +1,5 @@
 import type { ASIData, NumericMetricMap, ExperimentState } from "./tool-details";
-import type { AgentToolResult } from "@oh-my-pi/pi-agent-core";
+import type { AgentToolResult } from "@buddy-shark/pi-agent-core";
 import type { ExtensionAPI, ExtensionContext } from "../extensibility/extensions";
 import type { SessionEntry } from "../session/session-entries";
 import type { DashboardController } from "./dashboard";

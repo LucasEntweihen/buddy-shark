@@ -5,7 +5,7 @@
  * gutter unless `wrap` is false, which cuts them at the width instead.
  * `text` (unified or omsk compact diff text) stands in for `hunks`.
  */
-import type { TspDiffHunk, TspDiffProps } from "@oh-my-pi/pi-wire";
+import type { TspDiffHunk, TspDiffProps } from "@buddy-shark/pi-wire";
 import { compactDiffText, parseCompactDiff, parseUnifiedDiff, renderDiff, renderDiffHunks } from "../../text/diff";
 import { truncate } from "../../text/width";
 import { definePainter, EMPTY_BLOCK } from "../paint";

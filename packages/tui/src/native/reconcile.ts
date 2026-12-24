@@ -43,7 +43,7 @@ import {
 	type TspOp,
 	type TspOverlayAnchor,
 	type TspOverlayProps,
-} from "@oh-my-pi/pi-wire";
+} from "@buddy-shark/pi-wire";
 import type { UiEvent } from "../events";
 import type { CanvasProps, UiNode } from "../node";
 import { type Accessor, computed, createRoot, effect, untrack } from "../reactive";
