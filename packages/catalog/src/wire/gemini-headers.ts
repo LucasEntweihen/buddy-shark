@@ -19,7 +19,7 @@ import type { AntigravityModelWireProfile } from "../types";
  * {@link getAntigravityPlatform}. The changelist is identical across those
  * builds. Overrides: PI_AI_ANTIGRAVITY_VERSION / _CL / _OS / _ARCH.
  */
-export const DEFAULT_ANTIGRAVITY_VERSION = "2.34.0";
+export const DEFAULT_ANTIGRAVITY_VERSION = "2.34.1";
 
 const ANTIGRAVITY_VERSION_MANIFEST_URL =
 	"https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/manifest/latest-arm64-mac.yml";
