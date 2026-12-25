@@ -1,41 +1,41 @@
 /**
- * Centralized path helpers for omsk config directories.
+ * Centralized path helpers for buddyshark config directories.
  *
- * Uses PI_CONFIG_DIR (default ".omsk") for the config root and
+ * Uses PI_CONFIG_DIR (default ".buddyshark") for the config root and
  * PI_CODING_AGENT_DIR to override the agent directory.
  *
  * On Linux, if XDG_DATA_HOME / XDG_STATE_HOME / XDG_CACHE_HOME environment
  * variables are set, paths are redirected to XDG-compliant locations under
- * $XDG_*_HOME/omsk/. This requires running `omsk config migrate` first to
+ * $XDG_*_HOME/buddyshark/. This requires running `buddyshark config migrate` first to
  * move data to the new locations. No filesystem existence checks are performed
- * — if the env var is set, omsk trusts that the migration has been done.
+ * — if the env var is set, buddyshark trusts that the migration has been done.
  */
 
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { expandWindowsLongPath } from "@oh-my-pi/pi-natives/path";
+import { expandWindowsLongPath } from "@buddy-shark/pi-natives/path";
 import { engines } from "../package.json" with { type: "json" };
 import { isEnoent, isEnotdir } from "./fs-error";
 import { isBunTestRuntime } from "./test-runtime";
 
-/** App name (e.g. "omsk") */
-export const APP_NAME: string = "omsk";
+/** App name (e.g. "buddyshark") */
+export const APP_NAME: string = "buddyshark";
 
-/** Display name shown in TUI surfaces (e.g. "ohmyshark") */
-export const DISPLAY_NAME: string = "ohmyshark";
+/** Display name shown in TUI surfaces (e.g. "buddyshark") */
+export const DISPLAY_NAME: string = "buddyshark";
 
 /** Downstream product version, independent of the upstream technical VERSION. */
-export const PRODUCT_VERSION: string = "2.1.0";
+export const PRODUCT_VERSION: string = "2.1.3";
 
 /** Product byline shown in TUI titles and splash surfaces. */
 export const PRODUCT_BYLINE: string = "Buddy Shark — built by LucasEntweihen";
 
 /** Public homepage that inference gateways (OpenRouter, Vercel AI Gateway) credit traffic to. */
-export const APP_URL: string = "https://ohmyshark.vercel.app/";
+export const APP_URL: string = "https://buddyshark.dev/";
 
-/** Config directory name (e.g. ".omsk") */
-export const CONFIG_DIR_NAME: string = ".omsk";
+/** Config directory name (e.g. ".buddyshark") */
+export const CONFIG_DIR_NAME: string = ".buddyshark";
 
 /** Ordered main settings filenames: canonical write target first, legacy-compatible YAML fallback second. */
 export const MAIN_CONFIG_FILENAMES = ["config.yml", "config.yaml"] as const;
@@ -43,7 +43,7 @@ export const MAIN_CONFIG_FILENAMES = ["config.yml", "config.yaml"] as const;
 /** Product version reported across CLI, TUI, and updater */
 export const VERSION: string = PRODUCT_VERSION;
 
-/** Default User-Agent header string (e.g. "omsk/0.1.2") */
+/** Default User-Agent header string (e.g. "buddyshark/0.1.2") */
 export const USER_AGENT = `${APP_NAME}/${PRODUCT_VERSION}`;
 
 /** Minimum Bun version */
@@ -67,7 +67,7 @@ const WINDOWS_RESERVED_BASENAME_RE = /^(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])(?:\
  * default (empty string, whitespace, or the explicit "default" sentinel) and
  * throws for syntactically invalid or platform-reserved names.
  *
- * Exported so consumers of `@oh-my-pi/pi-utils/dirs` (CLI bootstrap, tests,
+ * Exported so consumers of `@buddy-shark/pi-utils/dirs` (CLI bootstrap, tests,
  * downstream tools) can validate user input without re-deriving the rules.
  */
 export function normalizeProfileName(profile: string | undefined): string | undefined {
@@ -81,7 +81,7 @@ export function normalizeProfileName(profile: string | undefined): string | unde
 		WINDOWS_RESERVED_BASENAME_RE.test(normalized)
 	) {
 		throw new Error(
-			`Invalid OMSK profile "${profile}". Profile names must match ${PROFILE_NAME_RE.source}, ` +
+			`Invalid BUDDYSHARK profile "${profile}". Profile names must match ${PROFILE_NAME_RE.source}, ` +
 				`cannot be "." or "..", cannot end with ".", and cannot be a Windows reserved device name ` +
 				`(CON, PRN, AUX, NUL, COM0-9, LPT0-9, or any of those with an extension).`,
 		);
@@ -97,8 +97,8 @@ export function normalizeProfileName(profile: string | undefined): string | unde
  * than silently inheriting `PI_PROFILE`. Delegates validation/normalization to
  * {@link normalizeProfileName} (which throws on a syntactically invalid value).
  */
-export function resolveProfileEnv(omsk: string | undefined, pi: string | undefined): string | undefined {
-	return normalizeProfileName(omsk !== undefined ? omsk : pi);
+export function resolveProfileEnv(buddyshark: string | undefined, pi: string | undefined): string | undefined {
+	return normalizeProfileName(buddyshark !== undefined ? buddyshark : pi);
 }
 
 function getProfileFromEnv(): string | undefined {
@@ -111,7 +111,7 @@ function getProfileFromEnv(): string | undefined {
  * crash a bare `import` of this module with an uncaught stack trace before the
  * CLI's error handling is in scope. The default profile is used instead; the
  * CLI re-validates the env (see `runCli` in coding-agent/src/cli.ts) so the
- * user still gets a clean "Invalid OMSK profile" message.
+ * user still gets a clean "Invalid BUDDYSHARK profile" message.
  */
 function readProfileFromEnvSafe(): string | undefined {
 	try {
@@ -121,7 +121,7 @@ function readProfileFromEnvSafe(): string | undefined {
 	}
 }
 
-/** Profile-independent config root (~/.omsk), shared by every omsk profile. */
+/** Profile-independent config root (~/.buddyshark), shared by every buddyshark profile. */
 export function getBaseConfigRoot(): string {
 	return path.join(os.homedir(), getConfigDirName());
 }
@@ -337,7 +337,7 @@ export function getSafeProjectCwd(): string {
 	return os.homedir();
 }
 
-/** Get the config directory name relative to home (e.g. ".omsk" or PI_CONFIG_DIR override). */
+/** Get the config directory name relative to home (e.g. ".buddyshark" or PI_CONFIG_DIR override). */
 export function getConfigDirName(): string {
 	return process.env.PI_CONFIG_DIR || CONFIG_DIR_NAME;
 }
@@ -349,8 +349,8 @@ export function getConfigDirName(): string {
 type XdgCategory = "data" | "state" | "cache";
 
 /**
- * Resolves and caches all omsk directory paths. On Linux, when XDG environment
- * variables are set, paths are redirected under $XDG_*_HOME/omsk/. A new
+ * Resolves and caches all buddyshark directory paths. On Linux, when XDG environment
+ * variables are set, paths are redirected under $XDG_*_HOME/buddyshark/. A new
  * instance is created whenever the agent directory changes, which naturally
  * invalidates all cached paths.
  */
@@ -359,7 +359,7 @@ class DirResolver {
 	readonly agentDir: string;
 
 	// Per-category base dirs. Without XDG, all three equal configRoot / agentDir.
-	// With XDG on Linux, they point to $XDG_*_HOME/omsk/.
+	// With XDG on Linux, they point to $XDG_*_HOME/buddyshark/.
 	readonly #rootDirs: Record<XdgCategory, string>;
 	readonly #agentDirs: Record<XdgCategory, string>;
 	readonly #baseRootDirs: Record<XdgCategory, string>;
@@ -377,14 +377,14 @@ class DirResolver {
 		const isDefault = this.agentDir === defaultAgent;
 
 		// XDG is a Linux convention. On supported platforms, default profile state
-		// resolves under $XDG_*_HOME/omsk once `omsk config init-xdg` has migrated
+		// resolves under $XDG_*_HOME/buddyshark once `buddyshark config init-xdg` has migrated
 		// the user's data. Named profiles follow a stricter rule: the XDG choice
 		// is keyed on the profile-specific XDG path, never the base app root.
 		//
 		// Why: if we consulted the base app root for named profiles too, the same
-		// profile could resolve to `~/.omsk/profiles/<name>` on first activation
-		// (when no $XDG_*_HOME/omsk exists yet) and then silently move to
-		// `$XDG_*_HOME/omsk/profiles/<name>` the moment the base appeared, orphaning
+		// profile could resolve to `~/.buddyshark/profiles/<name>` on first activation
+		// (when no $XDG_*_HOME/buddyshark exists yet) and then silently move to
+		// `$XDG_*_HOME/buddyshark/profiles/<name>` the moment the base appeared, orphaning
 		// the earlier state. Pinning on the profile path means a profile's location
 		// is decided at first activation and stays put until the user explicitly
 		// migrates it (e.g. by mkdir'ing the XDG profile dir).
@@ -414,7 +414,7 @@ class DirResolver {
 
 		// XDG choice for machine-global paths (daemon scopes shared by every
 		// process): keyed only on the base app root, independent of both the
-		// profile and any agent-dir override, so every omsk process on the machine
+		// profile and any agent-dir override, so every buddyshark process on the machine
 		// agrees on one location. These hold process-scoped runtime state
 		// (sockets, tokens), so there is no migration to protect.
 		const resolveBase = (envVar: string) => {
@@ -433,7 +433,7 @@ class DirResolver {
 			state: xdgState ?? this.configRoot,
 			cache: xdgCache ?? this.configRoot,
 		};
-		// XDG flattens the agent/ prefix: ~/.omsk/agent/sessions → $XDG_DATA_HOME/omsk/sessions
+		// XDG flattens the agent/ prefix: ~/.buddyshark/agent/sessions → $XDG_DATA_HOME/buddyshark/sessions
 		this.#agentDirs = {
 			data: xdgData ?? this.agentDir,
 			state: xdgState ?? this.agentDir,
@@ -484,7 +484,7 @@ class DirResolver {
  * agent dir. The profile source can be the active profile or a lower-priority
  * `PI_PROFILE` that was bypassed because `OMSK_PROFILE` explicitly selected the
  * default profile. Returns `undefined` in those cases so reset falls back to the
- * standard `~/.omsk/agent`.
+ * standard `~/.buddyshark/agent`.
  */
 function resolvePreProfileAgentDir(
 	profile: string | undefined,
@@ -519,7 +519,7 @@ let dirs = new DirResolver({
  * unconditionally deleting the env var. Without the snapshot, a process started
  * with `PI_CODING_AGENT_DIR=/custom` then `setProfile("work")` then
  * `setProfile(undefined)` would silently lose `/custom` and fall back to
- * `~/.omsk/agent`. Captured at module load — ignoring a profile-derived value
+ * `~/.buddyshark/agent`. Captured at module load — ignoring a profile-derived value
  * inherited from a parent's `setProfile` (see {@link resolvePreProfileAgentDir})
  * — and refreshed on `setAgentDir`, since that call is the user explicitly
  * redefining the baseline.
@@ -556,7 +556,7 @@ export function refreshDirsFromEnv(): void {
 // Root directories
 // =============================================================================
 
-/** Get the config root directory (~/.omsk). */
+/** Get the config root directory (~/.buddyshark). */
 export function getConfigRootDir(): string {
 	return dirs.configRoot;
 }
@@ -643,29 +643,29 @@ export function getActiveProfile(): string | undefined {
 export function getProfileRootDir(profile: string | undefined): string {
 	return getProfileConfigRoot(normalizeProfileName(profile));
 }
-/** Get the agent config directory (~/.omsk/agent). */
+/** Get the agent config directory (~/.buddyshark/agent). */
 export function getAgentDir(): string {
 	return dirs.agentDir;
 }
 
-/** Get the project-local config directory (.omsk). */
+/** Get the project-local config directory (.buddyshark). */
 export function getProjectAgentDir(cwd: string = getProjectDir()): string {
 	return path.join(cwd, CONFIG_DIR_NAME);
 }
 
 // =============================================================================
-// Config-root subdirectories (~/.omsk/*)
+// Config-root subdirectories (~/.buddyshark/*)
 // =============================================================================
 
-/** Get the reports directory (~/.omsk/reports). */
+/** Get the reports directory (~/.buddyshark/reports). */
 export function getReportsDir(): string {
 	return dirs.rootSubdir("reports", "state");
 }
 
 /**
- * Get the self-update state directory (~/.omsk/update): the background
+ * Get the self-update state directory (~/.buddyshark/update): the background
  * auto-update's status file and worker log, and the lock that keeps two
- * installs (`omsk update`, auto-update) from running at once.
+ * installs (`buddyshark update`, auto-update) from running at once.
  */
 export function getUpdateStateDir(): string {
 	return dirs.rootSubdir("update", "state");
@@ -681,21 +681,21 @@ export function getTestTempDir(prefix: string): string {
 }
 
 /**
- * Get the logs directory (~/.omsk/logs). `bun test` processes get
- * `<tmpdir>/omsk-test-logs-<uid>` instead, so suites never write into the
+ * Get the logs directory (~/.buddyshark/logs). `bun test` processes get
+ * `<tmpdir>/buddyshark-test-logs-<uid>` instead, so suites never write into the
  * developer's real logs; the uid suffix (as for the test session-owners dir)
  * keeps users of a shared `/tmp` from owning each other's directory.
  */
 export function getLogsDir(): string {
 	if (isBunTestRuntime()) {
-		return getTestTempDir("omsk-test-logs");
+		return getTestTempDir("buddyshark-test-logs");
 	}
 	return dirs.rootSubdir("logs", "state");
 }
 
 /**
  * Local-timezone `YYYY-MM-DD` day key (zero-padded), formatted exactly like
- * the rotating log sink's file naming: log files are named `omsk.<day>.<pid>.log`
+ * the rotating log sink's file naming: log files are named `buddyshark.<day>.<pid>.log`
  * with the LOCAL day, not the UTC day `toISOString()` yields. Anything that
  * computes "today's" log path or matches same-day log files by name must use
  * this key, or between local midnight and UTC midnight it points at files that
@@ -705,13 +705,13 @@ export function localDay(date: Date): string {
 	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-/** Get this process's dated log path (~/.omsk/logs/omsk.YYYY-MM-DD.PID.log, local-day named like the rotating sink). */
+/** Get this process's dated log path (~/.buddyshark/logs/buddyshark.YYYY-MM-DD.PID.log, local-day named like the rotating sink). */
 export function getLogPath(date = new Date(), pid = process.pid): string {
 	return path.join(getLogsDir(), `${APP_NAME}.${localDay(date)}.${pid}.log`);
 }
 
 /**
- * Get the plugins directory (~/.omsk/plugins or its XDG equivalent).
+ * Get the plugins directory (~/.buddyshark/plugins or its XDG equivalent).
  *
  * No-arg form (production callers) goes through the XDG-aware DirResolver so
  * reads and writes always agree. The optional `home` parameter is for test
@@ -726,29 +726,29 @@ export function getPluginsDir(home?: string): string {
 		if (fs.existsSync(target)) return target;
 		const ohmsTarget = path.join(home, ".ohms", "plugins");
 		if (fs.existsSync(ohmsTarget)) return ohmsTarget;
-		const ompTarget = path.join(home, ".omsk", "plugins");
+		const ompTarget = path.join(home, ".buddyshark", "plugins");
 		if (fs.existsSync(ompTarget)) return ompTarget;
 		return target;
 	}
 	return dirs.rootSubdir("plugins", "data");
 }
 
-/** Where npm installs packages (~/.omsk/plugins/node_modules). */
+/** Where npm installs packages (~/.buddyshark/plugins/node_modules). */
 export function getPluginsNodeModules(home?: string): string {
 	return path.join(getPluginsDir(home), "node_modules");
 }
 
-/** Plugin manifest (~/.omsk/plugins/package.json). */
+/** Plugin manifest (~/.buddyshark/plugins/package.json). */
 export function getPluginsPackageJson(home?: string): string {
 	return path.join(getPluginsDir(home), "package.json");
 }
 
-/** Plugin lock file (~/.omsk/plugins/omp-plugins.lock.json). */
+/** Plugin lock file (~/.buddyshark/plugins/buddy-plugins.lock.json). */
 export function getPluginsLockfile(home?: string): string {
-	return path.join(getPluginsDir(home), "omp-plugins.lock.json");
+	return path.join(getPluginsDir(home), "buddy-plugins.lock.json");
 }
 
-/** Get the remote mount directory (~/.omsk/remote). */
+/** Get the remote mount directory (~/.buddyshark/remote). */
 export function getRemoteDir(): string {
 	return dirs.rootSubdir("remote", "data");
 }
@@ -759,9 +759,9 @@ export function getRemoteDir(): string {
  *
  * Worktree bases and the natives directory are process-global: a worktree base
  * is consumed by both creation (PR checkout, task isolation) and cleanup
- * (`omsk worktree`), and every launch extracts or loads the native addon from
+ * (`buddyshark worktree`), and every launch extracts or loads the native addon from
  * the same natives directory. A relative value would resolve against whatever
- * cwd happened to launch `omsk`, so those readers could disagree — we refuse it
+ * cwd happened to launch `buddyshark`, so those readers could disagree — we refuse it
  * rather than silently bind it to cwd.
  */
 function resolveAbsoluteDir(value: string | undefined): string | undefined {
@@ -777,9 +777,9 @@ let worktreesDirOverride: string | undefined;
 
 /**
  * Relocate the base directory for agent-managed worktrees (PR checkouts, task
- * isolation, and `omsk worktree` cleanup all read the same base). Driven by the
+ * isolation, and `buddyshark worktree` cleanup all read the same base). Driven by the
  * `worktree.base` setting in coding-agent; pass `undefined`/empty to clear and
- * fall back to `OMP_WORKTREE_DIR` or the `~/.omsk/wt` default.
+ * fall back to `OMP_WORKTREE_DIR` or the `~/.buddyshark/wt` default.
  *
  * `~` is expanded and a relative path is rejected (see {@link resolveAbsoluteDir}).
  * Returns the absolute path that took effect, or `undefined` if the input was
@@ -794,7 +794,7 @@ export function setWorktreesDir(dir: string | undefined): string | undefined {
 /**
  * Get the agent-managed worktrees directory. Resolution order: the
  * `OMP_WORKTREE_DIR` env var, then the {@link setWorktreesDir} override (the
- * `worktree.base` setting), then the `~/.omsk/wt` default. The env var and the
+ * `worktree.base` setting), then the `~/.buddyshark/wt` default. The env var and the
  * override are both `~`-expanded and must be absolute; a relative value is
  * ignored and resolution falls through.
  */
@@ -802,66 +802,66 @@ export function getWorktreesDir(): string {
 	return resolveAbsoluteDir(process.env.OMP_WORKTREE_DIR) ?? worktreesDirOverride ?? dirs.rootSubdir("wt", "data");
 }
 
-/** Get the SSH control socket directory (~/.omsk/ssh-control). */
+/** Get the SSH control socket directory (~/.buddyshark/ssh-control). */
 export function getSshControlDir(): string {
 	return dirs.rootSubdir("ssh-control", "state");
 }
 
-/** Get the remote host info directory (~/.omsk/remote-host). */
+/** Get the remote host info directory (~/.buddyshark/remote-host). */
 export function getRemoteHostDir(): string {
 	return dirs.rootSubdir("remote-host", "data");
 }
 
-/** Get the managed Python venv directory (~/.omsk/python-env). */
+/** Get the managed Python venv directory (~/.buddyshark/python-env). */
 export function getPythonEnvDir(): string {
 	return dirs.rootSubdir("python-env", "data");
 }
 
-/** Get managed Ghidra installs, JDK, PyGhidra venv and Gradle cache (~/.omsk/ghidra). */
+/** Get managed Ghidra installs, JDK, PyGhidra venv and Gradle cache (~/.buddyshark/ghidra). */
 export function getGhidraDir(): string {
 	return dirs.rootSubdir("ghidra", "data");
 }
 
-/** Get the shared Python gateway state directory (~/.omsk/agent/python-gateway; XDG default: $XDG_STATE_HOME/omsk/python-gateway). */
+/** Get the shared Python gateway state directory (~/.buddyshark/agent/python-gateway; XDG default: $XDG_STATE_HOME/buddyshark/python-gateway). */
 export function getPythonGatewayDir(): string {
 	return dirs.agentSubdir(undefined, "python-gateway", "state");
 }
 
-/** Get the managed Antigravity CLI directory (~/.omsk/antigravity-cli): the `agy` binary and its isolated state. */
+/** Get the managed Antigravity CLI directory (~/.buddyshark/antigravity-cli): the `agy` binary and its isolated state. */
 export function getAntigravityCliDir(): string {
 	return dirs.rootSubdir("antigravity-cli", "data");
 }
 
-/** Get the managed Antigravity SDK directory (~/.omsk/antigravity-sdk): Python venv, worker state, and session checkpoints. */
+/** Get the managed Antigravity SDK directory (~/.buddyshark/antigravity-sdk): Python venv, worker state, and session checkpoints. */
 export function getAntigravitySdkDir(): string {
 	return dirs.rootSubdir("antigravity-sdk", "data");
 }
 
-/** Get the puppeteer sandbox directory (~/.omsk/puppeteer). */
+/** Get the puppeteer sandbox directory (~/.buddyshark/puppeteer). */
 export function getPuppeteerDir(): string {
 	return dirs.rootSubdir("puppeteer", "cache");
 }
 
 /**
  * Get where the WebKit browser engine's host executable is installed: `ABHost` (`ABHost.exe` on Windows)
- * in the ABKit engine directory `~/.o2/lib/abkit`. The location is shared with Tern, so it is outside omsk's
+ * in the ABKit engine directory `~/.o2/lib/abkit`. The location is shared with Tern, so it is outside buddyshark's
  * own directories.
  */
 export function getWebKitHostPath(platform: NodeJS.Platform = process.platform): string {
 	return path.join(os.homedir(), ".o2", "lib", "abkit", platform === "win32" ? "ABHost.exe" : "ABHost");
 }
 
-/** Get the browser relay extension install directory (~/.omsk/browser-relay). */
+/** Get the browser relay extension install directory (~/.buddyshark/browser-relay). */
 export function getBrowserRelayDir(): string {
 	return dirs.rootSubdir("browser-relay", "data");
 }
 
-/** Get the install registry shared by every omsk profile and browser. */
+/** Get the install registry shared by every buddyshark profile and browser. */
 export function getBrowserRelayInstallRegistryFile(): string {
 	return dirs.baseRootSubdir(path.join("browser-relay", "installs.json"));
 }
 
-/** Get the profile root for Chromium browsers the browser tool spawns via `app.path` (~/.omsk/browser-profiles). */
+/** Get the profile root for Chromium browsers the browser tool spawns via `app.path` (~/.buddyshark/browser-profiles). */
 export function getBrowserProfilesDir(): string {
 	return dirs.rootSubdir("browser-profiles", "state");
 }
@@ -871,7 +871,7 @@ export function getDocsRsCacheDir(): string {
 	return dirs.rootSubdir("webcache", "cache");
 }
 
-/** Get the auto-QA grievances SQLite database path (~/.omsk/autoqa.db; XDG: $XDG_DATA_HOME/omsk/autoqa.db). */
+/** Get the auto-QA grievances SQLite database path (~/.buddyshark/autoqa.db; XDG: $XDG_DATA_HOME/buddyshark/autoqa.db). */
 export function getAutoQaDbPath(): string {
 	return dirs.rootSubdir("autoqa.db", "data");
 }
@@ -879,7 +879,7 @@ export function getAutoQaDbPath(): string {
  * Stable 7-character hex digest of an absolute filesystem path.
  *
  * Used to pack the project identity into a single short fs-safe segment
- * (e.g. PR-checkout and task-isolation worktree dirs under `~/.omsk/wt/`).
+ * (e.g. PR-checkout and task-isolation worktree dirs under `~/.buddyshark/wt/`).
  * Bun.hash is non-cryptographic — collision space is ~2^28, which is fine
  * for naming a handful of repos on a single machine. Same input on the
  * same Bun runtime yields the same output.
@@ -888,13 +888,13 @@ export function hashPath(absPath: string): string {
 	return Bun.hash(path.resolve(absPath)).toString(16).padStart(16, "0").slice(-7);
 }
 
-/** Get the path to a single worktree directory (~/.omsk/wt/<segment>). */
+/** Get the path to a single worktree directory (~/.buddyshark/wt/<segment>). */
 export function getWorktreeDir(segment: string): string {
 	return path.join(getWorktreesDir(), segment);
 }
 
 /**
- * Get the GitHub view cache database path (~/.omsk/cache/github-cache.db).
+ * Get the GitHub view cache database path (~/.buddyshark/cache/github-cache.db).
  * Honors the `OMP_GITHUB_CACHE_DB` env var when set so tests can isolate the
  * cache file without touching the rest of the config root.
  */
@@ -904,7 +904,7 @@ export function getGithubCacheDbPath(): string {
 	return dirs.rootSubdir(path.join("cache", "github-cache.db"), "cache");
 }
 /**
- * Get the conventional commit inference cache database path (~/.omsk/cache/commit-inference.db).
+ * Get the conventional commit inference cache database path (~/.buddyshark/cache/commit-inference.db).
  * Honors `OMP_COMMIT_CACHE_DB` so tests and operators can isolate the cache.
  */
 export function getCommitCacheDbPath(): string {
@@ -914,7 +914,7 @@ export function getCommitCacheDbPath(): string {
 }
 
 /**
- * Get the judgment answer cache database path (~/.omsk/cache/judgment-cache.db).
+ * Get the judgment answer cache database path (~/.buddyshark/cache/judgment-cache.db).
  * Honors `OMP_JUDGMENT_CACHE_DB` so tests and operators can isolate the cache.
  */
 export function getJudgmentCacheDbPath(): string {
@@ -929,7 +929,7 @@ export function getLegacyPiExtensionCacheDbPath(): string {
 }
 
 /**
- * Get the encrypted auth-broker snapshot cache path (~/.omsk/cache/auth-broker-snapshot.enc).
+ * Get the encrypted auth-broker snapshot cache path (~/.buddyshark/cache/auth-broker-snapshot.enc).
  * Honors the `OMP_AUTH_BROKER_SNAPSHOT_CACHE` env var when set so tests and
  * operators can isolate or relocate the cache file.
  */
@@ -941,31 +941,31 @@ export function getAuthBrokerSnapshotCachePath(): string {
 
 /**
  * Get the cached OpenAI Codex client version record
- * (~/.omsk/agent/codex-client-version.json; XDG default: $XDG_CACHE_HOME/omsk/codex-client-version.json).
+ * (~/.buddyshark/agent/codex-client-version.json; XDG default: $XDG_CACHE_HOME/buddyshark/codex-client-version.json).
  * It is a refetchable cache, not config, so it belongs under the cache dir.
  */
 export function getCodexClientVersionPath(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, "codex-client-version.json", "cache");
 }
 
-/** Get the commit-author avatar cache directory (~/.omsk/cache/avatars). */
+/** Get the commit-author avatar cache directory (~/.buddyshark/cache/avatars). */
 export function getAvatarCacheDir(): string {
 	return dirs.rootSubdir(path.join("cache", "avatars"), "cache");
 }
 
-/** Get the local FastEmbed model cache directory (~/.omsk/cache/fastembed). */
+/** Get the local FastEmbed model cache directory (~/.buddyshark/cache/fastembed). */
 export function getFastembedCacheDir(): string {
 	return dirs.rootSubdir(path.join("cache", "fastembed"), "cache");
 }
 
-/** Get the on-demand fastembed runtime install root (~/.omsk/cache/fastembed-runtime). */
+/** Get the on-demand fastembed runtime install root (~/.buddyshark/cache/fastembed-runtime). */
 export function getFastembedRuntimeDir(): string {
 	return dirs.rootSubdir(path.join("cache", "fastembed-runtime"), "cache");
 }
 
 /**
  * Get the directory the native addon loads downloaded tree-sitter wasm grammars
- * from (`<natives dir>/grammars`, ~/.omsk/natives/grammars). The natives loader
+ * from (`<natives dir>/grammars`, ~/.buddyshark/natives/grammars). The natives loader
  * configures the addon with the same path.
  */
 export function getNativeGrammarsDir(): string {
@@ -977,43 +977,43 @@ export function getNativesDir(): string {
 	return resolveAbsoluteDir(process.env.PI_NATIVES_DIR) ?? dirs.rootSubdir("natives", "cache");
 }
 
-/** Get the stats database path (~/.omsk/stats.db). */
+/** Get the stats database path (~/.buddyshark/stats.db). */
 export function getStatsDbPath(): string {
 	return dirs.rootSubdir("stats.db", "data");
 }
 
-/** Get the autoresearch state directory (~/.omsk/autoresearch). */
+/** Get the autoresearch state directory (~/.buddyshark/autoresearch). */
 export function getAutoresearchDir(): string {
 	return dirs.rootSubdir("autoresearch", "state");
 }
 
-/** Get the per-project autoresearch state directory (~/.omsk/autoresearch/<encoded-project>). */
+/** Get the per-project autoresearch state directory (~/.buddyshark/autoresearch/<encoded-project>). */
 export function getAutoresearchProjectDir(encodedProject: string): string {
 	return path.join(getAutoresearchDir(), encodedProject);
 }
 
-/** Get the per-project autoresearch SQLite database path (~/.omsk/autoresearch/<encoded-project>.db). */
+/** Get the per-project autoresearch SQLite database path (~/.buddyshark/autoresearch/<encoded-project>.db). */
 export function getAutoresearchDbPath(encodedProject: string): string {
 	return path.join(getAutoresearchDir(), `${encodedProject}.db`);
 }
 
-/** Get the per-run artifact directory (~/.omsk/autoresearch/<encoded-project>/runs/<runId>). */
+/** Get the per-run artifact directory (~/.buddyshark/autoresearch/<encoded-project>/runs/<runId>). */
 export function getAutoresearchRunDir(encodedProject: string, runId: number): string {
 	return path.join(getAutoresearchProjectDir(encodedProject), "runs", String(runId).padStart(4, "0"));
 }
 
-/** Get the security-analysis state directory (~/.omsk/security). */
+/** Get the security-analysis state directory (~/.buddyshark/security). */
 export function getSecurityDir(): string {
 	return dirs.rootSubdir("security", "state");
 }
 
-/** Get one project's security-analysis state directory (~/.omsk/security/<project-key>). */
+/** Get one project's security-analysis state directory (~/.buddyshark/security/<project-key>). */
 export function getSecurityProjectDir(projectKey: string): string {
 	return path.join(getSecurityDir(), projectKey);
 }
 
 // =============================================================================
-// Agent subdirectories (~/.omsk/agent/*)
+// Agent subdirectories (~/.buddyshark/agent/*)
 // =============================================================================
 
 /** Get the path to agent.db (SQLite database for settings and auth storage). */
@@ -1021,7 +1021,7 @@ export function getAgentDbPath(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, "agent.db", "data");
 }
 
-/** Get the last-seen-changelog-version marker file (~/.omsk/agent/last-changelog-version). */
+/** Get the last-seen-changelog-version marker file (~/.buddyshark/agent/last-changelog-version). */
 export function getLastChangelogVersionPath(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, "last-changelog-version", "state");
 }
@@ -1041,24 +1041,24 @@ export function getModelDbPath(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, "models.db", "data");
 }
 
-/** Get the tiny title model cache directory (~/.omsk/agent/cache/tiny-models). */
+/** Get the tiny title model cache directory (~/.buddyshark/agent/cache/tiny-models). */
 export function getTinyModelsCacheDir(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, path.join("cache", "tiny-models"), "cache");
 }
 
-/** Get the document conversion cache directory (~/.omsk/agent/cache/document-conversions; XDG default: $XDG_CACHE_HOME/omsk/cache/document-conversions). */
+/** Get the document conversion cache directory (~/.buddyshark/agent/cache/document-conversions; XDG default: $XDG_CACHE_HOME/buddyshark/cache/document-conversions). */
 export function getDocumentConversionCacheDir(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, path.join("cache", "document-conversions"), "cache");
 }
-/** Get the composer speculative cache database (~/.omsk/agent/cache/composer.db; XDG default: $XDG_CACHE_HOME/omsk/cache/composer.db). */
+/** Get the composer speculative cache database (~/.buddyshark/agent/cache/composer.db; XDG default: $XDG_CACHE_HOME/buddyshark/cache/composer.db). */
 export function getComposerCacheDbPath(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, path.join("cache", "composer.db"), "cache");
 }
-/** Get the skill descriptions database (~/.omsk/agent/skill-descriptions.db; XDG default: $XDG_DATA_HOME/omsk/skill-descriptions.db). */
+/** Get the skill descriptions database (~/.buddyshark/agent/skill-descriptions.db; XDG default: $XDG_DATA_HOME/buddyshark/skill-descriptions.db). */
 export function getSkillDescriptionsDbPath(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, "skill-descriptions.db", "data");
 }
-/** Get the text-predict engine state directory (~/.omsk/agent/predict/<method>; XDG default: $XDG_DATA_HOME/omsk/predict/<method>). Adopts legacy engine state on first XDG resolution. */
+/** Get the text-predict engine state directory (~/.buddyshark/agent/predict/<method>; XDG default: $XDG_DATA_HOME/buddyshark/predict/<method>). Adopts legacy engine state on first XDG resolution. */
 export function getPredictStateDir(agentDir: string | undefined, method: string): string {
 	const subdir = path.join("predict", method);
 	const stateDir = dirs.agentSubdir(agentDir, subdir, "data");
@@ -1066,54 +1066,54 @@ export function getPredictStateDir(agentDir: string | undefined, method: string)
 	return stateDir;
 }
 
-/** Get the sessions directory (~/.omsk/agent/sessions). */
+/** Get the sessions directory (~/.buddyshark/agent/sessions). */
 export function getSessionsDir(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, "sessions", "data");
 }
 
-/** Get the content-addressed blob store directory (~/.omsk/agent/blobs). */
+/** Get the content-addressed blob store directory (~/.buddyshark/agent/blobs). */
 export function getBlobsDir(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, "blobs", "data");
 }
 
-/** Get the custom themes directory (~/.omsk/agent/themes). */
+/** Get the custom themes directory (~/.buddyshark/agent/themes). */
 export function getCustomThemesDir(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, "themes");
 }
 
-/** Get the tools directory (~/.omsk/agent/tools). */
+/** Get the tools directory (~/.buddyshark/agent/tools). */
 export function getToolsDir(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, "tools");
 }
 
-/** Get the slash commands directory (~/.omsk/agent/commands). */
+/** Get the slash commands directory (~/.buddyshark/agent/commands). */
 export function getCommandsDir(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, "commands");
 }
 
-/** Get the prompts directory (~/.omsk/agent/prompts). */
+/** Get the prompts directory (~/.buddyshark/agent/prompts). */
 export function getPromptsDir(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, "prompts");
 }
 
-/** Get the user-level Python modules directory (~/.omsk/agent/modules). */
+/** Get the user-level Python modules directory (~/.buddyshark/agent/modules). */
 export function getAgentModulesDir(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, "modules");
 }
 
-/** Get the memories directory (~/.omsk/agent/memories). */
+/** Get the memories directory (~/.buddyshark/agent/memories). */
 export function getMemoriesDir(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, "memories", "state");
 }
 
-/** Get the terminal sessions directory (~/.omsk/agent/terminal-sessions). */
+/** Get the terminal sessions directory (~/.buddyshark/agent/terminal-sessions). */
 export function getTerminalSessionsDir(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, "terminal-sessions", "state");
 }
 
 /**
  * Get the persistent registry of custom session files
- * (~/.omsk/agent/custom-session-files). Each `--session-dir`/`--session`
+ * (~/.buddyshark/agent/custom-session-files). Each `--session-dir`/`--session`
  * transcript is recorded here as one marker file so storage GC can scan its
  * exact path after its terminal breadcrumb is overwritten by a later session.
  */
@@ -1121,12 +1121,12 @@ export function getCustomSessionFilesDir(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, "custom-session-files", "state");
 }
 
-/** Get the crash log path (~/.omsk/agent/omp-crash.log). */
+/** Get the crash log path (~/.buddyshark/agent/buddy-crash.log). */
 export function getCrashLogPath(agentDir?: string): string {
-	return dirs.agentSubdir(agentDir, "omp-crash.log", "state");
+	return dirs.agentSubdir(agentDir, "buddy-crash.log", "state");
 }
 
-/** Get the debug log path (~/.omsk/agent/omp-debug.log). */
+/** Get the debug log path (~/.buddyshark/agent/buddy-debug.log). */
 export function getDebugLogPath(agentDir?: string): string {
 	return dirs.agentSubdir(agentDir, `${APP_NAME}-debug.log`, "state");
 }
@@ -1135,7 +1135,7 @@ export function getDebugLogPath(agentDir?: string): string {
  * Best-effort one-time copy of a legacy config-root file to its redirected XDG
  * location. Existing installs that enable XDG after the file was created keep
  * their data (e.g. a placeholder key whose loss would break deobfuscation of
- * persisted transcripts). The legacy file is left in place for older omsk
+ * persisted transcripts). The legacy file is left in place for older buddyshark
  * versions sharing the profile.
  */
 function adoptLegacyFile(legacyPath: string, targetPath: string): void {
@@ -1155,7 +1155,7 @@ function adoptLegacyFile(legacyPath: string, targetPath: string): void {
  * location, so learned state survives enabling XDG. The copy is staged next to
  * the target and renamed into place, so a reader never sees a partial tree and
  * a concurrent adopter cannot clobber a finished one. The legacy directory is
- * left in place for older omsk versions sharing the profile.
+ * left in place for older buddyshark versions sharing the profile.
  */
 function adoptLegacyDir(legacyPath: string, targetPath: string): void {
 	if (targetPath === legacyPath) return;
@@ -1173,39 +1173,39 @@ function adoptLegacyDir(legacyPath: string, targetPath: string): void {
 	}
 }
 
-/** Get the secret placeholder key path (~/.omsk/agent/secret-placeholder.key; XDG default: $XDG_STATE_HOME/omsk/secret-placeholder.key). Adopts a legacy key on first XDG resolution. */
+/** Get the secret placeholder key path (~/.buddyshark/agent/secret-placeholder.key; XDG default: $XDG_STATE_HOME/buddyshark/secret-placeholder.key). Adopts a legacy key on first XDG resolution. */
 export function getSecretPlaceholderKeyPath(): string {
 	const keyPath = dirs.agentSubdir(undefined, "secret-placeholder.key", "state");
 	adoptLegacyFile(path.join(dirs.agentDir, "secret-placeholder.key"), keyPath);
 	return keyPath;
 }
 
-/** Runtime directory of the single per-user omsk daemon (~/.omsk/run/daemon; XDG default: $XDG_STATE_HOME/omsk/run/daemon). Shared across profiles; holds its socket, token, sqlite store and unit logs. */
+/** Runtime directory of the single per-user buddyshark daemon (~/.buddyshark/run/daemon; XDG default: $XDG_STATE_HOME/buddyshark/run/daemon). Shared across profiles; holds its socket, token, sqlite store and unit logs. */
 export function getDaemonDir(): string {
 	return dirs.baseRootSubdir(path.join("run", "daemon"), "state");
 }
 
-/** Get the per-project runtime directory (~/.omsk/run/daemons/<hash>; XDG default: $XDG_STATE_HOME/omsk/run/daemons/<hash>). */
+/** Get the per-project runtime directory (~/.buddyshark/run/daemons/<hash>; XDG default: $XDG_STATE_HOME/buddyshark/run/daemons/<hash>). */
 export function getDaemonRuntimeDir(projectDir: string): string {
 	const key = Bun.hash.wyhash(path.resolve(projectDir)).toString(16).padStart(16, "0");
 	return path.join(dirs.rootSubdir(path.join("run", "daemons"), "state"), key);
 }
 
 /**
- * Directory naming session ownership leases (~/.omsk/run/session-owners; XDG
- * default: $XDG_STATE_HOME/omsk/run/session-owners). Shared across profiles:
- * every omsk process that opens a session must meet the same lease.
+ * Directory naming session ownership leases (~/.buddyshark/run/session-owners; XDG
+ * default: $XDG_STATE_HOME/buddyshark/run/session-owners). Shared across profiles:
+ * every buddyshark process that opens a session must meet the same lease.
  */
 export function getSessionOwnersDir(): string {
 	return dirs.baseRootSubdir(path.join("run", "session-owners"), "state");
 }
 
-/** Get the provider in-flight root directory (~/.omsk/run/provider-inflight; XDG default: $XDG_STATE_HOME/omsk/run/provider-inflight). */
+/** Get the provider in-flight root directory (~/.buddyshark/run/provider-inflight; XDG default: $XDG_STATE_HOME/buddyshark/run/provider-inflight). */
 export function getProviderInFlightRoot(): string {
 	return dirs.rootSubdir(path.join("run", "provider-inflight"), "state");
 }
 
-/** Get the marketplaces registry path (~/.omsk/marketplaces.json; XDG default: $XDG_DATA_HOME/omsk/marketplaces.json). Adopts a legacy registry on first XDG resolution. */
+/** Get the marketplaces registry path (~/.buddyshark/marketplaces.json; XDG default: $XDG_DATA_HOME/buddyshark/marketplaces.json). Adopts a legacy registry on first XDG resolution. */
 export function getMarketplacesRegistryPath(): string {
 	const registryPath = dirs.rootSubdir("marketplaces.json", "data");
 	adoptLegacyFile(path.join(dirs.configRoot, "marketplaces.json"), registryPath);
@@ -1213,20 +1213,20 @@ export function getMarketplacesRegistryPath(): string {
 }
 
 // =============================================================================
-// Project subdirectories (.omsk/*)
+// Project subdirectories (.buddyshark/*)
 // =============================================================================
 
-/** Get the project-level Python modules directory (.omsk/modules). */
+/** Get the project-level Python modules directory (.buddyshark/modules). */
 export function getProjectModulesDir(cwd: string = getProjectDir()): string {
 	return path.join(getProjectAgentDir(cwd), "modules");
 }
 
-/** Get the project-level prompts directory (.omsk/prompts). */
+/** Get the project-level prompts directory (.buddyshark/prompts). */
 export function getProjectPromptsDir(cwd: string = getProjectDir()): string {
 	return path.join(getProjectAgentDir(cwd), "prompts");
 }
 
-/** Get the project-level plugin overrides path (.omsk/plugin-overrides.json). */
+/** Get the project-level plugin overrides path (.buddyshark/plugin-overrides.json). */
 export function getProjectPluginOverridesPath(cwd: string = getProjectDir()): string {
 	return path.join(getProjectAgentDir(cwd), "plugin-overrides.json");
 }
@@ -1260,27 +1260,27 @@ let cachedInstallId: string | null = null;
 const INSTALL_ID_FILE = "install-id";
 /**
  * Application label for usage attribution (`OMP_APP_NAME`), defaulting to
- * `omsk`. Embedders that drive omsk programmatically (robomp, CI bots, …) set
+ * `buddyshark`. Embedders that drive buddyshark programmatically (robomp, CI bots, …) set
  * the env var so broker-side per-client burn tracking can answer "what did
  * app X use" instead of folding everything into one install-wide bucket.
  */
 export function getAppName(): string {
 	const value = process.env.OMP_APP_NAME?.trim();
-	return value ? value : "omsk";
+	return value ? value : "buddyshark";
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * Persistent per-install UUID stored at `~/.omsk/install-id`.
+ * Persistent per-install UUID stored at `~/.buddyshark/install-id`.
  *
  * Generated lazily on first call and persisted with `O_CREAT|O_EXCL` so
  * concurrent first-call races don't clobber each other (loser re-reads the
  * winner's id). Survives independently of agent state: deleting
- * `~/.omsk/agent/` does not regenerate it. Server-side dedup for grievance
+ * `~/.buddyshark/agent/` does not regenerate it. Server-side dedup for grievance
  * pushes (and similar telemetry) keys on this id.
  *
- * Anchored to the base config root (`~/.omsk/install-id`) regardless of the
+ * Anchored to the base config root (`~/.buddyshark/install-id`) regardless of the
  * active profile: install identity is per-install, not per-profile, so every
  * profile shares one id and the global cache stays correct no matter the
  * profile / `getInstallId` call order.
