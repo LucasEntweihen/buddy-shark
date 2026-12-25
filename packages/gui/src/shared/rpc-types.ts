@@ -2817,7 +2817,18 @@ export type AssistantMessageEvent =
  * becomes visible. It is distinct from `exited` (a spawn that ran and ended)
  * and from `starting` (a spawn already under way).
  */
-export type SidecarStatus = "asleep" | "starting" | "ready" | "busy" | "waiting" | "restarting" | "stopping" | "stopped" | "exited" | "error" | "failed";
+export type SidecarStatus =
+	| "asleep"
+	| "starting"
+	| "ready"
+	| "busy"
+	| "waiting"
+	| "restarting"
+	| "stopping"
+	| "stopped"
+	| "exited"
+	| "error"
+	| "failed";
 
 /** Crash-loop progress carried by a `restarting` status, and by the terminal
  * `error` when the attempts ran out. Structured so the banner can render

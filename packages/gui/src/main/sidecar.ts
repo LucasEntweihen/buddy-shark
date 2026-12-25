@@ -418,7 +418,9 @@ export class SidecarManager extends EventEmitter {
 			(process.platform === "win32" && binaryPath.toLowerCase().endsWith(".ts") ? binaryPath : undefined);
 		const command = runViaBun ? resolveBunExe() : binaryPath;
 		const spawnArgs = runViaBun ? [runViaBun, ...args] : args;
-		console.log(`[sidecar] spawning ${sourceCli ? "source" : "bundled"} buddyshark (${args.length} args, cwd: ${cwd})`);
+		console.log(
+			`[sidecar] spawning ${sourceCli ? "source" : "bundled"} buddyshark (${args.length} args, cwd: ${cwd})`,
+		);
 
 		let child: ChildProcess;
 		try {

@@ -361,7 +361,7 @@ export class SidecarPool {
 		// failed its health check is dropped, never crash-looped in the background.
 		const onStatus = ({ status, startedAt }: SidecarStatusPayload): void => {
 			if (status !== "starting" && status !== "ready" && this.#spare?.sidecar === sidecar) this.#dropSpare();
-			if (status === "ready") this.#spare!!.readyAt = startedAt ?? Date.now();
+			if (status === "ready") this.#spare!.readyAt = startedAt ?? Date.now();
 		};
 		sidecar.on("status", onStatus);
 		this.#spare = { cwd, sidecar, detach: () => sidecar.off("status", onStatus), readyAt: null };
