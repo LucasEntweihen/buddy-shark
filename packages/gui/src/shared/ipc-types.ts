@@ -1063,6 +1063,14 @@ export interface IpcTabInfo {
 	sessionId?: string;
 	/** Null explicitly clears the previous session's cached title. */
 	title?: string | null;
+	/** Sidecar process PID (os.pid of the child), null when not spawned. */
+	pid?: number | null;
+	/** Monotonic ms when the sidecar's current spawn entered starting. */
+	startedAt?: number | null;
+	/** Last technical error (exit code + stderr tail), never user-facing copy. */
+	lastError?: string | null;
+	/** Milliseconds the sidecar's current spawn has been ready, null when not ready. */
+	uptimeMs?: number | null;
 	/** Run outcome a background chip shows: auto-retry in flight, or the last run failed. Null clears it. */
 	attention?: "retrying" | "failed" | null;
 	/** Provider error behind `attention: "failed"`. */

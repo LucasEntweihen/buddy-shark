@@ -1,11 +1,11 @@
 /**
- * RPC protocol types for the omsk GUI sidecar connection.
+ * RPC protocol types for the buddyshark GUI sidecar connection.
  * Hand-written from verified source (rpc-types.ts, rpc-mode.ts).
- * These are the wire types — no runtime dependency on @oh-my-pi/*.
+ * These are the wire types — no runtime dependency on @buddy-shark/*.
  */
 
 // ============================================================================
-// RPC Commands (GUI → omsk stdin)
+// RPC Commands (GUI → buddyshark stdin)
 // ============================================================================
 
 /** One chat's own settings (`get_chat_config`, `set_chat_config`); a chat that saved none follows `chat.*`. */
@@ -179,7 +179,7 @@ export type RpcCommand =
 	| { id?: string; type: "btw_cancel"; recordId: string }
 	| { id?: string; type: "btw_inject"; recordId: string }
 	| { id?: string; type: "get_btw_history" }
-	// Composer predictions (omsk 19): alternatives arrive as `composer_prediction` events
+	// Composer predictions (buddyshark 19): alternatives arrive as `composer_prediction` events
 	| { id?: string; type: "composer_prediction_request" }
 	| {
 			id?: string;
@@ -304,8 +304,8 @@ export type RpcCommand =
 	| { id?: string; type: "remove_directory"; path: string }
 	| { id?: string; type: "move_session"; path: string }
 	// Git worktrees (tab × worktree binding, plan/20). get_git_status feeds the
-	// footer git segment; worktree_create materializes branch omsk/gui/<name> at
-	// ~/.omsk/wt/gui-<name>-<hash7>; worktree_remove refuses dirty unless force.
+	// footer git segment; worktree_create materializes branch buddyshark/gui/<name> at
+	// ~/.buddyshark/wt/gui-<name>-<hash7>; worktree_remove refuses dirty unless force.
 	| { id?: string; type: "get_git_status" }
 	| { id?: string; type: "get_git_changes" }
 	| { id?: string; type: "get_git_diff"; path: string }
@@ -320,7 +320,7 @@ export type RpcCommand =
 	| { id?: string; type: "pr_draft"; base?: string; head?: string }
 	| { id?: string; type: "pr_create"; title: string; body: string; base?: string; head?: string; draft?: boolean }
 	| { id?: string; type: "pr_checkout"; number: number }
-	// OMSK Orchestrator Engine & Deep Sea Cockpit (Shared Wire Contract)
+	// BUDDYSHARK Orchestrator Engine & Deep Sea Cockpit (Shared Wire Contract)
 	| { id?: string; type: "orchestrator_get_state"; runId?: string }
 	| {
 			id?: string;
@@ -357,7 +357,7 @@ export type RpcCommand =
 	| { id?: string; type: "shark_set_cockpit_config"; patch: Record<string, unknown> };
 
 // ============================================================================
-// RPC Responses (omsk stdout → GUI)
+// RPC Responses (buddyshark stdout → GUI)
 // ============================================================================
 
 export interface RpcResponseSuccess {
@@ -395,7 +395,7 @@ export interface RpcContextUsageBreakdown {
 	systemPromptTokens: number;
 	systemToolsTokens: number;
 	systemContextTokens: number;
-	/** Loaded instruction files (AGENTS.md and the like), counted apart from the system prompt; absent before omsk 18.18.9. */
+	/** Loaded instruction files (AGENTS.md and the like), counted apart from the system prompt; absent before buddyshark 18.18.9. */
 	instructionFilesTokens?: number;
 	skillsTokens: number;
 	messagesTokens: number;
@@ -521,7 +521,7 @@ export interface RpcAsyncJobItem {
 	type: "bash" | "task" | "eval";
 	status: "running" | "completed" | "failed" | "cancelled";
 	label: string;
-	/** What the model said the call is for (omsk ≥18.15 sidecars); listings lead with it ahead of the command. */
+	/** What the model said the call is for (buddyshark ≥18.15 sidecars); listings lead with it ahead of the command. */
 	intent?: string;
 	/** One line on what a long command does and when it ends, written by the widget model while widgets are on. */
 	caption?: string;
@@ -538,7 +538,7 @@ export interface RpcAsyncJobItem {
 	resultPreview?: string;
 	errorPreview?: string;
 	previewTruncated?: boolean;
-	/** Live widget authored for this job (omsk ≥18.12.5 sidecars). */
+	/** Live widget authored for this job (buddyshark ≥18.12.5 sidecars). */
 	widget?: RpcJobWidgetView;
 }
 
@@ -731,7 +731,7 @@ export interface RpcDictationStartResult {
 // ============================================================================
 
 /** One sidecar-hosted terminal. */
-/** omsk subcommands `terminal_run_cli` launches in a revealed terminal (each brings its own terminal UI). */
+/** buddyshark subcommands `terminal_run_cli` launches in a revealed terminal (each brings its own terminal UI). */
 export type RpcTerminalCliSubcommand = "git" | "cleanse";
 
 /** TUI-only screens `tui_open` hosts in a terminal. */
@@ -1349,7 +1349,7 @@ export interface RpcMemoryActivity {
 	phase: "reading" | "consolidating";
 	done: number;
 	total: number;
-	/** Another omsk process holds the work; counts are unknown. */
+	/** Another buddyshark process holds the work; counts are unknown. */
 	elsewhere: boolean;
 }
 
@@ -2185,7 +2185,7 @@ export interface TodoPhase {
 
 export interface TodoTask {
 	content: string;
-	/** omsk 18.19 dropped `blocked`; the agent restores such tasks as pending (see stores/todo.ts). */
+	/** buddyshark 18.19 dropped `blocked`; the agent restores such tasks as pending (see stores/todo.ts). */
 	status: "pending" | "in_progress" | "completed" | "abandoned";
 }
 
@@ -2194,7 +2194,7 @@ export interface TodoTask {
 // ============================================================================
 
 export interface AgentMessage {
-	/** Persisted OMSK session-tree node id, present on user/assistant transcript messages. */
+	/** Persisted BUDDYSHARK session-tree node id, present on user/assistant transcript messages. */
 	entryId?: string;
 	/** GUI-only local echo awaiting ownership by the persisted transcript. */
 	optimistic?: boolean;
@@ -2547,7 +2547,7 @@ export interface SessionStats {
 	};
 	routedModels?: Record<string, number>;
 	contextUsage?: ContextUsage;
-	/** What the next request finds in the prompt cache (`/session`'s Prompt Cache section); absent when omsk cannot tell. */
+	/** What the next request finds in the prompt cache (`/session`'s Prompt Cache section); absent when buddyshark cannot tell. */
 	promptCache?: PromptCacheStatus;
 }
 
@@ -2589,7 +2589,7 @@ export interface SynthesizeSpeechResult {
 }
 
 // ============================================================================
-// Outbound Frame Union (everything omsk can emit on stdout)
+// Outbound Frame Union (everything buddyshark can emit on stdout)
 // ============================================================================
 
 export type OutboundFrame =
@@ -2817,7 +2817,7 @@ export type AssistantMessageEvent =
  * becomes visible. It is distinct from `exited` (a spawn that ran and ended)
  * and from `starting` (a spawn already under way).
  */
-export type SidecarStatus = "asleep" | "starting" | "ready" | "exited" | "error" | "restarting";
+export type SidecarStatus = "asleep" | "starting" | "ready" | "busy" | "waiting" | "restarting" | "stopping" | "stopped" | "exited" | "error" | "failed";
 
 /** Crash-loop progress carried by a `restarting` status, and by the terminal
  * `error` when the attempts ran out. Structured so the banner can render
@@ -2837,6 +2837,14 @@ export interface SidecarStatusPayload {
 	restart?: SidecarRestartProgress;
 	/** On `ready`: the saved session model that could not be restored; the session resumed on the default model. */
 	modelFallback?: string;
+	/** Sidecar process PID (os.pid of the child), null when not spawned. */
+	pid?: number | null;
+	/** Monotonic timestamp (ms) when the current spawn entered `starting`. */
+	startedAt?: number | null;
+	/** Last technical error (exit code + stderr tail), never user-facing copy. */
+	lastError?: string | null;
+	/** Milliseconds the current spawn has been `ready`, null when not ready. */
+	uptimeMs?: number | null;
 }
 
 // ============================================================================

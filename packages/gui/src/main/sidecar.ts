@@ -1,5 +1,5 @@
 /**
- * Sidecar lifecycle manager: spawns omsk --mode rpc-ui, handles restart,
+ * Sidecar lifecycle manager: spawns buddyshark --mode rpc-ui, handles restart,
  * routes frames to RpcClient and EventBatcher.
  */
 import { type ChildProcess, spawn } from "node:child_process";
@@ -71,7 +71,7 @@ const STDERR_REASON_CHARS = 240;
  */
 function stderrExcerpt(lines: string[]): string {
 	for (const line of lines) {
-		// omsk colors its fatal line; the reason is shown as plain text.
+		// buddyshark colors its fatal line; the reason is shown as plain text.
 		const trimmed = stripVTControlCharacters(line).trim();
 		if (!trimmed) continue;
 		return trimmed.length > STDERR_REASON_CHARS ? `${trimmed.slice(0, STDERR_REASON_CHARS - 1)}…` : trimmed;
@@ -195,7 +195,7 @@ function loadLaunchProfileFlags(cwd: string): string[] {
 		// store matches index.ts/ipc.ts exactly. A pre-typed variable sidesteps
 		// the excess-property check — electron-store's Options type hides
 		// projectName, but its constructor passes it through to conf.
-		const storeOptions = { name: "prefs", projectName: "omsk-gui" };
+		const storeOptions = { name: "prefs", projectName: "buddyshark-gui" };
 		const profiles = new Store<{ launchProfiles?: Record<string, unknown> }>(storeOptions).get("launchProfiles");
 		if (typeof profiles !== "object" || profiles === null) return [];
 		return profileToFlags(parseLaunchProfile(profiles[cwd]));
@@ -206,7 +206,7 @@ function loadLaunchProfileFlags(cwd: string): string[] {
 
 /** Resolve the bun executable for source-sidecar spawns (PATH fallback last). */
 export function resolveBunExe(): string {
-	if (process.env.OMSK_BUN || process.env.OMP_BUN) return process.env.OMSK_BUN || process.env.OMP_BUN!;
+	if (process.env.BUDDY_BUN || process.env.BUDDY_BUN) return process.env.BUDDY_BUN || process.env.BUDDY_BUN!;
 	for (const candidate of [
 		join(homedir(), ".bun", "bin", process.platform === "win32" ? "bun.exe" : "bun"),
 		"/opt/homebrew/bin/bun",
@@ -218,15 +218,15 @@ export function resolveBunExe(): string {
 }
 
 /**
- * The "no omsk binary" message, worded for the build that hit it. A dev tree
+ * The "no buddyshark binary" message, worded for the build that hit it. A dev tree
  * can rebuild the sidecar; a packaged app cannot, so telling its user to run
- * `build:omsk` sends them into a source checkout they do not have.
+ * `build:buddyshark` sends them into a source checkout they do not have.
  */
 export function missingSidecarMessage(packaged: boolean, resourcesPath?: string): string {
 	if (!packaged) {
-		return "Built-in omsk sidecar not found. Build it with `bun --cwd=packages/gui run build:omsk`, then relaunch.";
+		return "Built-in buddyshark sidecar not found. Build it with `bun --cwd=packages/gui run build:buddyshark`, then relaunch.";
 	}
-	const target = resourcesPath ? join(resourcesPath, "omsk") : "the bundled omsk binary";
+	const target = resourcesPath ? join(resourcesPath, "buddyshark") : "the bundled buddyshark binary";
 	return `Buddy Shark is missing from this installation (${target}). Reinstall Buddy Shark GUI, then relaunch.`;
 }
 
@@ -268,6 +268,14 @@ export class SidecarManager extends EventEmitter {
 	/** `start()` calls in flight; a superseded env resolution must not spawn. */
 	#startSeq = 0;
 	#lastStderr: string[] = [];
+	/** PID of the current child process, null when not spawned. */
+	#pid: number | null = null;
+	/** Monotonic ms when the current spawn entered `starting`. */
+	#startedAt: number | null = null;
+	/** Monotonic ms when the current spawn reached `ready` (for uptime). */
+	#readyAt: number | null = null;
+	/** Last technical error (exit code + stderr tail), never user-facing copy. */
+	#lastError: string | null = null;
 	/**
 	 * `asleep` until something calls start(): a restored background tab costs
 	 * nothing until it is shown. start() flips to `starting` synchronously, so
@@ -295,6 +303,8 @@ export class SidecarManager extends EventEmitter {
 	 * `adopt()` to replay them to the tab.
 	 */
 	#parkedFrames: ParkedFrame[] | null = null;
+	/** Monotonic ms when this spare entered `ready` (for spare expiration). */
+	#spareReadyAt: number | null = null;
 	/**
 	 * Set when a tab adopted this spare while its process was still booting:
 	 * the session to switch onto once it is ready, in place of announcing it.
@@ -319,6 +329,25 @@ export class SidecarManager extends EventEmitter {
 
 	get rpcClient(): RpcClient | null {
 		return this.#rpcClient;
+	}
+
+	/** Diagnostic snapshot for the per-tab diagnostics panel (no secrets). */
+	get diagnostic(): {
+		status: SidecarStatus;
+		pid: number | null;
+		startedAt: number | null;
+		readyAt: number | null;
+		lastError: string | null;
+		uptimeMs: number | null;
+	} {
+		return {
+			status: this.#status,
+			pid: this.#pid,
+			startedAt: this.#startedAt,
+			readyAt: this.#readyAt,
+			lastError: this.#lastError,
+			uptimeMs: this.#readyAt ? Date.now() - this.#readyAt : null,
+		};
 	}
 
 	start(): void {
@@ -389,7 +418,7 @@ export class SidecarManager extends EventEmitter {
 			(process.platform === "win32" && binaryPath.toLowerCase().endsWith(".ts") ? binaryPath : undefined);
 		const command = runViaBun ? resolveBunExe() : binaryPath;
 		const spawnArgs = runViaBun ? [runViaBun, ...args] : args;
-		console.log(`[sidecar] spawning ${sourceCli ? "source" : "bundled"} omsk (${args.length} args, cwd: ${cwd})`);
+		console.log(`[sidecar] spawning ${sourceCli ? "source" : "bundled"} buddyshark (${args.length} args, cwd: ${cwd})`);
 
 		let child: ChildProcess;
 		try {
@@ -416,6 +445,10 @@ export class SidecarManager extends EventEmitter {
 		}
 
 		this.#child = child;
+		this.#pid = child.pid ?? null;
+		this.#startedAt = Date.now();
+		this.#readyAt = null;
+		this.#lastError = null;
 
 		// Set up RPC client with stdin writer
 		const send = (frame: object) => {
@@ -615,6 +648,9 @@ export class SidecarManager extends EventEmitter {
 		this.#bootedThisSpawn = true;
 		const modelFallback = this.#bootModelFallback ?? undefined;
 		this.#bootModelFallback = null;
+		this.#readyAt = Date.now();
+		this.#lastError = null;
+		if (this.#status !== "starting") this.#spareReadyAt = null;
 		// Freshness is a creation contract, not a restart policy. Once the new
 		// tab has booted successfully, later crash/manual restarts may auto-resume
 		// the session it has since created or opened.
@@ -676,6 +712,7 @@ export class SidecarManager extends EventEmitter {
 		const detail = excerpt ? `${reason} — ${excerpt}` : reason;
 		const exhausted = this.#restartCount >= MAX_RESTART_ATTEMPTS;
 		const attempt = exhausted ? MAX_RESTART_ATTEMPTS : this.#restartCount + 1;
+		this.#lastError = detail;
 		this.#options.reportFailure?.({
 			reason: detail,
 			attempt,
@@ -684,7 +721,7 @@ export class SidecarManager extends EventEmitter {
 			cwd: this.#options.cwd,
 		});
 		if (exhausted) {
-			this.#setStatus("error", detail, { attempt, maxAttempts: MAX_RESTART_ATTEMPTS });
+			this.#setStatus("failed", detail, { attempt, maxAttempts: MAX_RESTART_ATTEMPTS });
 			return;
 		}
 
@@ -715,8 +752,26 @@ export class SidecarManager extends EventEmitter {
 	}
 
 	#setStatus(status: SidecarStatus, message?: string, restart?: SidecarRestartProgress, modelFallback?: string): void {
+		if (status === "starting") this.#startedAt = Date.now();
+		if (status === "ready") {
+			this.#readyAt = Date.now();
+			this.#lastError = null;
+		}
+		if (status === "stopped" || status === "failed") {
+			this.#readyAt = null;
+		}
 		this.#status = status;
-		this.emit("status", { status, message, cwd: this.#options.cwd, restart, modelFallback });
+		this.emit("status", {
+			status,
+			message,
+			cwd: this.#options.cwd,
+			restart,
+			modelFallback,
+			pid: this.#pid,
+			startedAt: this.#startedAt,
+			lastError: this.#lastError,
+			uptimeMs: this.#readyAt ? Date.now() - this.#readyAt : null,
+		});
 	}
 
 	#cleanup(): void {
@@ -871,6 +926,10 @@ export class SidecarManager extends EventEmitter {
 		const child = this.#child;
 		this.#cleanup();
 		child?.kill("SIGTERM");
+		this.#pid = null;
+		this.#startedAt = null;
+		this.#readyAt = null;
+		if (this.#status !== "failed") this.#setStatus("stopped");
 	}
 
 	dispose(): void {

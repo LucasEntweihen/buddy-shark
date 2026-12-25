@@ -88,7 +88,7 @@ interface PoolEntry {
 	/**
 	 * Git-worktree binding (plan/20). Immutable, set at acquire from the spawn
 	 * payload; surfaced via tabStatusPayload so the chip and close flow know
-	 * this tab owns a ~/.omsk/wt checkout.
+	 * this tab owns a ~/.buddyshark/wt checkout.
 	 */
 	worktree?: IpcTabWorktree;
 	/** Last status this tab's sidecar reported (TAB_STATUS / GET_TABS). */
@@ -144,6 +144,8 @@ interface WarmSpare {
 	sidecar: SidecarManager;
 	/** Removes the pool's own spare-tracking listener. */
 	detach: () => void;
+	/** Monotonic ms when the spare became ready (for TTL expiry). */
+	readyAt: number | null;
 }
 
 export class SidecarPool {
@@ -169,7 +171,7 @@ export class SidecarPool {
 	/** Suppress partial snapshots while a saved layout is being reconstructed. */
 	#restoringWindows = new Set<number>();
 	/**
-	 * Warm spare (gui#29). Opening a session used to cold-start an omsk process
+	 * Warm spare (gui#29). Opening a session used to cold-start an buddyshark process
 	 * for its tab — seconds on a fast Mac, tens of seconds on slow Windows
 	 * hosts — while switching a running process onto a session takes well
 	 * under a second. So once an agent tab is up, one idle process is booted in
@@ -357,11 +359,12 @@ export class SidecarPool {
 		}
 		// Booting or idle are the only useful states. A spare that crashed or
 		// failed its health check is dropped, never crash-looped in the background.
-		const onStatus = ({ status }: SidecarStatusPayload): void => {
+		const onStatus = ({ status, startedAt }: SidecarStatusPayload): void => {
 			if (status !== "starting" && status !== "ready" && this.#spare?.sidecar === sidecar) this.#dropSpare();
+			if (status === "ready") this.#spare!!.readyAt = startedAt ?? Date.now();
 		};
 		sidecar.on("status", onStatus);
-		this.#spare = { cwd, sidecar, detach: () => sidecar.off("status", onStatus) };
+		this.#spare = { cwd, sidecar, detach: () => sidecar.off("status", onStatus), readyAt: null };
 		sidecar.prewarm();
 	}
 
@@ -1102,6 +1105,11 @@ function tabStatusPayload(entry: PoolEntry): IpcTabStatusPayload {
 		// reports its connection state even with a dead in-flight run.
 		status: entry.running && entry.status === "ready" ? "running" : entry.status,
 	};
+	const diag = entry.sidecar.diagnostic;
+	if (diag.pid !== null) payload.pid = diag.pid;
+	if (diag.startedAt !== null) payload.startedAt = diag.startedAt;
+	if (diag.lastError !== null) payload.lastError = diag.lastError;
+	if (diag.uptimeMs !== null) payload.uptimeMs = diag.uptimeMs;
 	if (entry.manualCompaction !== undefined) payload.backgroundCompacting = entry.manualCompaction === "background";
 	if (entry.compacting !== undefined || entry.manualCompaction !== undefined) {
 		payload.compacting = entry.compacting === true || entry.manualCompaction === "foreground";
