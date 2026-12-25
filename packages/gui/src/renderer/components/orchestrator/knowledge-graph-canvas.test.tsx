@@ -9,14 +9,14 @@
  * - backlinks (arestas de entrada) renderizados
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { fireEvent } from "@testing-library/react";
 import { parseHTML } from "linkedom";
 import { act, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { fireEvent } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { KnowledgeEdge, KnowledgeNode } from "../../../shared/buddy-contracts";
 import { I18nProvider } from "../../lib/i18n";
 import { KnowledgeGraphCanvas } from "./knowledge-graph-canvas";
-import type { KnowledgeNode, KnowledgeEdge } from "../../../shared/buddy-contracts";
 
 const { document, window, Event, HTMLElement, Element, Node } = parseHTML("<html><body></body></html>");
 const globals = globalThis as Record<string, unknown>;
@@ -40,9 +40,7 @@ function node(overrides: Partial<KnowledgeNode> = {}): KnowledgeNode {
 	};
 }
 
-function edge(
-	overrides: Partial<KnowledgeEdge> = {},
-): KnowledgeEdge {
+function edge(overrides: Partial<KnowledgeEdge> = {}): KnowledgeEdge {
 	return {
 		...overrides,
 		id: overrides.id ?? "edge-1",
@@ -105,7 +103,7 @@ describe("KnowledgeGraphCanvas", () => {
 		const circles = document.querySelectorAll("svg circle");
 		expect(circles).toHaveLength(3);
 
-		const fills = Array.from(circles).map((c) => c.getAttribute("fill"));
+		const fills = Array.from(circles).map(c => c.getAttribute("fill"));
 		// cada nó de proveniência distinta deve ter cor distinta
 		expect(new Set(fills).size).toBeGreaterThan(1);
 	});

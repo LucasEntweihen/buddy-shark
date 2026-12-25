@@ -4,16 +4,19 @@
  * Usa um banco SQLite temporário em diretório temp (não ~/.buddy-shark real).
  */
 
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
-import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { KnowledgeEdge, KnowledgeNode } from "../../shared/buddy-contracts";
 import { TeiaVaultStore } from "./teia-vault";
-import type { KnowledgeNode, KnowledgeEdge } from "../../shared/buddy-contracts";
 
 function newId(): string {
 	// UUID v4 válido (8-4-4-4-12 hex)
-	const hex = () => Math.floor(Math.random() * 0xffff).toString(16).padStart(4, "0");
+	const hex = () =>
+		Math.floor(Math.random() * 0xffff)
+			.toString(16)
+			.padStart(4, "0");
 	return `${hex()}${hex()}-${hex()}-4${hex().slice(1)}-${hex()}-${hex()}${hex()}${hex()}`;
 }
 
@@ -246,12 +249,10 @@ describe("TeiaVaultStore", () => {
 				"AI_PROPOSED",
 				"IMPORTED",
 			];
-			provenances.forEach((p, i) =>
-				store.saveNode(newNode({ title: `N${i}`, provenance: p })),
-			);
+			provenances.forEach((p, i) => store.saveNode(newNode({ title: `N${i}`, provenance: p })));
 
 			const all = store.listNodes();
-			const savedProvs = all.map((n) => n.provenance).sort();
+			const savedProvs = all.map(n => n.provenance).sort();
 			expect(savedProvs).toEqual([...provenances].sort());
 		});
 	});

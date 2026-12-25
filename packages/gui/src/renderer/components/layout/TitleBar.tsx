@@ -6,6 +6,7 @@ import {
 	Gauge,
 	GitBranch,
 	Info,
+	LayoutGrid,
 	Menu,
 	MoreHorizontal,
 	Palette,
@@ -13,19 +14,17 @@ import {
 	PanelRight,
 	ScrollText,
 	Share2,
+	Sparkles,
+	SquareTerminal,
 	Volume2,
 	VolumeX,
 	Wrench,
-	SquareTerminal,
-	LayoutGrid,
-	Sparkles,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { SessionStats } from "../../../shared/rpc-types";
 import { useSessionList } from "../../hooks/use-session-list";
 import { useWorkingTreeChangeCount } from "../../hooks/use-working-tree-changes";
 import { basename, cx, formatCost, formatDuration, formatPercent, formatTokens } from "../../lib/format";
-import { Button } from "../common/Button";
 import { useT } from "../../lib/i18n";
 import { isImeKeyEvent } from "../../lib/ime";
 import { onEscape } from "../../lib/keymap";
@@ -33,17 +32,18 @@ import { isRecording, subscribeRecording, toggleRecording } from "../../lib/reco
 import { sessionDisplayTitle } from "../../lib/session-title";
 import { useTabRpc } from "../../lib/tab-rpc";
 import { headerHasAppMenu } from "../../lib/window-chrome";
-import { openTerminal } from "../../stores/terminals";
 import { useAgentPagesStore, useShownAgentPage } from "../../stores/agent-pages";
 import { useMessagesStore } from "../../stores/messages";
 import { type SessionStore, useSessionStore } from "../../stores/session";
 import { sessionRuntimeStore, useRuntimeTabId } from "../../stores/session-runtime-context";
 import { useSidebarPrefs } from "../../stores/sidebar-prefs";
 import { useActiveTabKind } from "../../stores/tabs";
+import { openTerminal } from "../../stores/terminals";
 import { toast } from "../../stores/toast";
 import { useToolsStore } from "../../stores/tools";
 import { useUiStore } from "../../stores/ui";
 import { AgentCrumbs, AgentTitleFacts, AgentTitleStatus } from "../agents/AgentTitle";
+import { Button } from "../common/Button";
 import { ContextMenu, type ContextMenuAnchor, type ContextMenuItem } from "../common/ContextMenu";
 import { WorkspaceDialog } from "../dialogs/WorkspaceDialog";
 import { NotificationBell } from "./NotificationBell";
@@ -124,11 +124,7 @@ export function TitleBar() {
 			toast({
 				variant: "error",
 				message:
-					typeof err === "string"
-						? err
-						: err instanceof Error
-							? err.message
-							: "Não foi possível abrir o shell",
+					typeof err === "string" ? err : err instanceof Error ? err.message : "Não foi possível abrir o shell",
 			});
 		}
 	}, [tabId]);
@@ -546,23 +542,23 @@ export function TitleBar() {
 			>
 				<SquareTerminal aria-hidden="true" size={16} strokeWidth={1.65} />
 			</button>
-		<Button
-			size="sm"
-			variant="ghost"
-			icon={<LayoutGrid size={14} />}
-			onClick={() => useUiStore.getState().openMultiChat?.()}
-			title="Orca Multi-Chat"
-			className={iconButton}
-		/>
-		<Button
-			size="sm"
-			variant="ghost"
-			icon={<Sparkles size={14} />}
-			onClick={() => useUiStore.getState().openGenerativeWorkspace?.()}
-			title="Generative Workspace"
-			className={iconButton}
-		/>
-		<NotificationBell className={iconButton} />
+			<Button
+				size="sm"
+				variant="ghost"
+				icon={<LayoutGrid size={14} />}
+				onClick={() => useUiStore.getState().openMultiChat?.()}
+				title="Orca Multi-Chat"
+				className={iconButton}
+			/>
+			<Button
+				size="sm"
+				variant="ghost"
+				icon={<Sparkles size={14} />}
+				onClick={() => useUiStore.getState().openGenerativeWorkspace?.()}
+				title="Generative Workspace"
+				className={iconButton}
+			/>
+			<NotificationBell className={iconButton} />
 			<button
 				type="button"
 				aria-label={t("titlebar.actions")}

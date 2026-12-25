@@ -34,16 +34,19 @@ interface ModelRouterProps {
 	multiProvider?: boolean;
 }
 
-export function ModelRouter({ output, onModelSelect, multiProvider = false, fallbackProvider = null }: ModelRouterProps) {
+export function ModelRouter({
+	output,
+	onModelSelect,
+	multiProvider = false,
+	fallbackProvider = null,
+}: ModelRouterProps) {
 	const t = useT();
 	const [expanded, setExpanded] = useState(false);
 
 	if (!output) {
 		return (
 			<div className="buddyshark-model-router p-3 rounded-lg border border-[var(--buddyshark-border)] bg-[var(--buddyshark-bg)]">
-				<p className="text-[var(--buddyshark-text-secondary)] text-sm">
-					{t("router.noSelection")}
-				</p>
+				<p className="text-[var(--buddyshark-text-secondary)] text-sm">{t("router.noSelection")}</p>
 			</div>
 		);
 	}
@@ -69,9 +72,7 @@ export function ModelRouter({ output, onModelSelect, multiProvider = false, fall
 						</span>
 					</div>
 					<div>
-						<p className="font-medium text-[var(--buddyshark-text)]">
-							{selected?.model.id ?? "—"}
-						</p>
+						<p className="font-medium text-[var(--buddyshark-text)]">{selected?.model.id ?? "—"}</p>
 						<p className="text-xs text-[var(--buddyshark-text-secondary)]">
 							{t("router.selectedBy", { profile: output.profile })}
 						</p>
@@ -99,7 +100,7 @@ export function ModelRouter({ output, onModelSelect, multiProvider = false, fall
 								</tr>
 							</thead>
 							<tbody>
-								{output.ranked.map((r) => (
+								{output.ranked.map(r => (
 									<tr
 										key={r.model.id}
 										className={cx(

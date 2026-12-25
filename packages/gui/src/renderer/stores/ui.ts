@@ -42,7 +42,11 @@ const CLOSED_WORKSPACE_PAGES = {
 	workspaceDirsOpen: false,
 	multiChatOpen: false,
 };
-export type WorkspacePageId = keyof typeof CLOSED_WORKSPACE_PAGES | "tasks" | "generativeWorkspaceOpen" | "multiChatOpen";
+export type WorkspacePageId =
+	| keyof typeof CLOSED_WORKSPACE_PAGES
+	| "tasks"
+	| "generativeWorkspaceOpen"
+	| "multiChatOpen";
 
 function workspacePagePatch(page: WorkspacePageId | null): Partial<UiStore> {
 	return {
@@ -411,7 +415,8 @@ export const useUiStore = create<UiStore>()((set, get) => ({
 	closeTasksPage: () => {
 		if (get().workspacePage === "tasks") set({ workspacePage: null });
 	},
-	openGenerativeWorkspace: () => set({ workspacePage: "generativeWorkspaceOpen", ...CLOSED_WORKSPACE_PAGES, generativeWorkspaceOpen: true }),
+	openGenerativeWorkspace: () =>
+		set({ workspacePage: "generativeWorkspaceOpen", ...CLOSED_WORKSPACE_PAGES, generativeWorkspaceOpen: true }),
 	openMultiChat: () => set({ workspacePage: "multiChatOpen", ...CLOSED_WORKSPACE_PAGES, multiChatOpen: true }),
 	closeGenerativeWorkspace: () => set({ workspacePage: null, generativeWorkspaceOpen: false }),
 	closeMultiChat: () => set({ workspacePage: null, multiChatOpen: false }),
@@ -687,8 +692,8 @@ export const useUiStore = create<UiStore>()((set, get) => ({
 			inventoryOpen: false,
 			modesOpen: false,
 			orchestratorOpen: false,
-	buddyOpen: false,
-	agentHubOpen: false,
+			buddyOpen: false,
+			agentHubOpen: false,
 			memoryOpen: false,
 			importDialogOpen: false,
 			copySelectorOpen: false,

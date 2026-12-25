@@ -146,8 +146,7 @@ export function ModelPicker() {
 			]);
 			if (version !== requestVersion.current) return;
 			setLoading(false);
-			const providersOk =
-				providersResult.status === "fulfilled" && providersResult.value.success === true;
+			const providersOk = providersResult.status === "fulfilled" && providersResult.value.success === true;
 			const modelsOk = modelsResult.status === "fulfilled";
 			if (providersOk) {
 				const value = providersResult.value as { data?: { providers?: LoginProvider[] } };
@@ -161,7 +160,9 @@ export function ModelPicker() {
 				return value?.error ? describeProviderError(value.error) : null;
 			};
 			if (!providersOk && !modelsOk) {
-				setError(failedCopy ?? describe(providersResult) ?? describe(modelsResult) ?? t("modelPicker.notResponding"));
+				setError(
+					failedCopy ?? describe(providersResult) ?? describe(modelsResult) ?? t("modelPicker.notResponding"),
+				);
 			} else if (!providersOk || !modelsOk) {
 				setError(describe(providersResult) ?? describe(modelsResult) ?? t("modelPicker.failed"));
 			}
@@ -368,7 +369,9 @@ export function ModelPicker() {
 					{error ? (
 						<div className="flex flex-col items-center gap-3 py-10">
 							<span className="text-buddyshark-xs text-[var(--buddyshark-error)]">{error}</span>
-							<span className="text-buddyshark-xs text-[var(--buddyshark-dim)]">{t("modelPicker.notRespondingHint")}</span>
+							<span className="text-buddyshark-xs text-[var(--buddyshark-dim)]">
+								{t("modelPicker.notRespondingHint")}
+							</span>
 							<button
 								type="button"
 								className="rounded-md border border-[var(--buddyshark-border-muted)] px-3 py-1 text-buddyshark-sm font-medium text-[var(--buddyshark-text)] hover:bg-[var(--buddyshark-selected-bg)]"
@@ -385,7 +388,9 @@ export function ModelPicker() {
 							<span className="text-buddyshark-xs text-(--buddyshark-dim)">{t("modelPicker.loading")}</span>
 						</div>
 					) : availableModels.length === 0 ? (
-						<div className="py-10 text-center text-buddyshark-xs text-(--buddyshark-dim)">{t("modelPicker.empty")}</div>
+						<div className="py-10 text-center text-buddyshark-xs text-(--buddyshark-dim)">
+							{t("modelPicker.empty")}
+						</div>
 					) : groups.length === 0 ? (
 						<div className="py-10 text-center text-buddyshark-xs text-(--buddyshark-dim)">
 							{t("modelPicker.noMatch", { query })}
@@ -429,7 +434,11 @@ export function ModelPicker() {
 												</Badge>
 											)}
 											{!expanded && current?.provider === provider && (
-												<Check aria-hidden="true" className="shrink-0 text-(--buddyshark-accent)" size={11} />
+												<Check
+													aria-hidden="true"
+													className="shrink-0 text-(--buddyshark-accent)"
+													size={11}
+												/>
 											)}
 											<span className="ml-auto text-buddyshark-xxs tabular-nums text-(--buddyshark-dim)">
 												{models.length}
@@ -460,7 +469,9 @@ export function ModelPicker() {
 													<button
 														aria-selected={isCurrent}
 														className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left transition-colors ${
-															isActive ? "bg-(--buddyshark-selected-bg)" : "hover:bg-(--buddyshark-bg-tertiary)"
+															isActive
+																? "bg-(--buddyshark-selected-bg)"
+																: "hover:bg-(--buddyshark-bg-tertiary)"
 														}`}
 														data-option-index={optionIndex}
 														disabled={switching !== null || !sidecarReady}
@@ -480,17 +491,26 @@ export function ModelPicker() {
 																	{model.name || model.id}
 																</span>
 																{model.isRecommended && (
-																	<Badge className="px-1.5 text-buddyshark-xxs leading-3" variant="success">
+																	<Badge
+																		className="px-1.5 text-buddyshark-xxs leading-3"
+																		variant="success"
+																	>
 																		{t("modelPicker.badge.recommended")}
 																	</Badge>
 																)}
 																{model.isNew && (
-																	<Badge className="px-1.5 text-buddyshark-xxs leading-3" variant="info">
+																	<Badge
+																		className="px-1.5 text-buddyshark-xxs leading-3"
+																		variant="info"
+																	>
 																		{t("modelPicker.badge.new")}
 																	</Badge>
 																)}
 																{model.isBeta && (
-																	<Badge className="px-1.5 text-buddyshark-xxs leading-3" variant="warning">
+																	<Badge
+																		className="px-1.5 text-buddyshark-xxs leading-3"
+																		variant="warning"
+																	>
 																		{t("modelPicker.badge.beta")}
 																	</Badge>
 																)}
@@ -538,7 +558,9 @@ export function ModelPicker() {
 															</span>
 														)}
 														{switching === key && <Spinner size="sm" />}
-														{isCurrent && <Check className="shrink-0 text-(--buddyshark-accent)" size={13} />}
+														{isCurrent && (
+															<Check className="shrink-0 text-(--buddyshark-accent)" size={13} />
+														)}
 													</button>
 												);
 											})}

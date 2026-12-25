@@ -14,12 +14,13 @@
 import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { app, BrowserWindow, ipcMain, net, shell, Notification } from "electron";
+import { app, BrowserWindow, ipcMain, Notification, net, shell } from "electron";
 import type { UpdateInfo } from "electron-updater";
 import pkg from "electron-updater";
 import type { UpdateInstallMode, UpdateStatus } from "../shared/ipc-types";
 import { IPC_COMMANDS, IPC_EVENTS } from "../shared/ipc-types";
 import { mainT } from "./i18n";
+import { releaseAssetUrl } from "./release-config";
 import {
 	hasStableMacSigningIdentity,
 	installerPartialPath,
@@ -31,8 +32,6 @@ import {
 	sha512FileBase64,
 	sweepInstallerPartials,
 } from "./updater-state";
-
-import { releaseAssetUrl } from "./release-config";
 
 const { autoUpdater } = pkg;
 
@@ -302,10 +301,10 @@ export function setupUpdater(): void {
 				// Notificacao nao suportada: ignora silenciosamente.
 			}
 		}
-	if (installMode === "automatic") {
-		// Instala na próxima saída do app (autoInstallOnAppQuit já está true).
-		void autoUpdater.quitAndInstall();
-	}
+		if (installMode === "automatic") {
+			// Instala na próxima saída do app (autoInstallOnAppQuit já está true).
+			void autoUpdater.quitAndInstall();
+		}
 	});
 	autoUpdater.on("error", error => {
 		console.error(`[updater] error: ${error.message}`);

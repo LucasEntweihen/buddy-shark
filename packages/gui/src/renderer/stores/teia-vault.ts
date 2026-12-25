@@ -6,12 +6,12 @@
  * Não mantém dados apenas em memória: o renderer nunca é fonte de verdade exclusiva.
  */
 
-import { DatabaseSync } from "node:sqlite";
-import { join } from "node:path";
-import { homedir } from "node:os";
 import { existsSync, mkdirSync } from "node:fs";
-import type { KnowledgeNode, KnowledgeEdge } from "../../shared/buddy-contracts";
-import { validateKnowledgeNode, validateKnowledgeEdge } from "../../shared/buddy-contracts";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import type { KnowledgeEdge, KnowledgeNode } from "../../shared/buddy-contracts";
+import { validateKnowledgeEdge, validateKnowledgeNode } from "../../shared/buddy-contracts";
 
 const SCHEMA_VERSION = "1";
 
@@ -46,9 +46,7 @@ CREATE TABLE IF NOT EXISTS meta (
 
 		const version = this.#getMeta("schema");
 		if (version !== null && version !== SCHEMA_VERSION) {
-			throw new Error(
-				`teia-vault.db schema ${version} is newer than this build understands (${SCHEMA_VERSION})`,
-			);
+			throw new Error(`teia-vault.db schema ${version} is newer than this build understands (${SCHEMA_VERSION})`);
 		}
 
 		this.#db.exec(`
@@ -96,16 +94,12 @@ CREATE INDEX IF NOT EXISTS idx_vault_nodes_updated_at ON vault_nodes(updated_at 
 	}
 
 	#getMeta(key: string): string | null {
-		const row = this.#db
-			.prepare("SELECT value FROM meta WHERE key = ?")
-			.get(key) as { value: string } | undefined;
+		const row = this.#db.prepare("SELECT value FROM meta WHERE key = ?").get(key) as { value: string } | undefined;
 		return row?.value ?? null;
 	}
 
 	#setMeta(key: string, value: string): void {
-		this.#db
-			.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)")
-			.run(key, value);
+		this.#db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").run(key, value);
 	}
 
 	close(): void {
@@ -119,16 +113,17 @@ CREATE INDEX IF NOT EXISTS idx_vault_nodes_updated_at ON vault_nodes(updated_at 
 	// ---------------------------------------------------------------- nodes
 
 	listNodes(): KnowledgeNode[] {
-		const rows = this.#db
-			.prepare("SELECT * FROM vault_nodes ORDER BY updated_at DESC")
-			.all() as Record<string, unknown>[];
-		return rows.map((row) => this.#rowToNode(row));
+		const rows = this.#db.prepare("SELECT * FROM vault_nodes ORDER BY updated_at DESC").all() as Record<
+			string,
+			unknown
+		>[];
+		return rows.map(row => this.#rowToNode(row));
 	}
 
 	getNode(id: string): KnowledgeNode | null {
-		const row = this.#db
-			.prepare("SELECT * FROM vault_nodes WHERE id = ?")
-			.get(id) as Record<string, unknown> | undefined;
+		const row = this.#db.prepare("SELECT * FROM vault_nodes WHERE id = ?").get(id) as
+			| Record<string, unknown>
+			| undefined;
 		return row ? this.#rowToNode(row) : null;
 	}
 
@@ -200,9 +195,9 @@ CREATE INDEX IF NOT EXISTS idx_vault_nodes_updated_at ON vault_nodes(updated_at 
 	 * Retorna true se algo foi excluído.
 	 */
 	deleteNode(id: string): boolean {
-		const exists = this.#db
-			.prepare("SELECT 1 AS present FROM vault_nodes WHERE id = ?")
-			.get(id) as { present: number } | undefined;
+		const exists = this.#db.prepare("SELECT 1 AS present FROM vault_nodes WHERE id = ?").get(id) as
+			| { present: number }
+			| undefined;
 		if (!exists) return false;
 
 		this.#db.prepare("DELETE FROM vault_edges WHERE source_id = ? OR target_id = ?").run(id, id);
@@ -213,16 +208,17 @@ CREATE INDEX IF NOT EXISTS idx_vault_nodes_updated_at ON vault_nodes(updated_at 
 	// ---------------------------------------------------------------- edges
 
 	listEdges(): KnowledgeEdge[] {
-		const rows = this.#db
-			.prepare("SELECT * FROM vault_edges ORDER BY created_at DESC")
-			.all() as Record<string, unknown>[];
-		return rows.map((row) => this.#rowToEdge(row));
+		const rows = this.#db.prepare("SELECT * FROM vault_edges ORDER BY created_at DESC").all() as Record<
+			string,
+			unknown
+		>[];
+		return rows.map(row => this.#rowToEdge(row));
 	}
 
 	getEdge(id: string): KnowledgeEdge | null {
-		const row = this.#db
-			.prepare("SELECT * FROM vault_edges WHERE id = ?")
-			.get(id) as Record<string, unknown> | undefined;
+		const row = this.#db.prepare("SELECT * FROM vault_edges WHERE id = ?").get(id) as
+			| Record<string, unknown>
+			| undefined;
 		return row ? this.#rowToEdge(row) : null;
 	}
 
@@ -257,9 +253,9 @@ CREATE INDEX IF NOT EXISTS idx_vault_nodes_updated_at ON vault_nodes(updated_at 
 	}
 
 	deleteEdge(id: string): boolean {
-		const exists = this.#db
-			.prepare("SELECT 1 AS present FROM vault_edges WHERE id = ?")
-			.get(id) as { present: number } | undefined;
+		const exists = this.#db.prepare("SELECT 1 AS present FROM vault_edges WHERE id = ?").get(id) as
+			| { present: number }
+			| undefined;
 		if (!exists) return false;
 
 		this.#db.prepare("DELETE FROM vault_edges WHERE id = ?").run(id);
@@ -270,12 +266,12 @@ CREATE INDEX IF NOT EXISTS idx_vault_nodes_updated_at ON vault_nodes(updated_at 
 
 	/** Arestas de saída de um nó (nós para os quais ele aponta). */
 	outgoingEdges(nodeId: string): KnowledgeEdge[] {
-		return this.listEdges().filter((e) => e.sourceId === nodeId);
+		return this.listEdges().filter(e => e.sourceId === nodeId);
 	}
 
 	/** Arestas de entrada de um nó (nós que apontam para ele) — backlinks. */
 	incomingEdges(nodeId: string): KnowledgeEdge[] {
-		return this.listEdges().filter((e) => e.targetId === nodeId);
+		return this.listEdges().filter(e => e.targetId === nodeId);
 	}
 
 	/** Nós vizinhos (entrada + saída) com a aresta que os conecta. */
@@ -309,14 +305,14 @@ CREATE INDEX IF NOT EXISTS idx_vault_nodes_updated_at ON vault_nodes(updated_at 
 			 ORDER BY updated_at DESC`,
 			)
 			.all(q, q) as Record<string, unknown>[];
-		return rows.map((row) => this.#rowToNode(row));
+		return rows.map(row => this.#rowToNode(row));
 	}
 
 	listNodesByTag(tag: string): KnowledgeNode[] {
 		const rows = this.#db
 			.prepare("SELECT * FROM vault_nodes WHERE tags LIKE ? ORDER BY updated_at DESC")
 			.all(`%"${tag}"%`) as Record<string, unknown>[];
-		return rows.map((row) => this.#rowToNode(row));
+		return rows.map(row => this.#rowToNode(row));
 	}
 
 	// ---------------------------------------------------------------- helpers
@@ -359,7 +355,7 @@ CREATE INDEX IF NOT EXISTS idx_vault_nodes_updated_at ON vault_nodes(updated_at 
 			sourceId: String(r.source_id),
 			targetId: String(r.target_id),
 			relation: (r.relation as KnowledgeEdge["relation"]) ?? "links_to",
-			confidenceLevel: ((r.confidence_level as KnowledgeEdge["confidenceLevel"] | undefined) ?? "EXTRACTED"),
+			confidenceLevel: (r.confidence_level as KnowledgeEdge["confidenceLevel"] | undefined) ?? "EXTRACTED",
 			weight: r.weight == null ? 1 : Number(r.weight),
 			provenance: (r.provenance as KnowledgeEdge["provenance"]) ?? "EXTRACTED",
 			confidence: r.confidence == null ? null : Number(r.confidence),

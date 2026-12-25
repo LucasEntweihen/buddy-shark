@@ -162,9 +162,7 @@ const GenerativeWorkspace = lazy(() =>
 const SharkCommandCenter = lazy(() =>
 	import("./components/shark/SharkCommandCenter").then(m => ({ default: m.SharkCommandCenter })),
 );
-const SharkTeiaTabView = lazy(() =>
-	import("./components/shark/SharkTeiaTab").then(m => ({ default: m.SharkTeiaTab })),
-);
+const SharkTeiaTabView = lazy(() => import("./components/shark/SharkTeiaTab").then(m => ({ default: m.SharkTeiaTab })));
 
 function FocusedSessionEffects() {
 	useTraySync();
@@ -317,10 +315,7 @@ export function App() {
 					if (typeof prefs[key] === "boolean" && !changedPreferences.has(key))
 						useUiStore.setState({ [key]: prefs[key] });
 				}
-				if (
-					typeof prefs.densityPreset === "string" &&
-					!changedPreferences.has("densityPreset")
-				) {
+				if (typeof prefs.densityPreset === "string" && !changedPreferences.has("densityPreset")) {
 					const preset = prefs.densityPreset as DensityPreset;
 					useUiStore.setState({ densityPreset: preset });
 					applyDensity(preset);
@@ -524,7 +519,10 @@ export function App() {
 	const keymap = useMemo(() => compileKeymap(KEYMAP_ACTIONS, keymapOverrides), [keymapOverrides]);
 
 	// Another window saved shortcut changes: re-read them so every window agrees.
-	useEffect(() => window.buddyshark?.prefs?.onKeymapChanged?.(() => void useUiStore.getState().hydrateKeymap(true)), []);
+	useEffect(
+		() => window.buddyshark?.prefs?.onKeymapChanged?.(() => void useUiStore.getState().hydrateKeymap(true)),
+		[],
+	);
 
 	// Boot hydration of the saved shortcuts (prefs keys "keymapOverrides" / "keymapDisabled").
 	useEffect(() => {
