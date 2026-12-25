@@ -744,7 +744,7 @@ export const useUiStore = create<UiStore>()((set, get) => ({
 	setTabRows: rows => set({ tabRows: rows }),
 	setDensityPreset: async (preset: "compact" | "comfortable" | "accessible") => {
 		set({ densityPreset: preset });
-		await window.omsk.prefs.set("densityPreset", preset).catch(() => {});
+		await window.buddyshark.prefs.set("densityPreset", preset).catch(() => {});
 		applyDensity(preset);
 	},
 	setLinkOpenMode: mode => set({ linkOpenMode: mode }),
@@ -756,8 +756,8 @@ export const useUiStore = create<UiStore>()((set, get) => ({
 		if (get().keymapHydrated && !reload) return;
 		try {
 			const [overrides, disabled] = await Promise.all([
-				window.omsk.prefs.get(KEYMAP_OVERRIDES_PREF),
-				window.omsk.prefs.get(KEYMAP_DISABLED_PREF),
+				window.buddyshark.prefs.get(KEYMAP_OVERRIDES_PREF),
+				window.buddyshark.prefs.get(KEYMAP_DISABLED_PREF),
 			]);
 			set({
 				keymapOverrides: sanitizeOverrides(overrides),
@@ -776,19 +776,19 @@ export const useUiStore = create<UiStore>()((set, get) => ({
 		if (chords.length === 0) delete next[actionId];
 		else next[actionId] = chords;
 		set({ keymapOverrides: next });
-		void window.omsk.prefs.set(KEYMAP_OVERRIDES_PREF, next).catch(() => {});
+		void window.buddyshark.prefs.set(KEYMAP_OVERRIDES_PREF, next).catch(() => {});
 	},
 	setShortcutEnabled: (id, enabled) => {
 		const current = get().keymapDisabled;
 		if (current.includes(id) !== enabled) return;
 		const next = enabled ? current.filter(other => other !== id) : [...current, id];
 		set({ keymapDisabled: next });
-		void window.omsk.prefs.set(KEYMAP_DISABLED_PREF, next).catch(() => {});
+		void window.buddyshark.prefs.set(KEYMAP_DISABLED_PREF, next).catch(() => {});
 	},
 	resetKeymapOverrides: () => {
 		set({ keymapOverrides: {}, keymapDisabled: [] });
-		void window.omsk.prefs.set(KEYMAP_OVERRIDES_PREF, {}).catch(() => {});
-		void window.omsk.prefs.set(KEYMAP_DISABLED_PREF, []).catch(() => {});
+		void window.buddyshark.prefs.set(KEYMAP_OVERRIDES_PREF, {}).catch(() => {});
+		void window.buddyshark.prefs.set(KEYMAP_DISABLED_PREF, []).catch(() => {});
 	},
 }));
 

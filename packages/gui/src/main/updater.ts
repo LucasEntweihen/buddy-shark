@@ -38,7 +38,7 @@ const { autoUpdater } = pkg;
 
 const DEFAULT_CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000; // 4 hours
 function checkIntervalMs(): number {
-	const env = process.env.OMP_UPDATE_INTERVAL_MS || process.env.OMSK_UPDATE_INTERVAL_MS;
+	const env = process.env.BUDDY_UPDATE_INTERVAL_MS || process.env.BUDDY_UPDATE_INTERVAL_MS;
 	if (env) {
 		const parsed = Number.parseInt(env, 10);
 		if (Number.isFinite(parsed) && parsed > 60_000) return parsed; // min 1 minuto
@@ -84,7 +84,7 @@ function detectInstallMode(): UpdateInstallMode {
 
 	// Test seam for unpackaged preview builds; never overrides a release bundle.
 	if (!app.isPackaged) {
-		const override = process.env.OMSK_DEV_UPDATE_MODE || process.env.OMP_DEV_UPDATE_MODE;
+		const override = process.env.BUDDY_DEV_UPDATE_MODE || process.env.BUDDY_DEV_UPDATE_MODE;
 		if (override === "automatic" || override === "manual") return override;
 	}
 
@@ -229,8 +229,8 @@ export function setupUpdater(): void {
 	autoUpdater.autoDownload = true;
 	autoUpdater.autoInstallOnAppQuit = installMode === "automatic";
 	// Dev/preview verification gate: electron-updater skips unpackaged apps
-	// unless forced. Pair with OMSK_DEV_UPDATE_MODE=manual (or OMP_DEV_UPDATE_MODE=manual) to exercise the DMG path.
-	if (process.env.OMSK_DEV_UPDATE_CHECK === "1" || process.env.OMP_DEV_UPDATE_CHECK === "1") {
+	// unless forced. Pair with BUDDY_DEV_UPDATE_MODE=manual (or BUDDY_DEV_UPDATE_MODE=manual) to exercise the DMG path.
+	if (process.env.BUDDY_DEV_UPDATE_CHECK === "1" || process.env.BUDDY_DEV_UPDATE_CHECK === "1") {
 		autoUpdater.forceDevUpdateConfig = true;
 	}
 

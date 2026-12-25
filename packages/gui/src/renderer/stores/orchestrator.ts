@@ -107,10 +107,10 @@ function extractRun(data: unknown): RpcOrchestratorRun | null {
 }
 
 function resolveOrchestratorBridge(command?: TabCommand, tabId?: string): OrchestratorBridge {
-	const hasPreload = typeof window !== "undefined" && window.omsk?.orchestrator != null;
+	const hasPreload = typeof window !== "undefined" && window.buddyshark?.orchestrator != null;
 	const isFocusedOrUnbound = !command || command === activeTabCommand || !tabId || tabId === focusedRuntimeTabId();
 	if (hasPreload && isFocusedOrUnbound) {
-		return window.omsk.orchestrator;
+		return window.buddyshark.orchestrator;
 	}
 	const exec = command ?? activeTabCommand;
 	return {

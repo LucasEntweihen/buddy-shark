@@ -241,7 +241,7 @@ export function TitleBar() {
 	};
 
 	const iconButton =
-		"no-drag omsk-pressable flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--omsk-muted)] hover:bg-[var(--omsk-selected-bg)] hover:text-[var(--omsk-text)]";
+		"no-drag buddyshark-pressable flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--buddyshark-muted)] hover:bg-[var(--buddyshark-selected-bg)] hover:text-[var(--buddyshark-text)]";
 	const working = isStreaming || isCompacting || manualMaintenance != null;
 	const statusActive = working || status === "starting" || status === "restarting";
 	const statusLabel = working
@@ -254,12 +254,12 @@ export function TitleBar() {
 					? t(`titlebar.status.${status}`)
 					: status;
 	const statusColor = working
-		? "var(--omsk-accent)"
+		? "var(--buddyshark-accent)"
 		: status === "ready"
-			? "var(--omsk-dim)"
+			? "var(--buddyshark-dim)"
 			: status === "error" || status === "exited"
-				? "var(--omsk-error)"
-				: "var(--omsk-warning)";
+				? "var(--buddyshark-error)"
+				: "var(--buddyshark-warning)";
 
 	const actionMenuItems: ContextMenuItem[] = [
 		{
@@ -366,14 +366,14 @@ export function TitleBar() {
 	];
 
 	return (
-		<header className="omsk-titlebar drag-region flex h-10 min-w-0 shrink-0 items-center gap-1 overflow-hidden bg-[var(--omsk-titlebar-bg)] px-2.5">
+		<header className="buddyshark-titlebar drag-region flex h-10 min-w-0 shrink-0 items-center gap-1 overflow-hidden bg-[var(--buddyshark-titlebar-bg)] px-2.5">
 			{headerHasAppMenu() && (
 				<button
 					type="button"
 					aria-label={t("titlebar.appMenu")}
 					onClick={event => {
 						const { left, bottom } = event.currentTarget.getBoundingClientRect();
-						window.omsk.windowChrome.showAppMenu({ x: left, y: bottom });
+						window.buddyshark.windowChrome.showAppMenu({ x: left, y: bottom });
 					}}
 					title={t("titlebar.appMenu")}
 					className={iconButton}
@@ -388,7 +388,7 @@ export function TitleBar() {
 				title={t("titlebar.toggleSidebar")}
 				className={iconButton}
 			>
-				<PanelLeft size={18} className={cx(sidebarVisible && "text-[var(--omsk-text)]")} />
+				<PanelLeft size={18} className={cx(sidebarVisible && "text-[var(--buddyshark-text)]")} />
 			</button>
 			{/* The sidebar carries the labelled Command Center entry; this shortcut
 			    only stands in for it while the sidebar is hidden. */}
@@ -404,9 +404,9 @@ export function TitleBar() {
 				</button>
 			)}
 
-			<div className="omsk-titlebar-identity no-drag flex min-w-0 items-center gap-1.5">
+			<div className="buddyshark-titlebar-identity no-drag flex min-w-0 items-center gap-1.5">
 				<button
-					className="omsk-pressable flex min-w-0 max-w-48 shrink-0 items-center gap-2 truncate rounded-lg px-2 py-1.5 text-omsk-lg font-medium text-[var(--omsk-muted)] hover:bg-[var(--omsk-selected-bg)] hover:text-[var(--omsk-text)] disabled:cursor-not-allowed disabled:text-[var(--omsk-dim)]"
+					className="buddyshark-pressable flex min-w-0 max-w-48 shrink-0 items-center gap-2 truncate rounded-lg px-2 py-1.5 text-buddyshark-lg font-medium text-[var(--buddyshark-muted)] hover:bg-[var(--buddyshark-selected-bg)] hover:text-[var(--buddyshark-text)] disabled:cursor-not-allowed disabled:text-[var(--buddyshark-dim)]"
 					disabled={isStreaming}
 					onClick={() => setWorkspaceOpen(true)}
 					title={
@@ -419,9 +419,9 @@ export function TitleBar() {
 					type="button"
 				>
 					<FolderOpen className="shrink-0" size={15} />
-					<span className="omsk-titlebar-project-name truncate">{projectName}</span>
+					<span className="buddyshark-titlebar-project-name truncate">{projectName}</span>
 				</button>
-				<ChevronRight size={14} className="text-[var(--omsk-dim)]" />
+				<ChevronRight size={14} className="text-[var(--buddyshark-dim)]" />
 				{editingName ? (
 					<input
 						ref={nameInputRef}
@@ -433,7 +433,7 @@ export function TitleBar() {
 							if (event.key === "Enter") commitName();
 							onEscape(event, () => setEditingName(false));
 						}}
-						className="min-w-0 max-w-56 rounded-lg border border-[var(--omsk-input-focus-border)] bg-[var(--omsk-input-bg)] px-2.5 py-1.5 text-omsk-lg font-medium text-[var(--omsk-text)] outline-none"
+						className="min-w-0 max-w-56 rounded-lg border border-[var(--buddyshark-input-focus-border)] bg-[var(--buddyshark-input-bg)] px-2.5 py-1.5 text-buddyshark-lg font-medium text-[var(--buddyshark-text)] outline-none"
 					/>
 				) : (
 					<button
@@ -448,10 +448,10 @@ export function TitleBar() {
 							setEditingName(true);
 						}}
 						className={cx(
-							"omsk-pressable min-w-0 max-w-72 truncate rounded-lg px-2 py-1.5 text-omsk-lg hover:bg-[var(--omsk-selected-bg)]",
+							"buddyshark-pressable min-w-0 max-w-72 truncate rounded-lg px-2 py-1.5 text-buddyshark-lg hover:bg-[var(--buddyshark-selected-bg)]",
 							pageAgentId
-								? "font-medium text-[var(--omsk-muted)] hover:text-[var(--omsk-text)]"
-								: "font-semibold text-[var(--omsk-text)]",
+								? "font-medium text-[var(--buddyshark-muted)] hover:text-[var(--buddyshark-text)]"
+								: "font-semibold text-[var(--buddyshark-text)]",
 						)}
 					>
 						{displayName}
@@ -463,21 +463,21 @@ export function TitleBar() {
 			{pageAgentId ? (
 				<AgentTitleStatus agentId={pageAgentId} />
 			) : (
-				<div className="omsk-titlebar-status no-drag flex shrink-0 items-center gap-1.5 px-1 text-omsk-sm font-medium text-[var(--omsk-muted)]">
+				<div className="buddyshark-titlebar-status no-drag flex shrink-0 items-center gap-1.5 px-1 text-buddyshark-sm font-medium text-[var(--buddyshark-muted)]">
 					<span
 						role="img"
 						aria-label={statusLabel}
 						title={statusLabel}
-						className={cx("omsk-signal-light", statusActive && "omsk-signal-light--active")}
+						className={cx("buddyshark-signal-light", statusActive && "buddyshark-signal-light--active")}
 						style={{ color: statusColor }}
 					/>
-					<span className="omsk-titlebar-status-label">{statusLabel}</span>
+					<span className="buddyshark-titlebar-status-label">{statusLabel}</span>
 				</div>
 			)}
 
 			{planModeEnabled && (
 				<span
-					className="no-drag shrink-0 rounded-full border border-[var(--omsk-border-accent)] bg-[var(--omsk-accent-dim)] px-2 py-1 text-omsk-xs font-semibold text-[var(--omsk-accent)]"
+					className="no-drag shrink-0 rounded-full border border-[var(--buddyshark-border-accent)] bg-[var(--buddyshark-accent-dim)] px-2 py-1 text-buddyshark-xs font-semibold text-[var(--buddyshark-accent)]"
 					title={t("titlebar.planMode")}
 				>
 					{t("titlebar.plan")}
@@ -487,11 +487,11 @@ export function TitleBar() {
 			{recording && (
 				<button
 					type="button"
-					className="no-drag flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[var(--omsk-error)] px-2 py-1 text-omsk-xs font-semibold text-[var(--omsk-error)]"
+					className="no-drag flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[var(--buddyshark-error)] px-2 py-1 text-buddyshark-xs font-semibold text-[var(--buddyshark-error)]"
 					title={t("record.stopHint")}
 					onClick={() => void toggleRecording()}
 				>
-					<span className="omsk-rec-dot inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--omsk-error)]" />
+					<span className="buddyshark-rec-dot inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--buddyshark-error)]" />
 					{t("record.badge")}
 				</button>
 			)}
@@ -503,7 +503,7 @@ export function TitleBar() {
 			{pageAgentId && <AgentTitleFacts agentId={pageAgentId} />}
 			{!pageAgentId && metricParts.length > 0 && (
 				<span
-					className="omsk-session-metrics no-drag flex shrink-0 items-center gap-1.5 px-1.5 text-omsk-sm tabular-nums text-[var(--omsk-dim)]"
+					className="buddyshark-session-metrics no-drag flex shrink-0 items-center gap-1.5 px-1.5 text-buddyshark-sm tabular-nums text-[var(--buddyshark-dim)]"
 					title={metricsTitle}
 				>
 					{metricParts.map((part, index) => (
@@ -597,14 +597,14 @@ export function TitleBar() {
 				onClick={togglePanel}
 				title={reviewLabel}
 				className={cx(
-					"omsk-review-toggle no-drag omsk-pressable flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-transparent px-2.5 text-[var(--omsk-muted)] hover:border-[var(--omsk-border-muted)] hover:bg-[var(--omsk-selected-bg)] hover:text-[var(--omsk-text)]",
+					"buddyshark-review-toggle no-drag buddyshark-pressable flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-transparent px-2.5 text-[var(--buddyshark-muted)] hover:border-[var(--buddyshark-border-muted)] hover:bg-[var(--buddyshark-selected-bg)] hover:text-[var(--buddyshark-text)]",
 					panelVisible &&
-						"border-[var(--omsk-border-accent)]/40 bg-[var(--omsk-selected-bg)] text-[var(--omsk-text)]",
+						"border-[var(--buddyshark-border-accent)]/40 bg-[var(--buddyshark-selected-bg)] text-[var(--buddyshark-text)]",
 				)}
 			>
 				<PanelRight size={16} strokeWidth={1.65} />
 				{changeCount != null && changeCount > 0 && (
-					<span className="omsk-review-count font-mono text-omsk-sm tabular-nums" aria-hidden="true">
+					<span className="buddyshark-review-count font-mono text-buddyshark-sm tabular-nums" aria-hidden="true">
 						{changeCount > 99 ? "99+" : changeCount}
 					</span>
 				)}

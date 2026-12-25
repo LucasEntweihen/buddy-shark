@@ -130,7 +130,7 @@ const TEXT: Record<MainTextKey, Record<Exclude<MainLanguage, "pt" | "ru" | "th">
 	"menu.modelPicker": { en: "Select Model", zh: "选择模型" },
 	"menu.usage": { en: "Usage", zh: "用量" },
 	"menu.workspaceChanges": { en: "Git Changes", zh: "Git 变更" },
-	"menu.restartCore": { en: "Restart OMSK Core", zh: "重启 OMSK Core" },
+	"menu.restartCore": { en: "Restart BUDDYSHARK Core", zh: "重启 BUDDYSHARK Core" },
 	"menu.contextReport": { en: "Context Report", zh: "上下文报告" },
 	"menu.debugConsole": { en: "Debug Console", zh: "调试控制台" },
 	"menu.checkForUpdates": { en: "Check for Updates", zh: "检查更新" },

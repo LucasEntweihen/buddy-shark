@@ -80,8 +80,8 @@ export function ModelPicker() {
 	useLayoutEffect(() => {
 		if (!open) return;
 		const anchor = modelTrigger(tabId);
-		const fallback = document.querySelector<HTMLElement>(".omsk-workspace-main");
-		const composer = anchor?.closest(".omsk-composer-box");
+		const fallback = document.querySelector<HTMLElement>(".buddyshark-workspace-main");
+		const composer = anchor?.closest(".buddyshark-composer-box");
 		restoreFocus.current = anchor ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
 		const place = () => {
 			const rect = anchor?.getBoundingClientRect();
@@ -335,20 +335,20 @@ export function ModelPicker() {
 	return createPortal(
 		<div
 			aria-label={t("modelPicker.searchLabel")}
-			className="omsk-pop-in fixed z-[100] flex flex-col overflow-hidden rounded-xl border border-(--omsk-border) bg-(--omsk-bg-elevated) shadow-(--omsk-shadow-md)"
-			id="omsk-model-picker"
+			className="buddyshark-pop-in fixed z-[100] flex flex-col overflow-hidden rounded-xl border border-(--buddyshark-border) bg-(--buddyshark-bg-elevated) shadow-(--buddyshark-shadow-md)"
+			id="buddyshark-model-picker"
 			ref={panelRef}
 			role="region"
 			style={position ?? { visibility: "hidden" }}
 		>
 			<div className="flex min-h-0 flex-col">
-				<div className="flex items-center gap-2.5 border-b border-(--omsk-border-muted) px-3.5 py-2.5">
-					<Search className="shrink-0 text-(--omsk-dim)" size={14} />
+				<div className="flex items-center gap-2.5 border-b border-(--buddyshark-border-muted) px-3.5 py-2.5">
+					<Search className="shrink-0 text-(--buddyshark-dim)" size={14} />
 					<input
 						aria-activedescendant={flatOptions.length > 0 ? `${listboxId}-option-${activeIndex}` : undefined}
 						aria-controls={listboxId}
 						aria-label={t("modelPicker.searchLabel")}
-						className="min-w-0 flex-1 bg-transparent text-omsk-md text-(--omsk-text) placeholder:text-(--omsk-dim) focus:outline-none"
+						className="min-w-0 flex-1 bg-transparent text-buddyshark-md text-(--buddyshark-text) placeholder:text-(--buddyshark-dim) focus:outline-none"
 						onChange={event => {
 							setQuery(event.target.value);
 							setSearchCollapsed(new Set());
@@ -367,11 +367,11 @@ export function ModelPicker() {
 				>
 					{error ? (
 						<div className="flex flex-col items-center gap-3 py-10">
-							<span className="text-omsk-xs text-[var(--omsk-error)]">{error}</span>
-							<span className="text-omsk-xs text-[var(--omsk-dim)]">{t("modelPicker.notRespondingHint")}</span>
+							<span className="text-buddyshark-xs text-[var(--buddyshark-error)]">{error}</span>
+							<span className="text-buddyshark-xs text-[var(--buddyshark-dim)]">{t("modelPicker.notRespondingHint")}</span>
 							<button
 								type="button"
-								className="rounded-md border border-[var(--omsk-border-muted)] px-3 py-1 text-omsk-sm font-medium text-[var(--omsk-text)] hover:bg-[var(--omsk-selected-bg)]"
+								className="rounded-md border border-[var(--buddyshark-border-muted)] px-3 py-1 text-buddyshark-sm font-medium text-[var(--buddyshark-text)] hover:bg-[var(--buddyshark-selected-bg)]"
 								onClick={() => void load(true, t("modelPicker.stillNotResponding"))}
 								disabled={!sidecarReady}
 								title={!sidecarReady ? t("modelPicker.notConnected") : undefined}
@@ -382,12 +382,12 @@ export function ModelPicker() {
 					) : loading ? (
 						<div className="flex items-center justify-center gap-2 py-10">
 							<Spinner size="sm" />
-							<span className="text-omsk-xs text-(--omsk-dim)">{t("modelPicker.loading")}</span>
+							<span className="text-buddyshark-xs text-(--buddyshark-dim)">{t("modelPicker.loading")}</span>
 						</div>
 					) : availableModels.length === 0 ? (
-						<div className="py-10 text-center text-omsk-xs text-(--omsk-dim)">{t("modelPicker.empty")}</div>
+						<div className="py-10 text-center text-buddyshark-xs text-(--buddyshark-dim)">{t("modelPicker.empty")}</div>
 					) : groups.length === 0 ? (
-						<div className="py-10 text-center text-omsk-xs text-(--omsk-dim)">
+						<div className="py-10 text-center text-buddyshark-xs text-(--buddyshark-dim)">
 							{t("modelPicker.noMatch", { query })}
 						</div>
 					) : (
@@ -401,20 +401,20 @@ export function ModelPicker() {
 										<button
 											aria-controls={expanded ? groupId : undefined}
 											aria-expanded={expanded}
-											className="omsk-pressable flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1 text-left hover:bg-(--omsk-bg-tertiary)"
+											className="buddyshark-pressable flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1 text-left hover:bg-(--buddyshark-bg-tertiary)"
 											onClick={() => toggleProvider(provider)}
 											type="button"
 										>
 											<ChevronRight
 												aria-hidden="true"
 												className={cx(
-													"omsk-disclosure-chevron shrink-0 text-(--omsk-dim)",
+													"buddyshark-disclosure-chevron shrink-0 text-(--buddyshark-dim)",
 													expanded && "rotate-90",
 												)}
 												size={12}
 											/>
-											<Cpu className="shrink-0 text-(--omsk-dim)" size={10} />
-											<span className="truncate text-omsk-xxs font-semibold text-(--omsk-dim)">
+											<Cpu className="shrink-0 text-(--buddyshark-dim)" size={10} />
+											<span className="truncate text-buddyshark-xxs font-semibold text-(--buddyshark-dim)">
 												{provider}
 											</span>
 											{auth && (
@@ -429,16 +429,16 @@ export function ModelPicker() {
 												</Badge>
 											)}
 											{!expanded && current?.provider === provider && (
-												<Check aria-hidden="true" className="shrink-0 text-(--omsk-accent)" size={11} />
+												<Check aria-hidden="true" className="shrink-0 text-(--buddyshark-accent)" size={11} />
 											)}
-											<span className="ml-auto text-omsk-xxs tabular-nums text-(--omsk-dim)">
+											<span className="ml-auto text-buddyshark-xxs tabular-nums text-(--buddyshark-dim)">
 												{models.length}
 											</span>
 										</button>
 										{auth?.available && !auth.authenticated && (
 											<button
 												type="button"
-												className="rounded px-1.5 py-0.5 text-omsk-xxs font-medium text-(--omsk-accent) hover:bg-(--omsk-selected-bg)"
+												className="rounded px-1.5 py-0.5 text-buddyshark-xxs font-medium text-(--buddyshark-accent) hover:bg-(--buddyshark-selected-bg)"
 												onClick={() => {
 													close();
 													openProviders();
@@ -460,7 +460,7 @@ export function ModelPicker() {
 													<button
 														aria-selected={isCurrent}
 														className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left transition-colors ${
-															isActive ? "bg-(--omsk-selected-bg)" : "hover:bg-(--omsk-bg-tertiary)"
+															isActive ? "bg-(--buddyshark-selected-bg)" : "hover:bg-(--buddyshark-bg-tertiary)"
 														}`}
 														data-option-index={optionIndex}
 														disabled={switching !== null || !sidecarReady}
@@ -475,29 +475,29 @@ export function ModelPicker() {
 														<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 															<div className="flex min-w-0 items-center gap-1.5">
 																<span
-																	className={`truncate text-omsk-xs ${isCurrent ? "font-semibold text-(--omsk-accent)" : over ? "text-(--omsk-dim)" : "text-(--omsk-text)"}`}
+																	className={`truncate text-buddyshark-xs ${isCurrent ? "font-semibold text-(--buddyshark-accent)" : over ? "text-(--buddyshark-dim)" : "text-(--buddyshark-text)"}`}
 																>
 																	{model.name || model.id}
 																</span>
 																{model.isRecommended && (
-																	<Badge className="px-1.5 text-omsk-xxs leading-3" variant="success">
+																	<Badge className="px-1.5 text-buddyshark-xxs leading-3" variant="success">
 																		{t("modelPicker.badge.recommended")}
 																	</Badge>
 																)}
 																{model.isNew && (
-																	<Badge className="px-1.5 text-omsk-xxs leading-3" variant="info">
+																	<Badge className="px-1.5 text-buddyshark-xxs leading-3" variant="info">
 																		{t("modelPicker.badge.new")}
 																	</Badge>
 																)}
 																{model.isBeta && (
-																	<Badge className="px-1.5 text-omsk-xxs leading-3" variant="warning">
+																	<Badge className="px-1.5 text-buddyshark-xxs leading-3" variant="warning">
 																		{t("modelPicker.badge.beta")}
 																	</Badge>
 																)}
 															</div>
 															{((model.name && model.name !== model.id) || model.description) && (
 																<span
-																	className="truncate text-omsk-xxs text-(--omsk-dim)"
+																	className="truncate text-buddyshark-xxs text-(--buddyshark-dim)"
 																	title={model.description}
 																>
 																	{/* Only the id is code; the description is prose and stays
@@ -511,12 +511,12 @@ export function ModelPicker() {
 															)}
 														</div>
 														{model.int != null && Number.isFinite(model.int) && (
-															<span className="shrink-0 text-omsk-xxs tabular-nums text-(--omsk-dim)">
+															<span className="shrink-0 text-buddyshark-xxs tabular-nums text-(--buddyshark-dim)">
 																{t("modelPicker.intelligence", { value: Math.round(model.int) })}
 															</span>
 														)}
 														{model.tps != null && Number.isFinite(model.tps) && model.tps > 0 && (
-															<span className="shrink-0 text-omsk-xxs tabular-nums text-(--omsk-dim)">
+															<span className="shrink-0 text-buddyshark-xxs tabular-nums text-(--buddyshark-dim)">
 																{t("modelPicker.speed", {
 																	value:
 																		model.tps >= 10 ? Math.round(model.tps) : model.tps.toFixed(1),
@@ -525,20 +525,20 @@ export function ModelPicker() {
 														)}
 														{over && (
 															<span
-																className="flex shrink-0 items-center gap-1 text-(--omsk-warning)"
+																className="flex shrink-0 items-center gap-1 text-(--buddyshark-warning)"
 																title={t("modelPicker.overContextHint", {
 																	current: formatTokens(contextUsage?.tokens),
 																	limit: formatTokens(model.contextWindow),
 																})}
 															>
 																<TriangleAlert size={12} />
-																<span className="text-omsk-xxs font-medium">
+																<span className="text-buddyshark-xxs font-medium">
 																	{t("modelPicker.overContext")}
 																</span>
 															</span>
 														)}
 														{switching === key && <Spinner size="sm" />}
-														{isCurrent && <Check className="shrink-0 text-(--omsk-accent)" size={13} />}
+														{isCurrent && <Check className="shrink-0 text-(--buddyshark-accent)" size={13} />}
 													</button>
 												);
 											})}
@@ -550,10 +550,10 @@ export function ModelPicker() {
 					)}
 				</div>
 				{/* Adding a model means adding (or signing in to) its provider. */}
-				<div className="flex shrink-0 items-center border-t border-(--omsk-border-muted) px-3 py-2">
+				<div className="flex shrink-0 items-center border-t border-(--buddyshark-border-muted) px-3 py-2">
 					<button
 						type="button"
-						className="omsk-pressable flex items-center gap-1.5 rounded-md px-1.5 py-1 text-omsk-sm text-(--omsk-muted) hover:bg-(--omsk-selected-bg) hover:text-(--omsk-text)"
+						className="buddyshark-pressable flex items-center gap-1.5 rounded-md px-1.5 py-1 text-buddyshark-sm text-(--buddyshark-muted) hover:bg-(--buddyshark-selected-bg) hover:text-(--buddyshark-text)"
 						onClick={() => {
 							close();
 							openProviders();
