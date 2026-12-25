@@ -1,12 +1,12 @@
-name: OhMyShark Release
+name: BuddyShark Release
 
-# OhMyShark binary & Native Desktop GUI release. Published assets include both
-# current `ohms-*` names and legacy `omsk-*` aliases so installations from 0.0.18
+# BuddyShark binary & Native Desktop GUI release. Published assets include both
+# current `ohms-*` names and legacy `buddyshark-*` aliases so installations from 0.0.18
 # can self-update:
-#   ohms-/omsk-darwin-x64, ...-arm64, linux-x64, linux-arm64,
-#   ohms-/omsk-windows-x64.exe, ...-arm64.exe, install.sh, install.ps1,
-#   ohmyshark.config.yml, ohmyshark.models.yml, SHA256SUMS.txt, LICENSE,
-#   THIRD-PARTY-NOTICES.txt, plus OhMyShark Native Desktop GUI installers/portables.
+#   ohms-/buddyshark-darwin-x64, ...-arm64, linux-x64, linux-arm64,
+#   ohms-/buddyshark-windows-x64.exe, ...-arm64.exe, install.sh, install.ps1,
+#   buddyshark.config.yml, buddyshark.models.yml, SHA256SUMS.txt, LICENSE,
+#   THIRD-PARTY-NOTICES.txt, plus BuddyShark Native Desktop GUI installers/portables.
 #
 # All actions are pinned to full commit SHAs. Build jobs run with the workflow
 # default `contents: read`; only the publish job (protected environment
@@ -17,14 +17,14 @@ name: OhMyShark Release
   push:
     tags:
       - "ohms-v*"
-      - "omsk-v*"
+      - "buddyshark-v*"
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing omsk-v* or ohms-v* tag to build and publish"
+        description: "Existing buddyshark-v* or ohms-v* tag to build and publish"
         required: true
         type: string
-        default: "omsk-v0.6.0"
+        default: "buddyshark-v0.6.0"
 
 permissions:
   contents: read
@@ -56,8 +56,8 @@ jobs:
           esac
           case "$TAG" in
             ohms-v*) VERSION="${TAG#ohms-v}" ;;
-            omsk-v*) VERSION="${TAG#omsk-v}" ;;
-            *) echo "refusing to release: $TAG is not an ohms-v* or omsk-v* tag" >&2; exit 1 ;;
+            buddyshark-v*) VERSION="${TAG#buddyshark-v}" ;;
+            *) echo "refusing to release: $TAG is not an ohms-v* or buddyshark-v* tag" >&2; exit 1 ;;
           esac
           case "$VERSION" in
             [0-9]*.[0-9]*.[0-9]*) ;;
@@ -137,9 +137,9 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # Builds OhMyShark Native Desktop GUI packages with the bundled OMSK sidecar.
+  # Builds BuddyShark Native Desktop GUI packages with the bundled BUDDYSHARK sidecar.
   build-gui:
-    name: "Build OhMyShark GUI (${{ matrix.target_id }})"
+    name: "Build BuddyShark GUI (${{ matrix.target_id }})"
     needs: verify-tag
     runs-on: ${{ matrix.os }}
     strategy:
@@ -149,26 +149,26 @@ jobs:
           - target_id: win32-x64
             os: windows-2022
             native_tags: win32-x64
-            sidecar: resources/omsk.exe
-            build_sidecar: bun --cwd=packages/gui run build:omsk:win
+            sidecar: resources/buddyshark.exe
+            build_sidecar: bun --cwd=packages/gui run build:buddyshark:win
             package_cmd: bun --cwd=packages/gui run electron-builder --config electron-builder.win.yml --win --x64 --publish never
           - target_id: linux-x64
             os: ubuntu-24.04
             native_tags: linux-x64
-            sidecar: resources/omsk
-            build_sidecar: bun --cwd=packages/gui run build:omsk
+            sidecar: resources/buddyshark
+            build_sidecar: bun --cwd=packages/gui run build:buddyshark
             package_cmd: bun --cwd=packages/gui run electron-builder --linux --publish never
           - target_id: darwin-arm64
             os: macos-15
             native_tags: darwin-arm64
-            sidecar: resources/omsk
-            build_sidecar: bun --cwd=packages/gui run build:omsk
+            sidecar: resources/buddyshark
+            build_sidecar: bun --cwd=packages/gui run build:buddyshark
             package_cmd: bun --cwd=packages/gui run electron-builder --mac --arm64 --publish never
           - target_id: darwin-x64
             os: macos-15-intel
             native_tags: darwin-x64
-            sidecar: resources/omsk.x64
-            build_sidecar: bun --cwd=packages/gui run build:omsk:x64
+            sidecar: resources/buddyshark.x64
+            build_sidecar: bun --cwd=packages/gui run build:buddyshark:x64
             package_cmd: bun --cwd=packages/gui run electron-builder --config electron-builder.x64.yml --mac --x64 --publish never
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
@@ -180,21 +180,20 @@ jobs:
       - name: Install root and GUI dependencies
         run: |
           bun install
-          bun install --cwd packages/gui
       - name: Stage locked native addon
         run: bun scripts/ohms-fetch-natives.ts --tag ${{ matrix.native_tags }}
       - name: Build GUI renderer and main bundle
         run: bun --cwd=packages/gui run build
-      - name: Compile bundled OMSK sidecar
+      - name: Compile bundled BUDDYSHARK sidecar
         run: ${{ matrix.build_sidecar }}
-      - name: Smoke test bundled OMSK sidecar (POSIX)
+      - name: Smoke test bundled BUDDYSHARK sidecar (POSIX)
         if: runner.os != 'Windows'
         run: |
           set -euo pipefail
           "./packages/gui/${{ matrix.sidecar }}" --version
           "./packages/gui/${{ matrix.sidecar }}" --smoke-test
           bun packages/gui/scripts/smoke-sidecar.mjs "packages/gui/${{ matrix.sidecar }}"
-      - name: Smoke test bundled OMSK sidecar (Windows)
+      - name: Smoke test bundled BUDDYSHARK sidecar (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
@@ -224,7 +223,7 @@ jobs:
   # Single publishing job: only this job holds write privileges, gated on the
   # `ohms-release` environment.
   publish:
-    name: Publish OhMyShark release
+    name: Publish BuddyShark release
     needs: [verify-tag, build, build-gui]
     runs-on: ubuntu-24.04
     environment: ohms-release
@@ -254,22 +253,22 @@ jobs:
           set -euo pipefail
           mkdir -p staging/out
           mv staging/binaries/ohms-* staging/out/
-          # Keep legacy OMSK asset names: the updater shipped in 0.0.18 looks
-          # specifically for omsk-windows-x64.exe (and equivalent per platform).
+          # Keep legacy BUDDYSHARK asset names: the updater shipped in 0.0.18 looks
+          # specifically for buddyshark-windows-x64.exe (and equivalent per platform).
           for binary in staging/out/ohms-*; do
-            legacy="${binary/ohms-/omsk-}"
+            legacy="${binary/ohms-/buddyshark-}"
             cp "$binary" "$legacy"
           done
           if [ -d staging/gui ]; then
             find staging/gui -maxdepth 2 -type f \( -name '*.exe' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.dmg' -o -name '*.zip' \) -exec cp {} staging/out/ \;
           fi
           cp scripts/install.sh scripts/install.ps1 staging/out/
-          cp packaging/ohmyshark.config.yml packaging/ohmyshark.models.yml staging/out/
+          cp packaging/buddyshark.config.yml packaging/buddyshark.models.yml staging/out/
           cp LICENSE THIRD-PARTY-NOTICES.txt staging/out/
           ls -la staging/out
           # Guard: all six binaries must be present.
           # Guard both current and legacy names before checksumming/publishing.
-          for prefix in ohms omsk; do
+          for prefix in ohms buddyshark; do
             for target in darwin-x64 darwin-arm64 linux-x64 linux-arm64 windows-x64.exe windows-arm64.exe; do
               test -f "staging/out/$prefix-$target" || { echo "missing asset $prefix-$target" >&2; exit 1; }
             done
@@ -294,21 +293,21 @@ jobs:
           set -euo pipefail
           NOTES="$(mktemp)"
           cat > "$NOTES" <<EOF
-          OhMyShark v${VERSION} — Standalone CLI + Native Desktop GUI release.
+          BuddyShark v${VERSION} — Standalone CLI + Native Desktop GUI release.
 
           - Unified animated HSL gradients, per-keyword sweep speeds, colors, and importance tiers (`★ Critical`, `⚡ High`, `◆ Elevated`, `• Standard`) for ALL special commands and magic keywords across TUI composer, user bubbles, `/` autocomplete popup, and CLI `--help`.
           - Registered executable builtin slash commands for `/doomania`, `/xlr8`, `/promaxthink`, `/ultrathink`, `/orchestrate`, `/workflowz`, `/fastthinkworkerz`, `/deepseaneuron`, `/chillax`, and `/jevify`, plus deterministic glow resolution for all builtin & custom slash commands.
           - Maintenance & reliability: hardened Windows `EBUSY` temp cleanup in `--smoke-test`, repaired stale test imports, aligned installer minimum Bun version to `1.4.4`, and resolved oxlint warnings.
-          - Includes Rust native GUI accelerators (\`crates/omsk-gui-accel\`), optimized Electron + React 19 + adaptive Canvas Ocean Shark Aquarium, compact art-first Liquid Glass layout, and synthesized underwater UI sound effects.
-          - Six standalone CLI binaries for Linux x64/arm64, macOS x64/arm64, and Windows x64/arm64 (\`ohms-*\` + \`omsk-*\` aliases), Desktop GUI installers/portables, configs, \`SHA256SUMS.txt\`, and build-provenance attestations.
+          - Includes Rust native GUI accelerators (\`crates/buddyshark-gui-accel\`), optimized Electron + React 19 + adaptive Canvas Ocean Shark Aquarium, compact art-first Liquid Glass layout, and synthesized underwater UI sound effects.
+          - Six standalone CLI binaries for Linux x64/arm64, macOS x64/arm64, and Windows x64/arm64 (\`ohms-*\` + \`buddyshark-*\` aliases), Desktop GUI installers/portables, configs, \`SHA256SUMS.txt\`, and build-provenance attestations.
 
-          Install: see README or https://ohmyshark.vercel.app
-          Source: https://github.com/LucasEntweihen/oh-my-shark/tree/${TAG}
+          Install: see README or https://buddyshark.vercel.app
+          Source: https://github.com/LucasEntweihen/buddy-shark/tree/${TAG}
           EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --notes-file "$NOTES" --latest || true
           else
-            gh release create "$TAG" --title "OhMyShark v${VERSION}" --notes-file "$NOTES" --latest
+            gh release create "$TAG" --title "BuddyShark v${VERSION}" --notes-file "$NOTES" --latest
           fi
           gh release upload "$TAG" staging/out/* --clobber
       - name: Attest provenance for every asset
