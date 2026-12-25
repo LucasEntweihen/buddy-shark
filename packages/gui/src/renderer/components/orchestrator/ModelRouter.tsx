@@ -31,6 +31,7 @@ interface ModelRouterProps {
 	output: RouterOutput | null;
 	onModelSelect?: (modelId: string) => void;
 	fallbackProvider?: string | null;
+	multiProvider?: boolean;
 }
 
 export function ModelRouter({ output, onModelSelect, multiProvider = false, fallbackProvider = null }: ModelRouterProps) {

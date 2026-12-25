@@ -19,16 +19,18 @@ function newId(): string {
 
 function newNode(overrides: Partial<KnowledgeNode> = {}): KnowledgeNode {
 	return {
-		id: newId(),
-		title: "Nota de teste",
-		type: "note",
-		body: "Corpo da nota de teste",
-		tags: ["teste"],
-		provenance: "USER_CREATED",
-		trust: "UNVERIFIED",
-		createdAt: new Date().toISOString(),
-		updatedAt: new Date().toISOString(),
 		...overrides,
+		id: overrides.id ?? newId(),
+		title: overrides.title ?? "Nota de teste",
+		type: overrides.type ?? "note",
+		body: overrides.body ?? "Corpo da nota de teste",
+		tags: overrides.tags ?? ["teste"],
+		provenance: overrides.provenance ?? "USER_CREATED",
+		trust: overrides.trust ?? "UNVERIFIED",
+		confidence: overrides.confidence ?? null,
+		sourceLine: overrides.sourceLine ?? null,
+		createdAt: overrides.createdAt ?? new Date().toISOString(),
+		updatedAt: overrides.updatedAt ?? new Date().toISOString(),
 	};
 }
 
@@ -38,15 +40,16 @@ function newEdge(
 	overrides: Partial<KnowledgeEdge> = {},
 ): KnowledgeEdge {
 	return {
-		id: newId(),
-		sourceId,
-		targetId,
-		relation: "links_to",
-		confidenceLevel: "EXTRACTED",
-		provenance: "EXTRACTED",
-		weight: 1,
-		createdAt: new Date().toISOString(),
 		...overrides,
+		id: overrides.id ?? newId(),
+		sourceId: overrides.sourceId ?? sourceId,
+		targetId: overrides.targetId ?? targetId,
+		relation: overrides.relation ?? "links_to",
+		confidenceLevel: overrides.confidenceLevel ?? "EXTRACTED",
+		provenance: overrides.provenance ?? "EXTRACTED",
+		confidence: overrides.confidence ?? null,
+		weight: overrides.weight ?? 1,
+		createdAt: overrides.createdAt ?? new Date().toISOString(),
 	};
 }
 

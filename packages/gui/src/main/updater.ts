@@ -14,7 +14,7 @@
 import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { app, BrowserWindow, ipcMain, net, shell } from "electron";
+import { app, BrowserWindow, ipcMain, net, shell, Notification } from "electron";
 import type { UpdateInfo } from "electron-updater";
 import pkg from "electron-updater";
 import type { UpdateInstallMode, UpdateStatus } from "../shared/ipc-types";

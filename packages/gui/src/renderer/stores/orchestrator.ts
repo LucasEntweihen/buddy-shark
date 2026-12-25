@@ -1,4 +1,5 @@
 import { createStore } from "zustand/vanilla";
+import type { KnowledgeEdge, KnowledgeNode } from "../../shared/buddy-contracts";
 import type {
 	OrchestratorApprovalPolicy,
 	OrchestratorEventFrame,
@@ -43,6 +44,8 @@ export interface OrchestratorStore {
 	selectedWaveIndex: number;
 	selectedWorkerId: string | null;
 	events: OrchestratorEventFrame[];
+	mindWebNodes: KnowledgeNode[];
+	mindWebEdges: KnowledgeEdge[];
 
 	refresh: (runId?: string) => Promise<void>;
 	createPlan: (
@@ -133,6 +136,8 @@ const INITIAL_STATE = {
 	selectedWaveIndex: 0,
 	selectedWorkerId: null as string | null,
 	events: [] as OrchestratorEventFrame[],
+	mindWebNodes: [],
+	mindWebEdges: [],
 };
 
 export function createOrchestratorStore(command?: TabCommand, tabId?: string) {

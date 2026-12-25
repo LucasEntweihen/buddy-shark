@@ -954,6 +954,8 @@ export function App() {
 		return window.omsk.events.onMenuAction((action, payload) => void run(action, payload));
 	}, [lang, setLang, t]);
 
+	const multiChatOpen = useUiStore(s => s.multiChatOpen);
+	const closeMultiChat = useUiStore(s => s.closeMultiChat);
 	const focusedRuntime = useTabRuntime(activeTabId);
 	const workspace = workspacePage
 		? {
@@ -971,6 +973,7 @@ export function App() {
 				logsOpen: <LogsDialog />,
 				memoryOpen: <MemoryWindow />,
 				modelCompareOpen: <ModelCompare open={modelCompareOpen} onClose={closeModelCompare} />,
+				multiChatOpen: <MultiChatStudio open={multiChatOpen} onClose={closeMultiChat} />,
 				modelRolesOpen: <ModelRolesWindow />,
 				modesOpen: <ModesPanel open={modesOpen} onClose={closeModes} initialTab={modesTab} />,
 				orchestratorOpen: <OrchestratorStudio open={orchestratorOpen} onClose={closeOrchestrator} />,

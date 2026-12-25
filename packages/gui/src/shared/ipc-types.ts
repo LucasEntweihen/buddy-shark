@@ -428,6 +428,7 @@ export type MenuAction =
 	| "open-session-tree"
 	| "open-capabilities"
 	| "open-model-picker"
+	| "check-for-updates"
 	| "open-git"
 	| "restart-sidecar"
 	| "open-workspace-dirs"

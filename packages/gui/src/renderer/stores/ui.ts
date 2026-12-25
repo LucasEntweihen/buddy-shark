@@ -40,6 +40,7 @@ const CLOSED_WORKSPACE_PAGES = {
 	usageOpen: false,
 	generativeWorkspaceOpen: false,
 	workspaceDirsOpen: false,
+	multiChatOpen: false,
 };
 export type WorkspacePageId = keyof typeof CLOSED_WORKSPACE_PAGES | "tasks" | "generativeWorkspaceOpen" | "multiChatOpen";
 
@@ -109,6 +110,7 @@ interface UiStore {
 	openGenerativeWorkspace: () => void;
 	openMultiChat: () => void;
 	closeGenerativeWorkspace: () => void;
+	closeMultiChat: () => void;
 	returnToConversation: () => void;
 	diffScope: DiffScope;
 	/** Application log viewer (moved out of the drawer: logs are diagnostics, not workspace). */
@@ -156,6 +158,7 @@ interface UiStore {
 	shareSessionOpen: boolean;
 	jobsOpen: boolean;
 	workspaceDirsOpen: boolean;
+	multiChatOpen: boolean;
 	forceToolOpen: boolean;
 	btwRequest: string | null;
 	collabOpen: boolean;
@@ -411,6 +414,7 @@ export const useUiStore = create<UiStore>()((set, get) => ({
 	openGenerativeWorkspace: () => set({ workspacePage: "generativeWorkspaceOpen", ...CLOSED_WORKSPACE_PAGES, generativeWorkspaceOpen: true }),
 	openMultiChat: () => set({ workspacePage: "multiChatOpen", ...CLOSED_WORKSPACE_PAGES, multiChatOpen: true }),
 	closeGenerativeWorkspace: () => set({ workspacePage: null, generativeWorkspaceOpen: false }),
+	closeMultiChat: () => set({ workspacePage: null, multiChatOpen: false }),
 	returnToConversation: () => set(workspacePagePatch(null)),
 	diffScope: "repository",
 	logsOpen: false,
@@ -601,6 +605,7 @@ export const useUiStore = create<UiStore>()((set, get) => ({
 	openJobs: () => set(workspacePagePatch("jobsOpen")),
 	closeJobs: () => set({ jobsOpen: false }),
 	workspaceDirsOpen: false,
+	multiChatOpen: false,
 	openWorkspaceDirs: () => set(workspacePagePatch("workspaceDirsOpen")),
 	closeWorkspaceDirs: () => set({ workspaceDirsOpen: false }),
 	forceToolOpen: false,

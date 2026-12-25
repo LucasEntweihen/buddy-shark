@@ -359,7 +359,7 @@ CREATE INDEX IF NOT EXISTS idx_vault_nodes_updated_at ON vault_nodes(updated_at 
 			sourceId: String(r.source_id),
 			targetId: String(r.target_id),
 			relation: (r.relation as KnowledgeEdge["relation"]) ?? "links_to",
-			confidenceLevel: (r.confidence_level as KnowledgeEdge["confidence_level"]) ?? "EXTRACTED",
+			confidenceLevel: ((r.confidence_level as KnowledgeEdge["confidenceLevel"] | undefined) ?? "EXTRACTED"),
 			weight: r.weight == null ? 1 : Number(r.weight),
 			provenance: (r.provenance as KnowledgeEdge["provenance"]) ?? "EXTRACTED",
 			confidence: r.confidence == null ? null : Number(r.confidence),

@@ -25,6 +25,7 @@ import type { SessionStats } from "../../../shared/rpc-types";
 import { useSessionList } from "../../hooks/use-session-list";
 import { useWorkingTreeChangeCount } from "../../hooks/use-working-tree-changes";
 import { basename, cx, formatCost, formatDuration, formatPercent, formatTokens } from "../../lib/format";
+import { Button } from "../common/Button";
 import { useT } from "../../lib/i18n";
 import { isImeKeyEvent } from "../../lib/ime";
 import { onEscape } from "../../lib/keymap";

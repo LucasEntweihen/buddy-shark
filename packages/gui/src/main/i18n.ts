@@ -72,6 +72,7 @@ export type MainTextKey =
 	| "menu.usage"
 	| "menu.view"
 	| "menu.window"
+	| "menu.checkForUpdates"
 	| "menu.workspaceChanges"
 	| "menu.workspaceDirs"
 	| "quit.keepWorking"

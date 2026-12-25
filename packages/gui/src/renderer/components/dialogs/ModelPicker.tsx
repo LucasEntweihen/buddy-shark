@@ -146,21 +146,25 @@ export function ModelPicker() {
 			]);
 			if (version !== requestVersion.current) return;
 			setLoading(false);
-			const providersOk = providersResult.status === "fulfilled" && providersResult.value.success;
+			const providersOk =
+				providersResult.status === "fulfilled" && providersResult.value.success === true;
+			const modelsOk = modelsResult.status === "fulfilled";
 			if (providersOk) {
-				const data = providersResult.value.data as { providers?: LoginProvider[] } | undefined;
-				setProviders(data?.providers ?? []);
-				return;
+				const value = providersResult.value as { data?: { providers?: LoginProvider[] } };
+				setProviders(value.data?.providers ?? []);
 			}
-			if (modelsResult.status === "fulfilled") return;
-			const reason = (settled: PromiseSettledResult<unknown>): string | null => {
+			const describe = (settled: PromiseSettledResult<unknown>): string | null => {
 				if (settled.status === "rejected") {
 					return describeProviderError(settled.reason);
 				}
-				const failure = (settled.value as { error?: string } | undefined)?.error;
-				return failure ? describeProviderError(failure) : null;
+				const value = settled.value as { error?: string } | undefined;
+				return value?.error ? describeProviderError(value.error) : null;
 			};
-			setError(failedCopy ?? reason(providersResult) ?? reason(modelsResult) ?? t("modelPicker.notResponding"));
+			if (!providersOk && !modelsOk) {
+				setError(failedCopy ?? describe(providersResult) ?? describe(modelsResult) ?? t("modelPicker.notResponding"));
+			} else if (!providersOk || !modelsOk) {
+				setError(describe(providersResult) ?? describe(modelsResult) ?? t("modelPicker.failed"));
+			}
 		},
 		[refreshAvailableModels, sidecarReady, t, tabRpc],
 	);
