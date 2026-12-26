@@ -180,6 +180,7 @@ jobs:
       - name: Install root and GUI dependencies
         run: |
           bun install --ignore-scripts
+          bun install --cwd packages/gui --ignore-scripts
       - name: Stage locked native addon
         run: bun scripts/ohms-fetch-natives.ts --tag ${{ matrix.native_tags }}
       - name: Build GUI renderer and main bundle
