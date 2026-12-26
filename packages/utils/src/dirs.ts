@@ -26,7 +26,7 @@ export const APP_NAME: string = "buddyshark";
 export const DISPLAY_NAME: string = "buddyshark";
 
 /** Downstream product version, independent of the upstream technical VERSION. */
-export const PRODUCT_VERSION: string = "2.1.4";
+export const PRODUCT_VERSION: string = "2.1.5";
 
 /** Product byline shown in TUI titles and splash surfaces. */
 export const PRODUCT_BYLINE: string = "Buddy Shark — built by LucasEntweihen";
