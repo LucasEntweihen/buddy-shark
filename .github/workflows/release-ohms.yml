@@ -150,25 +150,25 @@ jobs:
             os: windows-2022
             native_tags: win32-x64
             sidecar: resources/buddyshark.exe
-            build_sidecar: bun --cwd=packages/gui run build:buddyshark:win
+            build_sidecar: test -f packages/gui/resources/buddyshark.exe
             package_cmd: bun --cwd=packages/gui run electron-builder --config electron-builder.win.yml --win --x64 --publish never
           - target_id: linux-x64
             os: ubuntu-24.04
             native_tags: linux-x64
             sidecar: resources/buddyshark
-            build_sidecar: bun --cwd=packages/gui run build:buddyshark
+            build_sidecar: test -f packages/gui/resources/buddyshark
             package_cmd: bun --cwd=packages/gui run electron-builder --linux --publish never
           - target_id: darwin-arm64
             os: macos-15
             native_tags: darwin-arm64
             sidecar: resources/buddyshark
-            build_sidecar: bun --cwd=packages/gui run build:buddyshark
+            build_sidecar: test -f packages/gui/resources/buddyshark
             package_cmd: bun --cwd=packages/gui run electron-builder --mac --arm64 --publish never
           - target_id: darwin-x64
             os: macos-15-intel
             native_tags: darwin-x64
             sidecar: resources/buddyshark.x64
-            build_sidecar: bun --cwd=packages/gui run build:buddyshark:x64
+            build_sidecar: test -f packages/gui/resources/buddyshark.x64
             package_cmd: bun --cwd=packages/gui run electron-builder --config electron-builder.x64.yml --mac --x64 --publish never
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
