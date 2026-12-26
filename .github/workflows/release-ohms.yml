@@ -149,9 +149,9 @@ jobs:
           - target_id: win32-x64
             os: windows-2022
             native_tags: win32-x64
-            sidecar: resources/buddyshark.exe
-            sidecar_url: https://github.com/LucasEntweihen/buddy-shark/releases/download/ohms-v2.1.0/ohms-windows-x64.exe
-            build_sidecar: curl -fsSL ${{ matrix.sidecar_url }} -o packages/gui/resources/buddyshark.exe
+             sidecar: resources/buddyshark.exe
+             sidecar_url: https://github.com/LucasEntweihen/buddy-shark/releases/download/ohms-v2.1.0/ohms-windows-x64.exe
+             build_sidecar: curl -fsSL ${{ matrix.sidecar_url }} -o packages/gui/resources/buddyshark.exe
             package_cmd: bun --cwd=packages/gui run electron-builder --config electron-builder.win.yml --win --x64 --publish never
           - target_id: linux-x64
             os: ubuntu-24.04
